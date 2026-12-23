@@ -27,7 +27,17 @@ TERMS={
     "Critical":r"crit(?:ical)?|крит\w*",
     "Spirit":r"spirit|дух\w*",
     "Mana":r"mana|ман[аеуыой]*",
-    "Evasion":r"evasion|уклон\w*",
+    "Evasion":r"evasion|evad\w*|уклон\w*",
+    "Weapon Sets":r"weapon sets?|(?:комплект\w*|сет\w*) оружи\w*|(?:вепон|впн) сет\w*",
+    "Charms":r"charms?|чарм\w*|оберег\w*",
+    "Minions":r"minions?|приспешник\w*",
+    "Curses":r"curses?|прокляти\w*",
+    "Ignite":r"ignit\w*|поджог\w*",
+    "Penetrate":r"penetrat\w*|пробити\w* сопротивлени\w*",
+    "Withered":r"wither\w*|истощени\w*",
+    "Projectile Speed":r"projectile speed|скорост\w* (?:пол[её]та )?снаряд\w*",
+    "Shock Chance":r"shock chance|chance to shock|шанс\w* (?:наложить )?шок\w*",
+    "Damage Conversion":r"conversion|conver(?:ts?|ted|ting) (?:\w+ )?damage|конвер\w* урон\w*",
     "Remnant":r"remnants?|остатк\w*|ремнант\w*",
     "Pin":r"pinned|pin|pinning|пригвожд\w*",
     "Rage":r"rage|ярост\w*|свирепост\w*|р[еэ]йдж\w*",
@@ -197,7 +207,8 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         if guided and kind in (None, "mechanic"):
             names = entity_index(index, index.stat().st_mtime_ns)
             for term in translated:
-                doc = names.get(canonical(term), {}).get("mechanic")
+                title = {"Dagger": "Daggers", "Extract": "Extraction"}.get(term,term)
+                doc = names.get(canonical(title), {}).get("mechanic")
                 if doc is not None:
                     mechanics.add(doc)
             # One hop from named skills to mechanics in their activation text.
@@ -250,10 +261,11 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                 score+=.16
             if guided and not exact_name:
                 score += routing.preference(r, hints)
-                if i in entities and (not hints[0] or hints[0] == r["kind"] or r["kind"] in ("augment","unique","skill")):
+                if i in entities and (not hints[0] or hints[0] == r["kind"] or r["kind"] in ("augment","unique")):
                     # A named item/skill takes precedence over its generic mechanic.
                     score += 0.34 if r["kind"] in ("augment","skill","unique","currency","support") else 0.21
-                if i in mechanics and not hints[0]:
+                # Do not reward the same mechanical term twice (exact and translated).
+                if i in mechanics and i not in entities and not hints[0]:
                     score += 0.11
                 if i in related:
                     score += 0.085

@@ -50,6 +50,12 @@ def route(question):
     query = catalog.normalize(question)
     if re.search(r"\b(?:prices?|cost on trade|buy on trade|sell for|продать|поч[её]м|торговать|на бирже|на рынке|сколько золота)\b", query):
         return "external"
+    if re.search(r"\b(?:куда (?:его|е[её]|их)|вместо чего (?:его |е[её] |их )?(?:вставить|поставить)(?: купленн\w*)?)$", query):
+        return "clarify"
+    if re.search(r"\b(?:сменить|поменять|изменить) (?:класс )?восхождени\w*", query):
+        return "rag"
+    if re.search(r"\b(?:улучшить|докрутить|дороллить) (?:син\w*|редк\w*|бел\w*|магическ\w*) ", query):
+        return "craft"
     if re.fullmatch(r"(?:а )?(?:этот|эту|это|так|вот так|правильно делаю|куда ид[её]м|и что дальше|что лучше|а теперь|ну как|как тебе)(?: \w+)?", query):
         return "clarify"
     if len(query.split()) <= 3 and re.search(r"\b(?:or|или|крафтить|брать)\b", query):
