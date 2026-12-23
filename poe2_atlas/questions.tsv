@@ -1,0 +1,81 @@
+id	split	family	origin	route	targets	question
+01	dev	brotherhood	edited	rag	Whisper_of_the_Brotherhood	Помнишь кольцо, которое весь урон холода переносит в молнии? Может оно улучшит билд или наоборот сломает?
+02	dev	brotherhood	context	rag	Whisper_of_the_Brotherhood Drenched	Можно настакать холод с Drenched и надеть кольцо, которое переносит весь холод в молнию?
+03	dev	chain	edited	rag	Branching_Bolts Living_Lightning_II	Работает ли Branching Bolts с Living Lightning 2 и стоит ли нам туда идти?
+04	dev	impales	edited	rag	Cinquedea Impale	А если два Cinquedea взять, они будут оба дополнительные проколы вытаскивать?
+05	dev	impales	edited	rag	Impale Armour_Break	Если возьмём клинки на извлечение дополнительных проколов, броню всё ещё лучше ломать?
+06	dev	impales	edited	synergies	Impale	Снимать проколы не такая большая проблема, как настакивать их. Что поменять?
+07	dev	eclipse	edited	synergies	Eclipse Darkness	Нужно как-то в пермаэклипс уходить, как это сделать?
+08	dev	eclipse	context	rag	Eclipse Darkness	Почему эклипс очень быстро тратится, у меня всего 30 тьмы максимум?
+09	dev	eclipse	context	rag	Glory Eclipse	Могу накопить славу на следующий эклипс, пока прошлый ещё идёт?
+10	dev	eclipse	context	support_check	Pervasive_Profanity Eclipse	Подойдёт ли Pervasive Profanity в эклипс?
+11	dev	stealth	edited	synergies	Stealth Shroud Shadow_Assault	Меня легко выводят из скрытости, приходится убивать шедау ассаултом, чтобы ресетнуть шрауд. Что менять?
+12	dev	stealth	context	rag	Living_Lightning_II Stealth	Почему ливинг лайтнинг сбивает стелс?
+13	dev	stealth	verbatim	rag	Wind_Dancer Stealth Living_Lightning_II	а винд дансер мне не будет стелс сбивать как ливинг лайтнинг?
+14	dev	stealth	verbatim	synergies	Wind_Dancer	а какие сап гемы в винд дансер воткнуть?
+15	dev	stealth	edited	synergies	Wind_Dancer	Если у меня с маной проблем нет, может лучше Wind Dancer поставить?
+16	dev	stealth	context	rag	Eclipse Blade_of_Night	Не ломает ли Living Lightning вешку под эклипсом?
+17	dev	heralds	edited	brief	Herald_of_Thunder The_Coming_Calamity	У меня теперь два Herald of Thunder, что делать с этим?
+18	dev	heralds	context	brief	Herald_of_Ice	У меня в херальд оф айс выключены оба вепон сета. Проверишь обновлённый PoB?
+19	dev	heralds	edited	rag	The_Coming_Calamity	The Coming Calamity — что это? Не нашёл в дереве пассивок.
+20	dev	heralds	edited	brief	Spirit	Надел нагрудник, обновил поб. Глянь, что по духу и какие гемы теперь втыкать в герольдов.
+21	dev	stormpath	edited	paths	Stormkeeper	До Stormkeeper нам сколько очков в дереве? Может пока просто вкачать его?
+22	dev	stormpath	context	paths	Exposed_to_the_Storm Wild_Storm	У меня нет очков. Сколько надо до Exposed to the Storm и Wild Storm?
+23	dev	stormpath	edited	simulate	Wild_Storm Blade_of_Night	На первом сете быстрее чищу пачки Blade of Night. С Wild Storm второй уже сильнее будет?
+24	dev	anoint	edited	rag		Как эти эмоции на амулет накинуть?
+25	dev	anoint	context	rag	Liquid_Envy Diluted_Liquid_Guilt	Что делать с Liquid Envy и Diluted Liquid Guilt?
+26	test	armament	context	support_check	Elemental_Armament_II Blade_of_Night	Может стоит в блейд оф найт воткнуть сап Elemental Armament II?
+27	test	armament	edited	simulate	Blade_of_Night Living_Lightning_II	Правильно, что в блейд оф найт воткнул ливинг лайтнинг 2 вместо армор демолиш?
+28	test	knives	context	support_check	Ethereal_Knives Armour_Explosion	Стоит ли Armour Explosion положить на ethernal knives?
+29	test	knives	edited	simulate	Ethereal_Knives Shadow_Assault	Проверь в побе, как будет, если на втором сете стакать импейлы через этериал найфс и первым шотать через шадоу ассаулт.
+30	test	knives	edited	brief	Ethereal_Knives	В игре этериал найфс на втором сете и кинжалы закреплены на обоих. Может поб просто не подтягивает это?
+31	test	whirling	context	simulate	Whirling_Blades	С этим кольцом я могу уже на Whirling Blades перейти?
+32	dev	stealth	edited	synergies	Blade_of_Night Living_Lightning_II	Может что-то похожее на ливинг лайтнинг, но через блейд оф найт?
+33	test	rage	context	rag	Rage Darkness	Разве рейдж работает с даркнес? Это же противоположности.
+34	test	rage	context	brief	Rage	У нас разве есть источник ярости на удар в мили?
+35	test	winter	edited	external	Winters_Bite Verisium	Уже есть инфа, во что можно будет улучшить Winter's Bite через Verisium и как это сделать?
+36	test	winter	context	rag	Winters_Bite Freeze	После первой вешки из стелса мобы замораживаются. Как тут работает Winter's Bite?
+37	test	winter	context	rag	Polcirkeln	А вот такое кольцо Polcirkeln подойдёт?
+38	test	winter	context	rag	Grip_of_Winter Polcirkeln	Есть Grip of Winter и Polcirkeln. Что из этого нам пригодится?
+39	test	blood	context	rag	Heft Pure_Brutality	Когда получу камень пятого уровня, что лучше взять, Heft или Pure Brutality?
+40	test	blood	context	rag	Bloodstalker	Почему Bloodstalker недоступен после смены восхождения?
+41	test	kalguur	context	rag	Remnants_of_Kalguur Runic_Ward	Для чего мне Remnants of Kalguur и руническая защита?
+42	test	kalguur	context	rag	Leylines	Почему в побе красные строчки в описании Leylines?
+43	test	kalguur	context	brief	Spirit	В игре 101 духа. Почему поб считает иначе?
+44	test	kalguur	edited	synergies	Spirit	А какую ауру тогда ставим на эти 40 духа?
+45	test	delirium	context	rag	Delirium_Tablet Delirium	Как лучше использовать табличку Делириума?
+46	test	delirium	context	rag	Delirium_Tablet	Можно на любой карте использовать Delirium Tablet?
+47	test	sockets	edited	rag	Greater_Jewellers_Orb	Какие орбы нужны, чтобы сделать 4 дырки в скиле?
+48	test	mana	edited	synergies	Mana_Leech	Я чаще стал оставаться без маны. Вернуть старый Mail Breaker, там физы больше и лич маны уже есть?
+49	test	mana	edited	synergies		С одним Кракеном какие гемы стоит поменять под молнию?
+50	test	mana	edited	simulate		А может на Chimeric Sever всё-таки заменить ловкость? Вроде без неё хватает.
+51	dev	prices	edited	external		Глянь на трейде, сколько стоит нормальная Cinquedea с хорошей физой.
+52	dev	prices	edited	external		А глянь на трейде сколько сейчас стоит Winter's Bite, может уже можем купить?
+53	dev	prices	edited	external		Сколько сейчас стоят перчатки с +2 мили и молнией?
+54	dev	prices	edited	external		Сколько это всё в хаосах, если поразменивать валюту?
+55	dev	snapshot	verbatim	brief		обновил поб норм?
+56	dev	snapshot	edited	simulate		Обновил поб, глянь, что по урону на обоих сетах и правильно ли я всё настроил.
+57	dev	snapshot	edited	brief		Глянь по резистам и какие руны теперь в нагрудник втыкать.
+58	dev	passives	verbatim	paths		2 очка пассивки есть куда вкладываем?
+59	dev	passives	edited	paths		Может стоит пересобрать дерево? Мы несколько раз меняли направление.
+60	dev	ambiguous	verbatim	clarify		а сюда?
+61	dev	ambiguous	verbatim	clarify		или лучше это? как камень 5 лвл получу
+62	test	boots	edited	external		Глянь на трейде сколько стоят боты с 30% мувспида, хп и резистом к хаосу.
+63	test	boots	verbatim	clarify		как тебе боты?
+64	test	patch	verbatim	external		там сервера выключат скоро и патч накатят, что поменяется?
+65	test	trap	verbatim	external		за сколько на рынок ставим?
+66	test	trap	context	craft		Если кинуть два экзальта в Jaw Trap, какие моды должны выпасть?
+67	test	crafting	context	craft		Как крафтить Shocking Cinquedea of Infusion?
+68	test	crafting	verbatim	clarify		perfect or greater?
+69	test	crafting	verbatim	clarify		есть смысл крафтить?
+70	test	guide	edited	guides		Мы находили готовые билды, к какому гайду мы шли?
+71	test	tree	verbatim	paths		1 очко пассивки есть куда кидаем?
+72	test	tree	verbatim	clarify		а в сторону чего двигаемся?
+73	test	tree	edited	brief		В игре после отключения первого сета у Blade of Night не могу им пользоваться. Что не так?
+74	test	tree	verbatim	clarify		а какие пассивки не нужные?
+75	test	spend	edited	external		А ваал орбы стоит обменять?
+76	test	spend	edited	external		Поищи лучшие клинки за 15 экзальтов на трейде.
+77	diagnostic	probe-ring	probe	rag	Whisper_of_the_Brotherhood	какое кольцо переводит весь холод в урон молнией
+78	diagnostic	probe-shatter	probe	rag	Polcirkeln	кольцо на раскол охлажденных противников
+79	diagnostic	probe-chain	probe	rag	Branching_Bolts	какая пассивка дает молниям дополнительную цепь
+80	diagnostic	probe-dagger	probe	rag	Cinquedea	какой кинжал вытаскивает дополнительный прокол

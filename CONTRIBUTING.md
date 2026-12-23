@@ -8,6 +8,21 @@ Keep network refreshes and state changes behind explicit CLI commands. Do not ex
 
 Before a release, review the source archive and wheel, install the wheel in a fresh virtual environment and check both the demo and the stdio handshake. Document changes to data coverage and parser assumptions.
 
+## Browser checks
+
+With the lab extra installed and the Python environment activated, run the following from the root of the source tree.
+
+```sh
+npm --prefix web ci --ignore-scripts
+npm --prefix web run build
+cd web
+npx playwright install chromium --only-shell
+npm test
+cd ..
+```
+
+The test starts an isolated demo server on an ephemeral loopback port and closes it on exit. It checks ranking traces, question routing, both conditional and missing paths, the simulation guard and call history at 1280 and 390 pixels. Set `PYTHON` to an absolute interpreter path if needed. Run `npm --prefix web test -- --record` from the repository root to save a walkthrough under `build/browser/`. An optional `ATLAS_REPORT` points to a trusted full evaluation JSON. Treat recordings and reports as local artifacts and review them before sharing.
+
 ## Publishing the one-command installer
 
 1. Update the version in `pyproject.toml`, the MCP handshake and `install.py`. Finish the English README before building because its text goes into the wheel.

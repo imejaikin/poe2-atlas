@@ -1,0 +1,17 @@
+# PoE2 Atlas 1.0.0
+
+A local companion for Path of Building 2 and MCP clients. Start with the portable demo, inspect a retrieval failure, then run a native comparison on a trusted save.
+
+## Since 0.4.0
+
+- Reproduce a [ranking experiment](docs/evaluation.md) on 76 de-identified player questions and four diagnostic probes. Compare BM25, multilingual E5, hybrid ranking, domain rules and an optional cross-encoder. A separate 26-case audit checks source attribution, reference phrases and abstention.
+- Inspect directed interactions with source dates and conditions. Save private snapshots before and after refreshing the reference index and compare text changes.
+- Use `advise` for bounded evidence collection. Use `optimize` to compare combinations of item, support and shared passive changes. Check constraints and outstanding warnings before spending currency.
+- Explore the optional local React and FastAPI lab. Try the synthetic graph, compare experiments and inspect request timings. OTLP export is opt-in.
+- Validate both weapon sets against a synthetic native fixture, including Spirit reservations, support categories and the zero attribute requirement case.
+
+## Installation and scope
+
+See the [setup instructions](README.md#one-command-codex-setup). Existing users can reuse their managed Atlas installation with the same settings. The wheel contains the CLI, MCP server and portable evaluation. The optional web app requires a source checkout and npm. Native simulations require Windows x64 and a separate trusted PoB2 installation. No game files, personal build exports, reference database or model weights are bundled.
+
+Scores measure retrieval, routing and supporting passages on small samples. Generalisation and free-form model answer quality require independent evaluation. Atlas does not control the game or submit trades.

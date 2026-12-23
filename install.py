@@ -11,14 +11,16 @@ import sys
 import tempfile
 import urllib.request
 
-VERSION = "0.4.0"
+VERSION = "1.0.0"
 WHEEL = f"poe2_atlas-{VERSION}-py3-none-any.whl"
 URL = f"https://github.com/imejaikin/poe2-atlas/releases/download/v{VERSION}/{WHEEL}"
-SHA256 = "7e007625db4c94229f4cd623605d2acbeb15a2549bf24d65ee8b2d97c5abb5bc"
+SHA256 = "12aee60cf8feeb6484352780f33a1feba4e08e10b5d3b7a222827983098caf6e"
 SERVER = ["-I", "-B", "-X", "utf8", "-m", "poe2_atlas", "serve"]
 
 
 def fetch(destination):
+    # Avoid inheriting application-specific TLS debugging in this installer.
+    os.environ.pop("SSLKEYLOGFILE", None)
     with urllib.request.urlopen(URL, timeout=60) as response:
         payload = response.read(2_000_000)
     if hashlib.sha256(payload).hexdigest() != SHA256:
@@ -55,7 +57,7 @@ def check_server(python, args, settings):
     if result.returncode:
         raise RuntimeError("Atlas failed to start. Check the Python installation and Atlas paths.")
     hello, listing, brief = [json.loads(line)["result"] for line in result.stdout.splitlines()]
-    if hello["serverInfo"] != {"name": "poe2-atlas", "version": VERSION} or len(listing["tools"]) != 14:
+    if hello["serverInfo"] != {"name": "poe2-atlas", "version": VERSION} or len(listing["tools"]) != 16:
         raise RuntimeError("Unexpected Atlas version or tool list.")
     if brief["isError"]:
         raise RuntimeError("Cannot read your build. Check the selected PoB2 XML and try again.")
@@ -106,7 +108,7 @@ def install(cli, name, home, build=None):
                        check=True, timeout=45)
     if not matches(codex_json(cli, "get", name), python, args, settings):
         raise RuntimeError("Codex did not confirm the requested configuration.")
-    print(f"Ready: {name} v{VERSION}, 14 MCP tools. Open a new Codex chat and ask Atlas to run brief.")
+    print(f"Ready: {name} v{VERSION}, 16 MCP tools. Open a new Codex chat and ask Atlas to run brief.")
     if demo:
         print("Demo only. Save your PoB2 XML here to switch to your character:", settings["ATLAS_BUILD"])
     print("Atlas Python:", python)

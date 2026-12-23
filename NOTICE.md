@@ -5,6 +5,7 @@ Atlas is an unofficial community project. Path of Exile and the associated game 
 - [Path of Building for PoE 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) supplies the optional calculation engine. The Lua adapter uses its callback conventions. Its copyright notice is reproduced below.
 - [PoE2DB](https://poe2db.tw/) provides public reference pages for optional local indexing.
 - [Multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small) provides the optional quantized ONNX model and tokenizer.
+- [Multilingual MiniLM cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) supplies optional evaluation weights under Apache 2.0. Atlas distributes no model files.
 - Guide metadata links back to the authors on [Mobalytics](https://mobalytics.gg/poe-2/builds). The package includes short project-authored notes and links.
 
 ## Path of Building Community

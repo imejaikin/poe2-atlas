@@ -1,6 +1,8 @@
 __pycache__/
 *.py[cod]
 .venv*/
+node_modules/
+web-dist/
 dist/
 build/
 *.egg-info/
@@ -13,9 +15,14 @@ build/
 *.onnx
 *.xml
 !poe2_atlas/demo.xml
+!tests/dual.xml
 *.html
 !poe2_atlas/report.html
+!poe2_atlas/evaluation.html
 *.json
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
 !poe2_atlas/cards.json
 !poe2_atlas/guides.json
 *.gz

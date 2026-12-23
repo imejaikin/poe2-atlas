@@ -1,86 +1,15 @@
 """Hybrid retrieval and build-aware candidates. Only local sources at query time."""
 from contextlib import closing
 from copy import deepcopy
-from functools import lru_cache
 import re
 
-from . import builds,catalog,embeddings,knowledge,engine
+from . import builds,catalog,knowledge,engine
+from .retrieval import advisories, canonical, concepts, evidence, intents, scores, search, url
 
 IDEA_KINDS=("support","unique","passive","keystone","ascendancy","augment","modifier")
 
 KINDS=("skill","support","unique","passive","keystone","ascendancy","mechanic","detail","modifier",
        "augment","currency","base","atlas","table","timeless")
-TERMS={
-    "Darkness":r"darkness|тьм\w*|темнот\w*",
-    "Glory":r"glory|слав\w*|глор\w*",
-    "Shade":r"shades?|двойник\w*|ш[еэ]йд\w*",
-    "Stealth":r"stealth|ст[еэ]лс\w*|скрыт\w*|невидим\w*",
-    "Ambushing":r"ambush\w*|засад\w*|амбуш\w*",
-    "Opening Blow":r"opening blows?|перв\w* удар\w*",
-    "Impale":r"impal\w*|прокол\w*|имп[еэ]йл\w*",
-    "Extract":r"extract\w*|remove an additional impale|извле\w*|вытаскива\w*|вытяну\w*",
-    "Freeze":r"freez\w*|frozen|замор\w*|мороз\w*|фриз\w*",
-    "Chill":r"chill\w*|охлажд\w*",
-    "Shatter":r"shatter\w*|раскал\w*|раскол\w*",
-    "Blind":r"blind\w*|ослеп\w*",
-    "Shock":r"shock\w*|шок\w*",
-    "Herald":r"heralds?|герольд\w*|вестник\w*",
-    "Lightning":r"lightning|молни\w*",
-    "Cold":r"cold|холод\w*",
-    "Dagger":r"daggers?|кинжал\w*|даггер\w*",
-    "Critical":r"crit(?:ical)?|крит\w*",
-    "Spirit":r"spirit|дух\w*",
-    "Mana":r"mana|ман[аеуыой]*",
-    "Evasion":r"evasion|уклон\w*",
-    "Remnant":r"remnants?|остатк\w*|ремнант\w*",
-    "Pin":r"pinned|pin|pinning|пригвожд\w*",
-    "Rage":r"rage|ярост\w*",
-    "Bleeding":r"bleed\w*|кровотеч\w*",
-    "Poison":r"poison\w*|отрав\w*",
-    "Chaos":r"chaos|хаос\w*",
-    "Fire":r"fire|огн\w*|огонь",
-    "Elemental":r"elemental|стихи\w*|элементал\w*",
-    "Physical":r"physical|физ\w*",
-    "Attack Speed":r"attack speed|скорост\w* атак\w*",
-    "Life":r"life|здоров\w*|жизн\w*",
-    "Resistance":r"resistances?|сопротивлени\w*|резист\w*",
-    "Armour":r"armour|брон\w*",
-    "Energy Shield":r"energy shield|энергетическ\w* щит\w*",
-}
-REGEX={k:re.compile(r"\b(?:"+expr+r")\b",re.I) for k,expr in TERMS.items()}
-INTENTS={
-    "kill":r"уби[йвть]\w*|килл\w*|kills?|killing",
-    "additional":r"доп\w*|ещ[ёе] один|additional|extra",
-    "gain":r"восстан\w*|реген\w*|получ\w*|набира\w*|накапл\w*|да[еёю]т|gain\w*|generat\w*",
-    "duration":r"дольше|длительн\w*|продли\w*|duration",
-    "damage":r"урон\w*|д[ап]м[аг]\w*|дпс|damage|dps",
-    "break":r"сбив\w*|прерыва\w*|слом\w*|breaks?|срыв\w*",
-    "convert":r"конвер\w*|превращ\w*|перевод\w*|converted",
-    "maximum":r"запас\w*|макс\w*|maximum",
-    "hit":r"удар\w*|попадани\w*|hits?",
-    "boss":r"босс\w*|бос\w*|boss\w*",
-}
-def intents(text):
-    return {k for k,v in INTENTS.items() if re.search(r"\b(?:"+v+r")\b",text,re.I)}
-STOP=set("как где когда для чем или почему какие какой что чтоб чтобы под есть мой мне еще мой моего на не по можно при у и в из это ли во к в с как сделать надеть билд the it a of is on and how do for to with".split())
-
-
-@lru_cache(maxsize=24000)
-def concepts(text):
-    return frozenset(k for k,regex in REGEX.items() if regex.search(text))
-
-
-def canonical(text):
-    return " ".join(re.findall(r"[^\W_]+",text.casefold().replace("ё","е")))
-
-
-def url(slug):
-    return "https://poe2db.tw/us/"+slug
-
-
-def evidence(row):
-    slug=row["slug"]
-    return dict(name=row["name"],ru=row["ru"],kind=row["kind"],evidence=row["body"][:490],source=url(slug))
 
 
 def exact(db,name,kind=None):
@@ -153,103 +82,6 @@ def categories(db):
         if m:
             result[r["name"]]=m[1]
     return result
-
-
-@lru_cache(maxsize=1)
-def matrix(path,stamp):
-    import numpy as np
-    with closing(knowledge.open_db(path)) as db:
-        if knowledge.metadata(db)["model"]!=embeddings.REV:
-            raise ValueError("Rebuild the index after changing the model.")
-        rows=db.execute("SELECT id,vector FROM docs ORDER BY id").fetchall()
-    return np.array([r[0] for r in rows]),np.frombuffer(b"".join(r[1] for r in rows),dtype="<f4").reshape(len(rows),384)
-
-
-def scores(query,index):
-    import numpy as np
-    ids,vecs=matrix(index,index.stat().st_mtime_ns)
-    v=embeddings.encode([query],query=True)[0]
-    return dict(zip(ids.tolist(),np.einsum("ij,j->i",vecs,v).tolist()))
-
-
-def search(query,kind=None,limit=4,index=knowledge.INDEX):
-    with closing(knowledge.open_db(index)) as db:
-        meta=knowledge.metadata(db)
-        q=catalog.normalize(query)
-        if not q:
-            raise ValueError("Enter search terms.")
-        translated=concepts(query)|concepts(q)
-        intent=intents(query)
-        words=list(dict.fromkeys(w for w in (q+" "+" ".join(sorted(translated|intent)).lower()).split() if w not in STOP and len(w)>1))
-        lexical={}
-        if words:
-            match=" OR ".join('"'+w+'"*' for w in words[:24])
-            sql="""SELECT words.rowid FROM words JOIN docs d ON d.id=words.rowid
-                   WHERE words MATCH ? AND (? IS NULL OR d.kind=?)
-                   ORDER BY bm25(words,9,9,1),words.rowid LIMIT 120"""
-            lexical={r[0]:i for i,r in enumerate(db.execute(sql,(match,kind,kind)))}
-        expansion=" ".join(sorted(translated|intent))
-        dense=scores(query+" / "+q+" "+expansion if expansion or q!=canonical(query) else query,index)
-        candidates=sorted(dense,key=dense.get,reverse=True)
-        if kind:
-            allowed={r[0] for r in db.execute("SELECT id FROM docs WHERE kind=?",(kind,))}
-            candidates=[i for i in candidates if i in allowed]
-        semantic={k:i for i,k in enumerate(candidates[:120])}
-        ids=set(semantic)|set(lexical)
-        hits=[]
-        for r in db.execute("SELECT id,name,ru,body,kind,slug FROM docs WHERE id IN ("+",".join("?"*len(ids))+")",tuple(ids)):
-            i=r["id"]
-            en=canonical(r["name"])
-            ru=canonical(r["ru"])
-            exact_name=(q==en or bool(ru and canonical(query)==ru))
-            phrase=(len(en)>4 and " "+en+" " in " "+q+" ") or (len(ru)>4 and " "+ru+" " in " "+canonical(query)+" ")
-            score=1/(15+semantic.get(i,300))+1/(15+lexical.get(i,300))
-            linked=concepts(r["body"]+" "+r["name"])
-            score+=.046*len(translated & linked)+.05*bool(phrase)+.24*exact_name
-            if linked & translated:
-                score+=.045*len(intents(r["body"]) & intent)
-                if r["kind"]=="mechanic" and r["name"] in translated:
-                    score+=.052
-                if "gain" in intent and re.search(r"gain\w*|generat\w*|grant\w*|regenerat\w*",r["body"],re.I):
-                    score+=.032
-            if not kind and r["kind"]=="detail":
-                score-=.018
-            if not kind and r["kind"] in ("table","modifier","timeless"):
-                score-=.06
-            if exact_name and r["kind"]!="detail":
-                score+=.16
-            hits.append((score,r))
-        result=[]
-        seen=set()
-        for _,r in sorted(hits,key=lambda x:(-x[0],x[1]["id"])):
-            key=(r["name"],r["slug"]) if r["kind"]!="modifier" else (r["name"],r["body"])
-            if key in seen:
-                continue
-            seen.add(key)
-            entry=evidence(r)
-            if r["kind"]=="detail":
-                # Numeric effects are often placed after the flavour text in the second chunk.
-                other=db.execute("SELECT body FROM docs WHERE kind='detail' AND slug=? AND id=?",
-                                 (r["slug"],r["id"]+1)).fetchone()
-                if other:
-                    entry["continuation"]=other[0][:320]
-            result.append(entry)
-            if len(result)==limit:
-                break
-        notices=advisories(translated,query)
-        return dict(version=meta["site_version"],indexed=meta["indexed"],hits=result,checks=notices)
-
-
-def advisories(features,query):
-    notes=[]
-    q=catalog.normalize(query)
-    if "eclipse" in q or "затмение" in q or "Glory" in features:
-        notes.append({"rule":"While Eclipse is active, you cannot build Glory for its next use. Check Darkness sustain and Glory recovery separately.","source":url("Glory")})
-    if "living lightning" in q or "живая молния" in q or "ливинг лайтнинг" in q:
-        notes.append({"rule":"Check for delayed hits after Shroud. This is a possible cause.","source":url("Stealth")})
-    if "Freeze" in features and ("Impale" in features or "winter s bite" in q or "укус зимы" in q):
-        notes.append({"rule":"Shattering a chilled enemy does not guarantee the Frozen status required for Winter’s Bite impales.","source":url("Winters_Bite")})
-    return notes
 
 
 def allocated(s):

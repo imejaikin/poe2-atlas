@@ -11,6 +11,29 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
+[Демонстрация 1.0](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.0/walkthrough.webm) · [Изменения версий справочника](README.md#check-sources-across-patches) · [Проверка цитат](docs/evaluation.md#checking-quoted-answers)
+
+В версии 1.0 оптимизатор проверяет в PoB сочетания предметов, камней поддержки и одного общего пути в дереве пассивок. Задай бюджет очков в `points` и укажи `passive_node` из результатов `paths`. Сверяй неизвестные категории камней в `unknown_categories` с игрой.
+
+## Проверка качества поиска
+
+Из корня исходного проекта выполните `python -X utf8 -m poe2_atlas eval --check --out build/eval` и откройте `build/eval/index.html`. Для этого режима нужны только Python 3.11+ и SQLite FTS5. Для сравнения пяти алгоритмов на собственном индексе добавьте `--profile local`.
+
+[Разбор эксперимента](docs/evaluation.md) описывает происхождение 76 вопросов из диалога, четыре отдельных диагностических примера, замеры и ограничения. В CLI и MCP доступен поиск `rag` с параметром `mode=lexical_guided` без загрузки модели на этапе запроса.
+
+## Локальная лаборатория
+
+Из корня репозитория в виртуальном окружении Python с установленным Node.js запусти
+
+```sh
+python -m pip install -e ".[lab]"
+npm --prefix web ci --ignore-scripts
+npm --prefix web run build
+python -m poe2_atlas lab
+```
+
+Открой [127.0.0.1:8765](http://127.0.0.1:8765). В демо можно изучить ошибки поиска, выбор первого инструмента и учебную цепочку Winter’s Bite → Freeze → Shatter → Herald of Ice. Параметр `--report build/eval/report.json` загрузит результаты своего прогона. Для расчёта замен с заданными ценами и ограничениями в Optimizer нужны `--personal`, сохранение XML и настроенный PoB. [Подробнее о режиме и трассировке](README.md#explore-the-local-build-lab).
+
 ## Установка для Codex
 
 Понадобятся **Python 3.11+** с `venv` и pip, curl и [Codex CLI](https://developers.openai.com/codex/mcp/). Проверь, что в терминале работает `codex --version`. Права администратора не нужны.
@@ -27,7 +50,7 @@ curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/
 curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
 ```
 
-Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 14 инструментами и зарегистрирует его через `codex mcp add`.
+Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 16 инструментами и зарегистрирует его через `codex mcp add`.
 
 **Открой новый чат Codex** и напиши «Вызови brief у poe2-atlas. Какой билд ты видишь?» Сначала увидишь учебный пример. Сохрани XML из PoB2 в `%USERPROFILE%\.poe2-atlas\build.xml` на Windows или `~/.poe2-atlas/build.xml` на macOS и Linux и повтори запрос. Пример доступен только в `brief`. [Движок PoB2 и индекс PoE2DB](#движок-и-поиск) подключаются отдельно.
 

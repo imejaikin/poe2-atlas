@@ -15,6 +15,33 @@ def main():
         "--preview", action="store_true",
         help="Let brief show a labelled example until the default build.xml exists")
     sub.add_parser("demo")
+    lab = sub.add_parser("lab", help="Run the optional loopback-only browser lab from the source checkout")
+    lab.add_argument("--personal", action="store_true", help="Use the local save instead of the synthetic build")
+    lab.add_argument("--report", type=Path, help="Local evaluation report.json")
+    lab.add_argument("--otlp", action="store_true", help="Opt in to metadata spans via configured OTLP HTTP exporter")
+    lab.add_argument("--port", type=int, default=8765)
+    lab.add_argument("--snapshots",type=Path,nargs=2,metavar=("BEFORE","AFTER"))
+    snapshot = sub.add_parser("snapshot", help="Save a private reference snapshot without model vectors")
+    snapshot.add_argument("destination",type=Path)
+    compare = sub.add_parser("changes", help="Compare two reference snapshots")
+    compare.add_argument("before",type=Path)
+    compare.add_argument("after",type=Path)
+    compare.add_argument("--query",default="")
+    compare.add_argument("--limit",type=int,default=30)
+    bench = sub.add_parser("eval", help="Benchmark ranked references and first-action routing offline")
+    audit = sub.add_parser("audit", help="Check extractive answers or a supplied JSON answer set on the local index")
+    audit.add_argument("--predictions", type=Path)
+    audit.add_argument("--mode",choices=("guided","lexical_guided","bm25","hybrid"),default="guided")
+    bench.add_argument("--profile", choices=["sample", "local"], default="sample")
+    bench.add_argument("--split", choices=["all", "dev", "test", "diagnostic"], default="all")
+    bench.add_argument("--out", type=Path, help="Write report.json and a standalone index.html")
+    bench.add_argument("--cross-encoder", action="store_true", help="Compare experimental CPU reranking on the local profile")
+    sub.add_parser("fetch-reranker", help="Download and verify the optional 136 MB multilingual reranker")
+    bench.add_argument("--check", action="store_true", help="Fail on missing labels or quality regressions")
+    sub.add_parser("route", help="Suggest a first tool without executing it").add_argument("question")
+    trace = sub.add_parser("trace", help="Find directed conditional paths between mechanics")
+    trace.add_argument("topic")
+    trace.add_argument("goal")
     sub.add_parser("index")
     sub.add_parser("report")
     sub.add_parser("refresh")
@@ -49,6 +76,34 @@ def main():
     search.add_argument("--limit",type=int,default=3)
     args = parser.parse_args()
     try:
+        if args.action=="audit":
+            from . import audit
+            print(service.encode(audit.run(args.mode,args.predictions)))
+            return
+        if args.action in ("snapshot","changes"):
+            from . import snapshots
+            result = (snapshots.capture(args.destination) if args.action=="snapshot"
+                      else snapshots.compare(args.before,args.after,args.query,args.limit))
+            print(service.encode(result))
+            return
+        if args.action == "lab":
+            from . import lab
+            return lab.serve(args)
+        if args.action == "fetch-reranker":
+            from . import rerank
+            rerank.install()
+            print("Verified", rerank.REPO, rerank.REV)
+            return
+        if args.action == "eval":
+            from . import evaluation
+            return evaluation.run(args)
+        if args.action == "route":
+            from .routing import route
+            print(json.dumps({"action": route(args.question)}))
+            return
+        if args.action == "trace":
+            print(service.encode(service.call("connections", {"topic":args.topic,"goal":args.goal})))
+            return
         if args.action == "demo":
             print(service.encode(service.call("brief",{},builds.DEMO)))
             return

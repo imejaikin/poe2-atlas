@@ -3,6 +3,22 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install ".[lab,tracing]" httpx
+      - run: npm --prefix web ci --ignore-scripts
+      - run: npm --prefix web run build
+      - run: python -X utf8 -m unittest tests.test_lab tests.test_telemetry -v
+      - run: npx playwright install --with-deps chromium --only-shell
+        working-directory: web
+      - run: npm --prefix web test
   core:
     strategy:
       matrix:
@@ -19,3 +35,4 @@ jobs:
       - run: python -m pip install .
       - run: python -X utf8 -m unittest discover -s tests -v
       - run: python -I -X utf8 -m poe2_atlas demo
+      - run: python -I -X utf8 -m poe2_atlas eval --check --out build/eval

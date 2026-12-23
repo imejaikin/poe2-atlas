@@ -1,0 +1,155 @@
+"""Local-only lab. Use the source checkout, build the client and opt in to a save."""
+from collections import deque
+from contextlib import asynccontextmanager, closing
+from pathlib import Path
+from threading import Lock
+from time import perf_counter
+import json
+import sqlite3
+
+from . import builds, evaluation, service
+
+
+def demo_trace(topic, goal, depth=4):
+    """Run the actual graph extractor on a disposable, synthetic corpus."""
+    from . import mechanics
+    examples = {
+        "Winters_Bite": "Freezes targets with Opening Blows. Hits with this Weapon Impale Frozen Enemies 5 times",
+        "Shatter": "Frozen enemies Shatter when killed.",
+        "Polcirkeln": "Enemies Chilled by your Hits can be Shattered as though Frozen",
+        "Herald_of_Ice": "Shattering an enemy with a non-Herald Attack Hit activates the buff",
+        "Whisper_of_the_Brotherhood": "100% of Cold Damage Converted to Lightning Damage",
+    }
+    with evaluation.corpus("sample") as index:
+        with closing(sqlite3.connect(index)) as db:
+            db.executemany("UPDATE docs SET body=? WHERE slug=?", [(v,k) for k,v in examples.items()])
+            db.commit()
+        result = mechanics.trace(topic, goal, depth, index)
+    result["scope"] = "Synthetic demonstration only. These conditions illustrate how to inspect a path."
+    for path in result["paths"]:
+        for edge in path:
+            edge["source"] = "Synthetic example"
+    return result
+
+
+def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None):
+    from fastapi import FastAPI, HTTPException
+    from fastapi.responses import FileResponse, HTMLResponse, Response
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
+    from starlette.concurrency import run_in_threadpool
+    from . import routing
+
+    web = Path(__file__).resolve().parents[1] / "web" / "web-dist"
+    build = builds.PERSONAL if personal else builds.DEMO
+    data = json.loads(report.read_text("utf8")) if report else evaluation.evaluate()
+    changes = None
+    if snapshots:
+        from .snapshots import compare
+        changes = compare(*snapshots,limit=100)
+    if data.get("schema") != 1 or not data.get("summary"):
+        raise ValueError("Provide report.json from the eval command.")
+    recent = deque(maxlen=50)
+    gate = Lock()
+    provider = None
+    if telemetry:
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+        from opentelemetry.sdk.resources import Resource
+        provider = TracerProvider(resource=Resource({"service.name":"poe2-atlas"}))
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+
+    @asynccontextmanager
+    async def lifespan(app):
+        yield
+        if provider:
+            provider.shutdown()
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.middleware("http")
+    async def local_only(request, call_next):
+        if request.headers.get("origin") not in (None, "http://" + request.headers.get("host", "")):
+            return Response(status_code=403)
+        if request.method == "POST":
+            if request.headers.get("x-atlas-lab") != "1":
+                return Response(status_code=403)
+            length = request.headers.get("content-length", "")
+            if not length.isdecimal() or len(length) > 5 or int(length) > 32000:
+                return Response(status_code=413)
+        response = await call_next(request)
+        response.headers.update({
+            "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+            "Content-Security-Policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+        })
+        return response
+
+    @app.get("/")
+    def root():
+        return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas · Build lab</title>
+        <link rel="stylesheet" href="/app.css"></head><body style="margin:0"><div id="app"></div>
+        <script src="/app.js" defer></script></body></html>""")
+
+    @app.get("/app.js")
+    def js():
+        return FileResponse(web / "app.js", media_type="text/javascript")
+
+    @app.get("/app.css")
+    def css():
+        return FileResponse(web / "app.css", media_type="text/css")
+
+    @app.get("/api/stats")
+    def stats():
+        return {"personal":personal,"report":data,"recent":list(recent),"changes":changes}
+
+    def dispatch(tool, args):
+        if tool == "route" or (not personal and tool == "advise"):
+            service.validate(service.TOOLS["advise"]["inputSchema"], args)
+            if set(args) != {"question"}:
+                raise ValueError("Expected a question only.")
+            return {"action":routing.route(args["question"]),"status":"routing_only"}
+        if not personal and tool == "connections":
+            service.validate(service.TOOLS[tool]["inputSchema"], args)
+            return demo_trace(**args)
+        if not personal and tool in ("optimize","simulate"):
+            raise ValueError("Start the lab with --personal to use a local save.")
+        return service.call(tool, args, build)
+
+    @app.post("/api/run/{tool}")
+    async def run(tool: str, args: dict):
+        if tool not in ("advise","optimize","simulate","brief","rag","route","connections"):
+            raise HTTPException(404)
+        if not gate.acquire(blocking=False):
+            raise HTTPException(429, "Another scenario is running.")
+        start = perf_counter()
+        status = "failed"
+        span = None
+        try:
+            if provider:
+                span = provider.get_tracer("poe2-atlas").start_span("atlas." + tool)
+            result = await run_in_threadpool(dispatch, tool, args)
+            status = "ok"
+            return result
+        except (ValueError, KeyError, TypeError) as exc:
+            detail = str(exc) if isinstance(exc, ValueError) and len(str(exc)) < 180 else "Check input fields."
+            raise HTTPException(422, detail) from None
+        except service.ERRORS:
+            raise HTTPException(422, "Local dependency unavailable. Verify the index, XML and PoB paths.") from None
+        finally:
+            elapsed = round((perf_counter()-start)*1000, 1)
+            recent.appendleft(dict(tool=tool, status=status, ms=elapsed))
+            gate.release()
+            if span:
+                span.set_attribute("atlas.status", status)
+                span.end()
+    return app
+
+
+def serve(args):
+    import uvicorn
+    if not (Path(__file__).resolve().parents[1]/"web/web-dist/app.js").is_file():
+        raise ValueError("Run npm ci and npm run build in web/ from the source checkout first.")
+    uvicorn.run(app_factory(personal=args.personal, report=args.report, telemetry=args.otlp, snapshots=args.snapshots),
+                host="127.0.0.1", port=args.port, access_log=False)

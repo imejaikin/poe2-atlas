@@ -103,6 +103,12 @@ function atlas(xml, depth)
         "FireResist","ColdResist","LightningResist","ChaosResist","Str","Dex","Int","ReqStr","ReqDex","ReqInt"}) do
         result[key] = out[key]
     end
+    -- PoB only writes ReqX for positive requirements. A zero display value
+    -- distinguishes a computed zero from an unavailable requirement.
+    for _,attr in ipairs({"Str","Dex","Int"}) do
+        local key = "Req"..attr
+        if out[key] == nil and out[key.."String"] == 0 then result[key] = 0 end
+    end
     if tonumber(depth)>0 then result.tree=rankPaths(env,tonumber(depth)) end
     return json.encode(result)
 end

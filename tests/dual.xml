@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic two-set integration fixture. No imported build. -->
+<PathOfBuilding2>
+  <Build targetVersion="0_1" level="70" className="Shadow" ascendClassName="None" mainSocketGroup="1" characterLevelAutoMode="false"/>
+  <Config activeConfigSet="1"><ConfigSet id="1"/></Config>
+  <Tree activeSpec="1">
+    <Spec classId="4" classInternalId="4" ascendClassId="0" treeVersion="1_0" nodes="44683,10364,55342,17248,53960,30555,4203,8975,61196" masteryEffects="">
+      <WeaponSet1 nodes=""/><WeaponSet2 nodes=""/><Sockets/><Overrides/>
+    </Spec>
+  </Tree>
+  <Items activeItemSet="1" weaponSet="1">
+    <Item id="1">Rarity: RARE
+First Knife
+Glass Shank
+Item Level: 35
+Implicits: 0
+Adds 2 to 5 Physical Damage</Item>
+    <Item id="2">Rarity: RARE
+Second Knife
+Glass Shank
+Item Level: 35
+Implicits: 0
+Adds 11 to 20 Physical Damage</Item>
+    <Item id="3">Rarity: RARE
+Training Pendant
+Lapis Amulet
+Item Level: 70
+Implicits: 0
++30 to all Attributes
++40 to Spirit</Item>
+    <ItemSet id="1" weaponSet="1">
+      <Slot name="Weapon 1" itemId="1"/><Slot name="Weapon 2" itemId="0"/>
+      <Slot name="Weapon 1 Swap" itemId="2"/><Slot name="Weapon 2 Swap" itemId="0"/>
+      <Slot name="Amulet" itemId="3"/><Slot name="Ring 1" itemId="0"/>
+    </ItemSet>
+  </Items>
+  <Skills activeSkillSet="1">
+    <SkillSet id="1">
+      <Skill enabled="true" set1="true" set2="true" mainActiveSkill="1">
+        <Gem enabled="true" nameSpec="Blade of Night" gemId="Metadata/Items/Gems/SkillGemBladeOfNight" skillId="BladeOfNightPlayer" variantId="BladeOfNight" level="3" quality="0"/>
+        <Gem enabled="true" nameSpec="Momentum" gemId="Metadata/Items/Gems/SupportGemMomentum" skillId="SupportMomentumPlayer" variantId="MomentumSupport" level="1" quality="0"/>
+      </Skill>
+      <Skill enabled="true" set1="true" set2="false" mainActiveSkill="1">
+        <Gem enabled="true" nameSpec="Herald of Thunder" gemId="Metadata/Items/Gems/SkillGemHeraldOfThunder" skillId="HeraldOfThunderPlayer" variantId="HeraldOfThunder" level="4" quality="0"/>
+      </Skill>
+    </SkillSet>
+  </Skills>
+</PathOfBuilding2>

@@ -60,9 +60,12 @@ class TestEngine(unittest.TestCase):
         base=engine.scenario(self.r,"вешка",1,ambush=True,enemy="None")
         second=engine.scenario(self.r,"вешка",2,ambush=True,enemy="None",shared=True)
         alt=deepcopy(base)
-        if "Lightning Attunement" not in str(self.s["links"]["Blade of Night"]):
+        _, group = engine.skill_group(base, "вешка")
+        enabled = {gem.get("nameSpec") for gem in group.findall("Gem")[1:] if gem.get("enabled") != "false"}
+        old = next((name for name in ("Lightning Attunement", "Momentum") if name in enabled), None)
+        if not old or "Elemental Armament II" in enabled:
             self.skipTest("Different links")
-        engine.swap_support(alt,"вешка","Lightning Attunement","Elemental Armament II")
+        engine.swap_support(alt,"вешка",old,"Elemental Armament II")
         data=engine.calculate([self.r,base,second,alt,self.r])
         self.assertEqual(data[0],data[-1])
         saved={x.get("stat"):float(x.get("value")) for x in self.r.findall("Build/PlayerStat")

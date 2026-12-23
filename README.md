@@ -19,6 +19,57 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
+**[Watch the 21-second walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.0/walkthrough.webm)** · [Experiment and failure analysis](docs/evaluation.md) · [What's new in 1.0](CHANGELOG.md)
+
+## Reproduce the ranking experiment
+
+From a source checkout with Python 3.11+ and SQLite FTS5, run
+
+```sh
+python -X utf8 -m poe2_atlas eval --check --out build/eval
+```
+
+Open `build/eval/index.html`. Explore the same questions across methods, inspect the ranked pages and filter for failures. The offline demo uses 54 hand-written reference cards and requires no API key, model or game files. With a [local index](#optional-reference-index), add `--profile local` to compare five methods on your own snapshot.
+
+![Retrieval lab showing the five ranking methods on 22 questions](docs/images/evaluation.png)
+
+The [engineering case study](docs/evaluation.md) covers the conversion-direction bug, the 76 chat-derived questions, four separate probes, latency and the limits of this small evaluation.
+
+The [reranking experiment](docs/evaluation.md#cross-encoder-experiment) tests whether an extra inference pass helps. For patch-sensitive questions, specify a minimum cache time in UTC with `rag "Winter's Bite" --since 2026-12-23T21:00:00Z`. The command skips undated and older candidate pages and reports insufficient evidence when none remain. It never refreshes data implicitly.
+
+## Explore the local build lab
+
+![Atlas Build Lab comparing six retrieval methods on one local index](docs/images/lab.png)
+
+From the source checkout, use a Python virtual environment and Node.js with npm.
+
+```sh
+python -m pip install -e ".[lab]"
+npm --prefix web ci --ignore-scripts
+npm --prefix web run build
+python -m poe2_atlas lab
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765). Under **Evaluation**, switch to Test and filter missed targets. Under **Interactions**, trace Winter's Bite to Herald of Ice, then try Polcirkeln to Impale. The synthetic examples run offline. **Advisor** previews the first action in demo mode.
+
+Pass `--report build/eval/report.json` to explore a saved experiment. Add `--personal` to use your configured XML, index and PoB for support comparisons, dated references and optimization. Install the [RAG dependencies](#optional-reference-index) for local search. Edit the example in **Optimizer** to match your skill and support names. Every price comes from your inputs. Only open trusted reports and saves.
+
+The service binds to loopback. **Traces** keeps the last 50 request timings and outcomes in memory. Export is off by default. To send tool names, timings and status to an OTLP HTTP collector, install `.[tracing]`, configure the exporter in your environment and explicitly pass `--otlp`. Review exporter settings and resource metadata before using an external collector. No question text or XML is added to spans.
+
+## Check sources across patches
+
+Save a snapshot of a local reference index before refreshing it. After rebuilding the index, save a second snapshot under another name. These private files contain reference text. Keep them outside version control.
+
+```sh
+python -m poe2_atlas snapshot before.gz
+# Refresh the index separately, then run the following commands.
+python -m poe2_atlas snapshot after.gz
+python -m poe2_atlas changes before.gz after.gz --query "Winter's Bite"
+python -m poe2_atlas lab --snapshots before.gz after.gz
+```
+
+The Changes tab shows up to 100 differences. Coverage, wording and chunk boundaries can all affect this comparison. Verify changes in the game's official patch notes before inferring new behaviour. Run `python -m poe2_atlas audit` on a configured index to check quoted evidence or supply [structured answers for review](docs/evaluation.md#checking-quoted-answers).
+
 ## One-command Codex setup
 
 You need **Python 3.11+** with `venv` and pip, curl, and the [Codex CLI](https://developers.openai.com/codex/mcp/) on your PATH. Check that `codex --version` works. Run as your regular user.
@@ -35,7 +86,7 @@ curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/
 curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
 ```
 
-The command runs the latest [release installer](https://github.com/imejaikin/poe2-atlas/releases/latest). You can download and review `install.py` first, then run `python -I install.py`. It checks the wheel against a pinned SHA-256, installs it in a private environment, tests the 14-tool server and registers it with `codex mcp add`.
+The command runs the latest [release installer](https://github.com/imejaikin/poe2-atlas/releases/latest). You can download and review `install.py` first, then run `python -I install.py`. It checks the wheel against a pinned SHA-256, installs it in a private environment, tests the 16-tool server and registers it with `codex mcp add`.
 
 **Open a new Codex chat** and ask *“Use poe2-atlas to run brief. Which build did you find?”* You should see a labelled example until you save your own PoB2 XML as `~/.poe2-atlas/build.xml`. Ask again after saving. Only `brief` can preview the example. Native simulations and the PoE2DB index require [additional setup](#pick-the-tools-you-need).
 
@@ -146,9 +197,45 @@ Review the source providers’ terms before using this feature. The distribution
 
 The index combines SQLite FTS5 and CPU ONNX embeddings. Run `reindex` to rebuild from local pages or `sync-db --refresh` to refresh primary sources. Additional detail pages can be requested with `sync-db --expand skill --limit 10`, also supporting `support` and `unique`. Coverage is selective. A missing compatibility list yields an unknown result. Check original sources, gem categories, requirements, weapon sets and effects marked unparsed before spending currency. Changes to upstream data or markup may require parser updates.
 
+## Trace a conditional interaction
+
+With the optional local index, run
+
+```sh
+python -m poe2_atlas trace "Winter's Bite" "Herald of Ice"
+python -m poe2_atlas trace "Polcirkeln" "Impale"
+```
+
+In MCP, supply `topic` and `goal` to `connections`. A bounded search follows directed relationships extracted from matching descriptions. Each edge carries a condition, a short evidence span, its source and cache time. The first example requires a freeze, a kill while frozen, and the correct non-Herald attack hit. Polcirkeln can enable shattering on chill. This alone cannot establish freeze for impale. Unrecognised wording, missing pages or no path return `unknown`. Coverage is deliberately narrow. Check the current patch before relying on an edge.
+
+## Check a recommendation before spending
+
+The MCP client can supply a scenario to `advise`. A bounded policy checks the active set and reference coverage before a native calculation. Each step reports the tool name, outcome and wall time. The client handles language generation. The policy runs no external model or market request.
+
+```sh
+echo '{"question":"Compare these supports","skill":"Blade of Night","weapon_set":1,"replace_support":"Momentum","support":"Elemental Armament II","ambush":true}' | python -m poe2_atlas call advise
+```
+
+The `optimize` tool accepts one skill, a weapon set, a Chaos Orb budget, a gold limit and up to four changes. Each change includes costs and either an item with its destination slot or two support names. The solver tests every eligible combination in one PoB batch, up to 16 scenarios. It reports a Pareto frontier over DPS, life, energy shield, mana cost, Chaos Orbs and gold. Minimum elemental resistances, life, attributes and unreserved Spirit are feasibility checks. An empty change list in the results refers to the current setup. Indices start at one.
+
+```json
+{
+  "skill": "Blade of Night", "weapon_set": 1, "ambush": true,
+  "budget": 3, "gold": 0, "min_life": 1400, "min_resist": 60,
+  "changes": [
+    {"replace_support":"Momentum","with_support":"Elemental Armament II","chaos":0,"gold":0},
+    {"replace_support":"Momentum","with_support":"Heft","chaos":1,"gold":0}
+  ]
+}
+```
+
+Use the example as input to `python -m poe2_atlas call optimize` with a matching save. Prices are illustrative. To include a passive, set `"points": 2` at the top level and add a change such as `{"passive_node":630,"chaos":0,"gold":0}` using an ID returned by `paths` for that build. The optimizer verifies reachability in a separate PoB call. It supports one shared path per combination, counts points as a cost, and recalculates the combination with gear and supports. The synthetic [two-set fixture](tests/dual.xml) and [native tests](tests/test_dual.py) exercise this flow. Known support category conflicts are rejected. Inspect `unknown_categories` and PoB warnings before acting.
+
+Greedy and width-two beam results replay feasible subsets, while exhaustive search can find a pair even if each change alone fails a requirement. The replay compares solution quality only.
+
 ## Privacy and limitations
 
-The 14 MCP tools are read-only. Atlas does not monitor gameplay, the clipboard or game memory. The CLI can save private data to disk. A connected client receives the tool results and may send them to its model provider. Use only trusted XML files, PoB binaries and Lua sources. The worker runs native code and is not a security sandbox. Never post raw XML, databases or generated HTML in an issue.
+The 16 MCP tools are read-only. Atlas does not monitor gameplay, the clipboard or game memory. The CLI can save private data to disk. A connected client receives the tool results and may send them to its model provider. Use only trusted XML files, PoB binaries and Lua sources. The worker runs native code and is not a security sandbox. Never post raw XML, databases or generated HTML in an issue.
 
 The native adapter was tested on Windows with PoB2 0.27.0. Unsupported effects and conditional bonuses can change real performance. Guide matches are curated examples. The HTML report focuses on skills in the Infinite Eclipse setup.
 

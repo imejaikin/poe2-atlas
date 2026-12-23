@@ -1,0 +1,55 @@
+slug	kind	name	text
+Call_of_the_Brotherhood	unique	Call of the Brotherhood	A ring with Lightning Damage Converted to Cold Damage to aid freeze.
+Whisper_of_the_Brotherhood	unique	Whisper of the Brotherhood	A ring with Cold Damage Converted to Lightning Damage to aid shock.
+Polcirkeln	unique	Polcirkeln	A ring for shattering chilled targets using your own hits.
+Venopuncture	unique	Venopuncture	A ring for shattering bleeding targets.
+Grip_of_Winter	unique	Grip of Winter	Gloves for stronger chill and freeze buildup.
+Winters_Bite	unique	Winter's Bite	Cold dagger with a freeze interaction on opening blows and multiple impales on frozen targets.
+The_Coming_Calamity	unique	The Coming Calamity	Chest for multiple herald skills.
+Legacy_of_Winters_Bite	augment	Legacy of Winter's Bite	A rune associated with a unique dagger.
+Lightning_Damage	mechanic	Lightning Damage	Lightning damage and shock.
+Cold_Damage	mechanic	Cold Damage	Cold damage and chill.
+Shatter	mechanic	Shatter	Death of a frozen enemy.
+Drenched	passive	Drenched	Extra cold from lightning, plus shock chance.
+Branching_Bolts	passive	Branching Bolts	Lightning skills may chain an additional time.
+Wild_Storm	passive	Wild Storm	Lightning passive.
+Stormkeeper	passive	Stormkeeper	Passive near the lightning clusters.
+Exposed_to_the_Storm	passive	Exposed to the Storm	Passive for a lightning build.
+Impale	mechanic	Impale	Store damage for later extraction.
+Cinquedea	base	Cinquedea	Dagger to extract an additional impale.
+Charged_Dirk	base	Charged Dirk	Dagger for electrified impales.
+Mail_Breaker	base	Mail Breaker	Ambushing dagger hits break armour.
+Armour_Break	mechanic	Armour Break	Reduce an enemy's physical protection.
+Armour_Explosion	support	Armour Explosion	Support triggering an explosion upon armour break.
+Living_Lightning_II	support	Living Lightning II	An attack support with secondary lightning hits.
+Pervasive_Profanity	support	Pervasive Profanity	Corpse consumer for chaos damage.
+Elemental_Armament_II	support	Elemental Armament II	Elemental attacks gain damage.
+Heft	support	Heft	Raise maximum physical hit damage.
+Pure_Brutality	support	Pure Brutality	Only physical damage remains.
+Eclipse	skill	Eclipse	Spend Darkness in a stealth build. Requires Glory.
+Glory	mechanic	Glory	Resource for certain cooldown skills.
+Darkness	mechanic	Darkness	Resource for stealth and Eclipse.
+Stealth	mechanic	Stealth	Concealment, ambushing and breaking stealth.
+Wind_Dancer	skill	Wind Dancer	Evasion buff with a retaliation attack.
+Shadow_Assault	skill	Shadow Assault	Dagger attack with impale interaction.
+Shroud	skill	Shroud	Enter stealth using a shade.
+Blade_of_Night	skill	Blade of Night	Dagger attack with a special ambush.
+Ethereal_Knives	skill	Ethereal Knives	Projectile skill for applying impales.
+Whirling_Blades	skill	Whirling Blades	Movement attack.
+Bloodstalker	skill	Bloodstalker	Assassin skill for marked targets.
+Spirit	mechanic	Spirit	Reservation resource for persistent buffs.
+Herald_of_Ice	skill	Herald of Ice	Shatter triggers an icy explosion.
+Herald_of_Thunder	skill	Herald of Thunder	Herald themed around lightning damage.
+Remnants_of_Kalguur	skill	Remnants of Kalguur	Recover Runic Ward through remnants.
+Runic_Ward	mechanic	Runic Ward	A defence for Kalguuran gear.
+Leylines	skill	Leylines	Spend Runic Ward for an area buff.
+Rage	mechanic	Rage	Offensive attack resource.
+Mana_Leech	mechanic	Mana Leech	Recover mana from damage.
+Freeze	mechanic	Freeze	Immobilise enemies through buildup.
+Verisium	currency	Verisium	Runeforging resource.
+Greater_Jewellers_Orb	currency	Greater Jeweller's Orb	Unlock a fourth support socket.
+Lesser_Jewellers_Orb	currency	Lesser Jeweller's Orb	Unlock a third support socket.
+Liquid_Envy	currency	Liquid Envy	Amulet instilling material or jewel crafting currency.
+Diluted_Liquid_Guilt	currency	Diluted Liquid Guilt	Emotion used on amulets or jewels.
+Delirium_Tablet	base	Delirium Tablet	Add a mirror to a map.
+Delirium	mechanic	Delirium	Map encounter with a mirror.

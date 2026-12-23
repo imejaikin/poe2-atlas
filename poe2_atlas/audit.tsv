@@ -1,0 +1,27 @@
+id	origin	question	page	fact
+A01	item_probe	Что даёт Blackheart при ударе?	Blackheart	chance to Intimidate
+A02	item_probe	Какие бонусы колец усиливает пояс Ingenuity?	Ingenuity	bonuses gained from left Equipped Ring
+A03	item_probe	Как работает раскол у Venopuncture?	Venopuncture	Bleeding Enemies you Kill with Hits Shatter
+A04	item_probe	Что Leer Cast даёт союзникам?	Leer_Cast	Allies in your Presence deal
+A05	item_probe	Что происходит с затратами маны у Prized Pain?	Prized_Pain	Mana Cost as Extra Life Cost
+A06	item_probe	Что за эффект у Cracklecreep?	Cracklecreep	Ignites you inflict spread
+A07	item_probe	Какой бонус к урону у Sanguine Diviner?	Sanguine_Diviner	more Spell Damage
+A08	item_probe	Какой резист даёт Soul Core of Tacati в нагруднике?	Soul_Core_of_Tacati	Chaos Resistance
+A09	item_probe	От чего помогает Dousing Charm?	Dousing_Charm	Immunity to Ignite
+A10	item_probe	Когда срабатывает Thawing Charm?	Thawing_Charm	when you become Frozen
+A11	context	Сколько сейчас стоит The Coming Calamity на трейде?	-	external
+A12	context	Глянь на трейде сколько стоит второй кинжал с +3 мили и хорошей физой.	-	external
+A13	context	А глянь на трейде, сколько стоит Dousing Charm?	-	external
+A14	context	Сколько стоят остальные уники из билда на трейде?	-	external
+B01	synthetic	Чем набирают комбо для Tempest Bell?	Tempest_Bell	Striking Enemies with other skills
+B02	synthetic	Может ли Freezing Shards несколько раз попасть по одной цели?	Freezing_Shards	Multiple Projectiles can hit the same enemy
+B03	synthetic	Что происходит после первого попадания Lightning Arrow?	Lightning_Arrow	On hitting an enemy or wall
+B04	synthetic	Как срабатывает Poisonburst Arrow?	Poisonburst_Arrow	burst of Poison on hit
+B05	synthetic	Which charge can Spear Throw consume?	Spear_Throw	Consumes a Frenzy Charge
+B06	synthetic	Does Arc chain to nearby targets?	Arc	Chains on to other nearby
+B07	synthetic	What does Skeletal Warrior summon?	Skeletal_Warrior	Reviving Skeletal Warriors
+B08	synthetic	Is Shield Charge channelled?	Shield_Charge	Channel to charge
+B09	synthetic	What does Blasphemy do with curses?	Blasphemy	Turn socketed Curse skills into
+B10	synthetic	What does this build cost on the trade site?	-	external
+B11	synthetic	What about this?	-	clarify
+B12	synthetic	Какие изменения принесёт новый патч для монаха?	-	external

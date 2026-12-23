@@ -1,0 +1,19 @@
+{
+  "name": "atlas-lab",
+  "private": true,
+  "scripts": {
+    "test": "node smoke.mjs",
+    "build": "tsc --noEmit && esbuild src.tsx --bundle --minify --outfile=web-dist/app.js --define:process.env.NODE_ENV=\\\"production\\\""
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.27.0",
+    "playwright": "1.58.2",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Atlas · Retrieval lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111720;color:#e8eef5;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:38px auto 80px}header,.row,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,footer,.muted{color:#a6b6c8}header{font-weight:700;letter-spacing:2px;color:#75ddcd;border-bottom:1px solid #374454;padding-bottom:15px}
+h1{font-size:clamp(28px,5vw,46px);margin:24px 0 0;letter-spacing:-.04em}h2{font-size:21px;margin:26px 0 12px}
+p{margin:5px 0 14px}button,input,select{font:inherit;border:1px solid #415064;background:#1a2532;color:inherit;padding:8px 14px;border-radius:6px;max-width:100%}
+button,select,summary{cursor:pointer}button[aria-pressed=true]{background:#75ddcd;color:#0c2222;border-color:#75ddcd}
+nav{display:flex;gap:8px}article,details{border:1px solid #334254;border-radius:10px;background:#17202c}
+article{overflow:auto;padding:8px 16px}table{width:100%;border-collapse:collapse;min-width:665px;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:12px;border-bottom:1px solid #303d4e}th{font-weight:500;color:#afbdd0}td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}.bar{background-color:#2b3849;display:inline-block;width:90px;height:7px;margin-left:10px;border-radius:2px}
+.bar i{display:block;height:100%;background:#75ddcd;border-radius:2px}.ok{color:#75ddcd}.bad{color:#ffb785}
+.filters{justify-content:flex-start;margin:8px 0 14px}input{flex:1;min-width:150px}details{margin:8px 0;padding:12px 16px;overflow-wrap:anywhere}
+summary span{margin-left:8px}summary small{float:right}pre{white-space:pre-wrap;overflow-wrap:anywhere}footer{margin-top:24px;font-size:13px}
+@media(max-width:680px){summary small{float:none;display:block}main{margin-top:20px}button{padding:7px 10px}}
+</style></head>
+<body><main>
+<header>ATLAS / EVALUATION <small id="profile"></small></header>
+<div class="row"><h1>Retrieval lab</h1><nav id="splits" aria-label="Dataset split"></nav></div>
+<p class="muted" id="meta"></p>
+<h2>Reference ranking</h2>
+<article><table><thead><tr><th>Method</th><th>Hit@1</th><th>Recall@5</th><th>MRR@10</th><th>p50</th><th>p95</th></tr></thead><tbody id="results"></tbody></table></article>
+<p id="info" class="muted"></p><p id="routes"></p>
+<h2>Case explorer</h2>
+<div class="filters"><input id="filter" type="search" aria-label="Search cases" placeholder="Search a question, action or reference…">
+<select id="method" aria-label="Method to inspect"></select>
+<select id="type" aria-label="Filter outcomes"><option value="all">All cases</option><option value="miss">Missing reference in top 5</option><option value="route">Wrong action</option><option value="changes">Changed first hit</option><option value="loss">Lower reciprocal rank</option></select>
+<span id="count"></span></div>
+<div id="cases"></div>
+<footer>Page labels measure retrieval. First actions are rule-based suggestions. Neither score measures answer correctness or in-game DPS.
+<details><summary>Run metadata</summary><pre id="metadata"></pre></details></footer>
+</main><script type="application/json" id="payload">__REPORT__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($("payload").textContent);
+function add(parent,tag,text="",cls=""){const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el}
+const pct=n=>(100*n).toFixed(1)+"%", methods=Object.keys(data.warmup_ms);
+for(const name of methods)add($("method"),"option",name);
+$("method").value=methods.at(-1);
+let split=data.summary.test?"test":Object.keys(data.summary)[0];
+$("profile").textContent=data.profile==="sample"?"SYNTHETIC CORPUS":"LOCAL INDEX";
+$("meta").textContent=data.index.site_version+"  /  "+data.index.chunks.toLocaleString("en")+" chunks  /  "+data.cases.length+" questions";
+const {cases,summary,...metadata}=data;$("metadata").textContent=JSON.stringify(metadata,null,2);
+function render(){
+ $("splits").replaceChildren();
+ for(const s of Object.keys(summary)){
+ const btn=add($("splits"),"button",s);btn.setAttribute("aria-pressed",split===s);btn.onclick=()=>{split=s;render()}}
+ const group=summary[split];$("results").replaceChildren();
+ for(const [name,v] of Object.entries(group.methods)){
+ const tr=add($("results"),"tr");add(tr,"td",name);
+ add(tr,"td",pct(v.hit1));const cell=add(tr,"td",pct(v.recall5));
+ add(add(cell,"span","","bar"),"i").style.width=pct(v.recall5);
+ add(tr,"td",v.mrr10.toFixed(3));for(const key of ["p50_ms","p95_ms"])add(tr,"td",v[key].toFixed(1)+" ms")}
+ $("info").textContent=group.ranked+" ranked questions · one warm run per case · "+(split==="diagnostic"?"known development probes, reported separately":"reference pages deduplicated by slug");
+ $("routes").textContent="First action accuracy "+pct(group.route_accuracy)+" across "+group.questions+" questions · "+group.unsafe_routes+" of "+group.guarded+" guard cases routed to a local answer";
+ showCases()
+}
+function showCases(){
+ const current=$("method").value;
+ const baseline=current==="cross_encoder"?"guided":methods.includes("hybrid")?"hybrid":"bm25";
+ const list=$("cases");list.replaceChildren();
+ const q=$("filter").value.trim().toLowerCase(), type=$("type").value;
+ for(const x of cases){
+ if(x.split!==split||![x.id,x.question,x.route,x.predicted,...x.targets].join(" ").toLowerCase().includes(q))continue;
+ const m=x.runs[current], b=x.runs[baseline], wrong=x.predicted!==x.route;
+ if(type==="route"&&!wrong||type==="miss"&&(!m||m.recall5===1)||type==="changes"&&m?.top[0]===b?.top[0]||type==="loss"&&(!m||m.mrr10>=b.mrr10))continue;
+ const card=add(list,"details"), head=add(card,"summary");
+ add(head,"small",m?"Recall@5  "+pct(m.recall5):"Action only",m&&m.recall5<1?"bad":"muted");
+ add(head,"span",x.id+"   "+x.question);
+ add(card,"p",x.family+" · "+x.origin+" · predicted "+x.predicted+" / expected "+x.route,wrong?"bad":"muted");
+ if(m)add(card,"p","Expected pages · "+x.targets.join(" / "));
+ for(const [name,v] of Object.entries(x.runs)){
+ const p=add(card,"p");add(p,"b",name+" · ");
+ v.top.forEach((slug,i)=>add(p,"span",(i?" → ":"")+slug,x.targets.includes(slug)?"ok":"muted"));
+ if(!v.top.length)add(p,"span","No matches","bad")
+ }}
+ $("count").textContent=list.childElementCount+" cases"
+}
+$("filter").oninput=showCases;$("type").onchange=showCases;$("method").onchange=showCases;render()
+</script></body></html>
