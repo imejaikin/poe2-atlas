@@ -1,0 +1,43 @@
+[
+  {
+    "name": "KingPinUwU · Infinite Eclipse",
+    "patch": "1.0",
+    "ascendancy": "Infiltrator",
+    "anchors": [
+      "Blade of Night",
+      "Eclipse",
+      "Shroud",
+      "Winter's Bite",
+      "The Coming Calamity",
+      "Shadow Assault"
+    ],
+    "note": "Быстрая зачистка через Blade of Night, Shroud, Winter's Bite, The Coming Calamity и герольдов. В гайде разные наборы оружия для зачистки и Shadow Assault.",
+    "url": "https://mobalytics.gg/poe-2/builds/infinite-eclipse-blade-of-night-speedfarmer"
+  },
+  {
+    "name": "Waggle · Whirling Blades Infiltrator",
+    "patch": "1.0",
+    "ascendancy": "Infiltrator",
+    "anchors": [
+      "Whirling Blades",
+      "Blade of Night",
+      "Eclipse"
+    ],
+    "note": "Много снарядов от Whirling Blades, Blade of Night для передвижения и тьмы, Eclipse. Автор отдельно предупреждает об ограничении локальной скорости оружия.",
+    "url": "https://mobalytics.gg/poe-2/builds/waggle-whirling-blades-infiltrator"
+  },
+  {
+    "name": "Perma Eclipse Dagger Assassin",
+    "patch": "1.0",
+    "ascendancy": "Assassin",
+    "anchors": [
+      "Eclipse",
+      "Shroud",
+      "Bloodstalker",
+      "Ethereal Knives",
+      "Viper Strike"
+    ],
+    "note": "Прокачка и эндгейм. Два кинжала, Shroud, Bloodstalker, Ethereal Knives, Viper Strike.",
+    "url": "https://mobalytics.gg/poe-2/builds/scorpius-shadow-league-starter"
+  }
+]

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic parser example. No account data or simulation baseline. -->
+<PathOfBuilding2>
+  <Build level="72" className="Monk" ascendClassName="Invoker" mainSocketGroup="1">
+    <PlayerStat stat="Life" value="1400"/>
+    <PlayerStat stat="Mana" value="400"/>
+    <PlayerStat stat="Str" value="60"/>
+    <PlayerStat stat="Dex" value="100"/>
+    <PlayerStat stat="Int" value="80"/>
+  </Build>
+  <Items activeItemSet="1" weaponSet="1">
+    <Item id="1">Rarity: RARE
+Example Band
+Iron Ring
+Item Level: 60
+Implicits: 0
++50 to maximum Life</Item>
+    <ItemSet id="1" weaponSet="1"><Slot name="Ring 1" itemId="1"/></ItemSet>
+  </Items>
+  <Skills activeSkillSet="1">
+    <SkillSet id="1">
+      <Skill set1="true" set2="false">
+        <Gem nameSpec="Killing Palm" level="14" quality="0"/>
+        <Gem nameSpec="Rapid Attacks II" level="1" quality="0"/>
+      </Skill>
+    </SkillSet>
+  </Skills>
+</PathOfBuilding2>

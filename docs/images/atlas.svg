@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="288" viewBox="0 0 1200 288" role="img" aria-labelledby="title">
+  <title id="title">PoE2 Atlas · Path of Building 2 · Local build analysis</title>
+  <defs>
+    <radialGradient id="sky" cx="75%" cy="48%" r="62%">
+      <stop stop-color="#113b43"/><stop offset=".58" stop-color="#102032"/><stop offset="1" stop-color="#0d121d"/>
+    </radialGradient>
+    <radialGradient id="star">
+      <stop stop-color="#f8ffff"/><stop offset=".14" stop-color="#80f6dc"/>
+      <stop offset=".32" stop-color="#3dc9bd" stop-opacity=".46"/><stop offset="1" stop-color="#49dace" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="stars" width="129" height="93" patternUnits="userSpaceOnUse" fill="#87c7db">
+      <circle cx="11" cy="12" r="1"/><circle cx="72" cy="51" r=".7"/><circle cx="112" cy="78" r="1.2"/><circle cx="55" cy="83" r=".6"/>
+    </pattern>
+    <g id="node"><circle r="7" stroke="#61bbb9" fill="#102935"/><circle r="3" fill="#a3efde"/></g>
+    <g id="gold"><circle r="12" fill="#15232c" stroke="#e1bd83"/><path d="M0-7 6 0 0 7-6 0Z" fill="#ffda94"/></g>
+    <g id="dial" stroke="#95e5da" fill="none">
+      <circle r="114" stroke-opacity=".35"/><circle r="109" stroke-dasharray="1 6" stroke-width="4" stroke-opacity=".6"/>
+      <circle r="87"/><circle r="61" stroke-opacity=".5"/>
+      <path d="M0-101 87.5 50.5H-87.5Z M0 101 87.5-50.5H-87.5Z" stroke-width="1.5"/>
+      <path d="M0-69 11-11 45 0 11 11 0 69-11 11-45 0-11-11Z" fill="#64dbce" fill-opacity=".12" stroke="#e7c892"/>
+      <path d="M0-69 0 0 11-11Z M0 69 0 0-11 11Z" fill="#f3d9a1" stroke="none"/>
+      <circle r="27" fill="url(#star)" stroke="none"/>
+      <use xlink:href="#node" x="87.5" y="-50.5"/><use xlink:href="#node" x="-87.5" y="-50.5"/>
+      <use xlink:href="#node" x="87.5" y="50.5"/><use xlink:href="#node" x="-87.5" y="50.5"/>
+      <use xlink:href="#gold" y="-101"/><use xlink:href="#gold" y="101"/>
+    </g>
+  </defs>
+  <rect width="1200" height="288" rx="18" fill="url(#sky)"/>
+  <path d="M505 0h677q18 0 18 18v252q0 18-18 18H505Z" fill="url(#stars)" opacity=".42"/>
+  <g transform="translate(912 144)">
+    <g fill="none" stroke="#68b7bd" stroke-opacity=".3">
+      <circle r="156"/><circle r="163"/><circle r="241"/>
+      <path d="M-400 0H330 M0-160V160 M-245-145 245 145 M-245 145 245-145"/>
+    </g>
+    <g fill="none" stroke="#7ee0d1" stroke-width="1.6" stroke-opacity=".8">
+      <path d="M-385 0H-297L-240-58H-161L-114 0 M-240-58V-117L-196-161 M114 0H163L210 49H308 M210 49V116L250 156"/>
+      <path d="M-297 0L-253 52H-196L-164 96V170 M163 0L199-44H254L302-98" stroke-opacity=".35"/>
+    </g>
+    <use xlink:href="#node" x="-297"/><use xlink:href="#node" x="-240" y="-117"/>
+    <use xlink:href="#gold" x="-240" y="-58"/><use xlink:href="#node" x="-161" y="-58"/>
+    <use xlink:href="#node" x="-196" y="52"/><use xlink:href="#node" x="-164" y="96"/>
+    <use xlink:href="#node" x="163"/><use xlink:href="#node" x="199" y="-44"/>
+    <use xlink:href="#gold" x="210" y="49"/><use xlink:href="#node" x="210" y="116"/>
+    <use xlink:href="#dial"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="64" y="67" font-size="16" letter-spacing="5" font-weight="600" fill="#80dfd2">PATH OF BUILDING 2</text>
+    <text x="59" y="166" fill="#f1f5fa" font-family="Georgia,serif" font-size="96">PoE2 Atlas</text>
+    <text x="65" y="222" font-size="23" fill="#b5c7dc">Local build analysis <tspan fill="#edc990"> / </tspan> MCP + CLI</text>
+  </g>
+</svg>

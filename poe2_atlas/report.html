@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · Разбор PoB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5e9f1;background:#0d121d;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1130px;margin:auto;padding:28px 5% 60px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #293345;padding-bottom:18px}header strong{display:flex;align-items:center;gap:12px;letter-spacing:4px}svg{width:37px;color:#72ddcd} h1,h2,p{margin:0}h1{font:normal clamp(30px,5vw,47px) Georgia,serif;letter-spacing:-1px;margin:26px 0 5px}h2{font-size:20px;font-weight:600;margin:26px 0 13px}small,.muted,summary,header{color:#a7b3c7}small{font-size:13px}strong,a,.em{color:#80e1d3}nav{justify-content:flex-start;gap:6px;margin:10px 0 16px}
+button{border:1px solid #2e3b50;background:#161f30;color:#c0ccdf;padding:9px 13px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer}button.active,button:hover{background:#80e1d3;color:#0d2024}section,details{margin-top:14px;border:1px solid #2b3548;border-radius:12px;background:#131c2a;padding:20px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(111px,1fr));gap:16px;margin:24px 0}.metrics b{display:block;font-size:22px;font-weight:500}.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;font-size:14px;padding:13px 10px;border-bottom:1px solid #29384a}th{color:#a7b3c7;font-weight:400}tr:last-child td{border-bottom:none}td:first-child,th:first-child{text-align:left;padding-left:0}td:nth-child(2){min-width:140px}td b{font-size:19px;color:#80e1d3;font-weight:600}i{display:block;background:#58b7ae;height:3px;margin:4px 0 0 auto;border-radius:2px}.warn{border-color:#54432c;background:#211e1d;color:#e7c89b}.warn b{color:#ffce83}.warn div{margin-top:6px}.warn ul{font-size:13px;margin:8px 0 0;padding-left:20px}summary{cursor:pointer;font-weight:600}.row{padding:9px 0;border-bottom:1px solid #263549}.row:last-child{border:0}.row span{max-width:100%;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{text-decoration:none}a:hover{text-decoration:underline}details{padding:15px 20px}footer{margin-top:24px;font-size:13px;color:#a7b3c7}
+</style>
+<main>
+<header><strong><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="22" cy="22" r="16"/><path d="M22 1L41 34H3Z M22 43L3 10H41Z"/><circle cx="22" cy="22" r="3" fill="currentColor"/></svg>ATLAS</strong><small id="date"></small></header>
+<h1 id="title"></h1><p class="muted" id="subtitle"></p>
+<div id="metrics" class="metrics"></div>
+<h2>Сравнение оружия</h2><nav></nav>
+<section><div class="row"><strong id="skill"></strong><small id="enemy"></small></div>
+<div class="table"><table><thead><tr><th>Набор</th><th>DPS по PoB</th><th>Средний удар</th><th>Попадание</th><th>Крит</th><th>Мана</th></tr></thead><tbody></tbody></table></div>
+<div class="muted" id="weapons"></div></section>
+<section class="warn"><b>Что проверить в игре</b><div id="flags"></div><ul id="unparsed"></ul></section>
+<h2>Сборка</h2>
+<details open><summary>Сравнение с гайдами</summary><div id="guides"></div></details>
+<details><summary>Экипировка</summary><div id="gear"></div></details>
+<details><summary>Камни и привязка к сетам</summary><div id="skills"></div></details>
+<details><summary>Изменения с предыдущей записи</summary><pre id="diff"></pre></details>
+<footer>Локальный снимок Atlas · Настройки импортированы из PoB. Для каждого умения явно выбран тип противника. Скорость зачистки, фактическое время Eclipse и поведение цели в эти числа не входят.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const c=data.character, q=s=>document.querySelector(s), fmt=v=>v==null?"—":v.toLocaleString("ru-RU",{maximumFractionDigits:2});
+function add(el,tag,text,cls){let a=document.createElement(tag);a.textContent=text;if(cls)a.className=cls;el.append(a);return a}
+function row(el,title,text){let r=add(el,"div","","row");add(r,"small",title);add(r,"span",text);return r}
+q("#date").textContent=(c.demo?"Учебный пример · ":"")+"PoB · "+c.saved.replace("T"," ");
+q("#title").textContent=c.ascendancy+" · "+c.level+" ур.";
+q("#subtitle").textContent="Сила "+c.attributes.str+"   /   Ловкость "+c.attributes.dex+"   /   Интеллект "+c.attributes.int;
+for(const [k,v] of Object.entries({Life:"Здоровье",EnergyShield:"Энерг. щит",Mana:"Мана",Spirit:"Дух",FireResist:"Огонь",ColdResist:"Холод",LightningResist:"Молния",ChaosResist:"Хаос"})){
+ let el=add(q("#metrics"),"div","");add(el,"small",v);add(el,"b",fmt(c.pob_stats[k])+(k.endsWith("Resist")?"%":""))
+}
+for(const warning of c.warnings)add(q("#flags"),"div",warning);
+function choose(name,button){
+ document.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));
+ const rows=data.scenarios[name],max=Math.max(...rows.map(x=>x.TotalDPS),1);
+ q("#skill").textContent=name;q("#enemy").textContent=(rows[0].enemy==="Boss"?"Обычный босс":"Обычный монстр")+" · PoB "+rows[0].version;
+ for(let el of ["tbody","#weapons","#unparsed"])q(el).replaceChildren();
+ const unknown=new Set();
+ for(const x of rows){
+ let r=add(q("tbody"),"tr","");add(r,"td",x.caption);let d=add(r,"td","");add(d,"b",fmt(x.TotalDPS));add(d,"i","").style.width=x.TotalDPS/max*100+"%";
+ for(const value of [fmt(x.AverageDamage),fmt(x.HitChance)+"%",fmt(x.CritChance)+"%",fmt(x.ManaCost)])add(r,"td",value);
+ row(q("#weapons"),x.caption,x.weapons.join("  /  "));
+ for(const [slot,mods] of Object.entries(x.unparsed||{}))for(const m of mods)unknown.add((x.weapons[{"Weapon 1":0,"Weapon 2":1}[slot]]||slot)+" · "+m)
+ }
+ if(rows.some(x=>x.caption.includes("общая")))add(q("#weapons"),"small","«Общая рука» моделирует закрепление второго кинжала из набора I.");
+ for(const m of unknown)add(q("#unparsed"),"li","PoB не разобрал полностью — "+m)
+}
+for(const k of Object.keys(data.scenarios)){let btn=add(q("nav"),"button",k);btn.onclick=()=>choose(k,btn)}
+if(q("button"))q("button").click();else q("#skill").textContent="Связки из профиля Infinite Eclipse не найдены";
+for(const g of data.guides){
+ let r=add(q("#guides"),"div","","row");let a=add(r,"a",g.name+" ↗");a.href=g.source;a.target="_blank";a.rel="noopener noreferrer";
+ add(r,"small",g.ascendancy+" · совпало "+g.found.length+" из "+(g.found.length+g.missing.length)+" ориентиров");
+}
+for(const [slot,item] of Object.entries(c.gear))row(q("#gear"),slot,item);
+for(const [skill,groups] of Object.entries(c.links))for(const [sets,origin,lvl,...links] of groups)row(q("#skills"),skill+" · "+lvl+" · "+(sets==="12"?"I + II":sets)+" · "+origin,links.join(" / ")||"—");
+q("#diff").textContent=data.diff.prior?data.diff.prior+"\n"+JSON.stringify(data.diff.changes,null,2):"Первый снимок. Сравнение станет доступно после изменений.";
+</script></html>

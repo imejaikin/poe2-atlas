@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poe2-atlas"
+version = "0.3.0"
+description = "Local Path of Building 2 analysis, read-only MCP tools and optional multilingual retrieval"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+dependencies = []
+
+[project.optional-dependencies]
+rag = ["lxml>=5,<7", "numpy>=1.26,<3", "onnxruntime>=1.18,<2", "requests>=2.32,<3", "tokenizers>=0.20,<1"]
+
+[project.scripts]
+poe2-atlas = "poe2_atlas.__main__:main"
+
+[tool.setuptools]
+packages = ["poe2_atlas"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+poe2_atlas = ["demo.xml", "cards.json", "guides.json", "headless.lua", "report.html"]
