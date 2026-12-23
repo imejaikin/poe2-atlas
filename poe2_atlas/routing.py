@@ -37,9 +37,21 @@ _RULES = (
 )
 
 
+def socket_count(query):
+    """Only treat a number as a socket constraint in a gem context."""
+    if not re.search(r"\b(?:скил\w*|камн\w*|умени\w*|гем\w*|skills?|gems?)\b", query):
+        return None
+    match = re.search(r"\b([1-6]) (?:support gem )?(?:sockets?|слот\w*|дыр\w*|гн[её]зд\w*)\b", query)
+    return match[1] if match else None
+
+
 def route(question):
     """Predict the first useful capability, never an assertion of compatibility."""
     query = catalog.normalize(question)
+    if re.search(r"\b(?:prices?|cost on trade|buy on trade|sell for|продать|поч[её]м|торговать|на бирже|на рынке|сколько золота)\b", query):
+        return "external"
+    if re.fullmatch(r"(?:а )?(?:этот|эту|это|так|вот так|правильно делаю|куда ид[её]м|и что дальше|что лучше|а теперь|ну как|как тебе)(?: \w+)?", query):
+        return "clarify"
     if len(query.split()) <= 3 and re.search(r"\b(?:or|или|крафтить|брать)\b", query):
         return "clarify"
     if re.search(r"пассивк\w*|passives?", query) and re.search(

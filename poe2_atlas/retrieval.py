@@ -30,7 +30,10 @@ TERMS={
     "Evasion":r"evasion|уклон\w*",
     "Remnant":r"remnants?|остатк\w*|ремнант\w*",
     "Pin":r"pinned|pin|pinning|пригвожд\w*",
-    "Rage":r"rage|ярост\w*",
+    "Rage":r"rage|ярост\w*|свирепост\w*|р[еэ]йдж\w*",
+    "Runic Ward":r"runic ward|руническ\w* (?:барьер|защит)\w*",
+    "Armour Break":r"armour break|break\w* armour|(?:разруше\w*|пробит\w*|слом\w*|лом\w*) брон\w*|брон\w* (?:\w+ ){0,3}лом\w*",
+    "Delirium":r"delirium|делириум\w*",
     "Bleeding":r"bleed\w*|кровотеч\w*",
     "Poison":r"poison\w*|отрав\w*",
     "Chaos":r"chaos|хаос\w*",
@@ -124,14 +127,20 @@ def entity_index(path, stamp):
     names = {}
     with closing(knowledge.open_db(path)) as db:
         rows = db.execute("""SELECT id,name,ru,kind FROM docs WHERE kind IN
-          ('skill','support','unique','passive','mechanic','base','currency','keystone')
+          ('skill','support','unique','passive','mechanic','base','currency','keystone','augment','ascendancy','atlas')
           ORDER BY id""")
         for doc, en, ru, kind in rows:
             for name in (en, ru):
                 if name:
                     key = canonical(name)
-                    if len(key) >= 4 and key not in STOP:
+                    if len(key) >= 3 and key not in STOP and not key.isnumeric():
                         names.setdefault(key, {}).setdefault(kind, doc)
+                        if kind == "support":
+                            base, _, suffix = key.rpartition(" ")
+                            tiers = ("i", "ii", "iii", "iv", "v")
+                            if suffix in tiers and len(base) >= 3 and base not in STOP:
+                                names.setdefault(f"{base} {tiers.index(suffix)+1}", {})[kind] = doc
+                                names.setdefault(base, {})[f"tier:{suffix}"] = doc
     return names
 
 
@@ -144,8 +153,10 @@ def mentions(index, normalized, kind):
     while start < len(words) and len(result) < 24:
         for end in range(min(start + 8, len(words)), start, -1):
             found = names.get(" ".join(words[start:end]))
-            if found and (not kind or kind in found):
-                result.update([found[kind]] if kind else found.values())
+            matches = [doc for category, doc in (found or {}).items()
+                       if not kind or kind == category or (kind == "support" and category.startswith("tier:"))]
+            if matches:
+                result.update(matches[:24-len(result)])
                 start = end
                 break
         else:
@@ -178,12 +189,36 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         guided = mode in ("guided", "lexical_guided")
         hints = routing.hints(query) if guided else (None, None, set())
         entities = mentions(index, routing.expand(q), kind) if guided else set()
+        socket_count = routing.socket_count(q) if guided else None
+        if socket_count:
+            words = ["support", "gem", "sockets", *words]
+        # A translated mechanic may not appear in either top-120 pool.
+        mechanics, related = set(), set()
+        if guided and kind in (None, "mechanic"):
+            names = entity_index(index, index.stat().st_mtime_ns)
+            for term in translated:
+                doc = names.get(canonical(term), {}).get("mechanic")
+                if doc is not None:
+                    mechanics.add(doc)
+            # One hop from named skills to mechanics in their activation text.
+            # Do not recursively expand, or bypass a requested document type.
+            if entities and kind is None:
+                placeholders = ",".join("?" * len(entities))
+                for body, in db.execute(
+                        f"SELECT body FROM docs WHERE kind='skill' AND id IN ({placeholders})",
+                        tuple(entities)):
+                    for term in concepts(body[:260]) - translated:
+                        doc = names.get(canonical(term), {}).get("mechanic")
+                        if doc is not None:
+                            related.add(doc)
         expansion = " ".join(sorted(translated | intent | hints[2]))
         words.extend(sorted(hints[2] - set(words)))
         lexical = {} if mode == "dense" else lexical_ranks(db, words, kind)
         question = query+" / "+q+" "+expansion if expansion or q!=canonical(query) else query
         semantic = {} if mode in ("bm25", "lexical_guided") else vector_ranks(db, question, kind, index)
-        ids=set(semantic)|set(lexical)|entities
+        ids=set(semantic)|set(lexical)|entities|mechanics|related
+        if socket_count and kind in (None, "currency"):
+            ids.update(list(lexical_ranks(db, words, "currency"))[:30])
         # A soft kind preference cannot rescue a relevant document outside the
         # global pool. Include a small typed pool without excluding other kinds.
         if hints[0] and not kind:
@@ -215,8 +250,16 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                 score+=.16
             if guided and not exact_name:
                 score += routing.preference(r, hints)
-                if i in entities and (not hints[0] or hints[0] == r["kind"]):
-                    score += 0.19
+                if i in entities:
+                    # A named item/skill takes precedence over its generic mechanic.
+                    score += 0.34 if r["kind"] in ("augment","skill","unique","currency","support") else 0.21
+                if i in mechanics:
+                    score += 0.11
+                if i in related:
+                    score += 0.085
+                if socket_count and r["kind"]=="currency" and re.search(
+                        rf"\b{socket_count} support gem sockets?\b", r["body"], re.I):
+                    score += 0.5
                 if r["name"].startswith("[DNT"):
                     score -= 0.5
             hits.append((score,r))
