@@ -26,7 +26,7 @@ def read_build(path):
     stats = {x.get("stat"): float(x.get("value")) for x in ET.parse(path).findall("Build/PlayerStat")
              if x.get("stat") in STATS and x.get("value") is not None}
     if signature != digest(path):
-        raise ValueError("PoB изменился во время чтения. Повтори после сохранения.")
+        raise ValueError("The PoB file changed while Atlas was reading it. Retry after saving.")
     equipment = {**c["equipment"], **c["other_weapons"]}
     links = {}
     for row in c["skills"] or []:
@@ -46,12 +46,12 @@ def read_build(path):
         shared.difference_update(ids or [])
     warnings = []
     if stats.get("SpiritUnreserved", 0) < 0:
-        warnings.append("PoB показывает отрицательный остаток духа. Сверить активацию в игре.")
+        warnings.append("PoB reports negative unreserved Spirit. Check which skills are active in game.")
     duplicates = [k for k, v in links.items() if len(v)>1 and k != "Dagger Stab"]
     if duplicates:
-        warnings.append("Повторные группы XML, проверить источники: " + ", ".join(duplicates))
+        warnings.append("Check the sources of duplicate XML groups for " + ", ".join(duplicates))
     if "Weapon 1 Swap" in equipment and "Weapon 2 Swap" not in equipment:
-        warnings.append("Второй сет без второй руки в XML. Закрепление в игре неизвестно.")
+        warnings.append("Set II has no off-hand item in the XML. Check whether it shares one in game.")
     return dict(saved=c["source_saved_at"], demo=c["demo"], level=c["level"], ascendancy=c["ascendancy"],
                 tree=tree.get("tree_version"), active_set=c["active_weapon_set"], attributes=c["attributes"],
                 pob_stats=stats, gear={k:v["name"] for k,v in equipment.items()}, links=links, warnings=warnings,

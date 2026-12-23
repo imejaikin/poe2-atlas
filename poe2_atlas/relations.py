@@ -10,24 +10,24 @@ def connections(path, topic, depth=1):
     def edge(a,relationship,b,source):
         edges.append((a,relationship,b,source))
     for slot,name in s["gear"].items():
-        edge(slot,"экипировано",name,"XML")
+        edge(slot,"equipped with",name,"XML")
     for skill,groups in s["links"].items():
         for sets,origin,level,*supports in groups:
             if origin in s["gear"]:
-                edge(s["gear"][origin],"источник умения",skill,"XML")
+                edge(s["gear"][origin],"grants",skill,"XML")
             for support in supports:
-                edge(skill,"вставлено в XML, сеты "+sets,support.split("@")[0],"XML")
+                edge(skill,"linked in XML for sets "+sets,support.split("@")[0],"XML")
     for g in json.loads(catalog.GUIDES.read_text(encoding="utf-8")):
         for anchor in g["anchors"]:
-            edge(g["name"],"упомянуто в гайде",anchor,g["url"])
+            edge(g["name"],"mentions",anchor,g["url"])
     for _,title,body,url in json.loads(catalog.NOTES.read_text(encoding="utf-8")):
         names=title.split(" + ")
         for name in names[1:]:
             edge(names[0],body,name,url)
-    edge("Winter's Bite","заморозка первым ударом","Freeze","PoB Data/Uniques/dagger.lua")
-    edge("Winter's Bite","проколы по замороженной цели","Impale","PoB Data/Uniques/dagger.lua")
-    edge("Eclipse","атаки считаются совершёнными из скрытности","Stealth","https://poe2db.tw/us/Eclipse")
-    edge("Winter's Bite","после замены улучшилась зачистка","Blade of Night","наблюдение игрока в чате")
+    edge("Winter's Bite","freezes on Opening Blow","Freeze","PoB Data/Uniques/dagger.lua")
+    edge("Winter's Bite","impales frozen targets","Impale","PoB Data/Uniques/dagger.lua")
+    edge("Eclipse","treats attacks as made from stealth","Stealth","https://poe2db.tw/us/Eclipse")
+    edge("Winter's Bite","improved clear speed after the swap","Blade of Night","player observation")
     target=catalog.normalize(topic)
     queue=deque([(target,0)])
     result=[]
@@ -46,4 +46,4 @@ def connections(path, topic, depth=1):
             if len(result)==16:
                 break
     return dict(saved=s["saved"],demo=s["demo"],edges=result,
-                scope="Связи из XML, справочника и трёх гайдов. Наличие саппорта в XML не доказывает его применение.")
+                scope="Links from the XML, reference data and three guides. Verify that PoB actually applies each linked support.")

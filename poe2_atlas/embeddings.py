@@ -21,7 +21,7 @@ def install():
             continue
         res=requests.get(f"https://huggingface.co/Xenova/multilingual-e5-small/resolve/{REV}/{name}",timeout=100)
         if not res.ok or hashlib.sha256(res.content).hexdigest()!=digest:
-            raise ValueError("Не удалось проверить "+name)
+            raise ValueError("Failed to verify "+name)
         file.write_bytes(res.content)
 
 

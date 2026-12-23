@@ -159,9 +159,9 @@ def parse_item(raw, variants=None):
     lines = lines_of(raw)
     rarities = [i for i, line in enumerate(lines) if RARITY.fullmatch(line)]
     if len(rarities) > 1:
-        raise ValueError("Вставляйте по одному предмету за раз.")
+        raise ValueError("Paste one item at a time.")
     if not rarities or rarities[0] + 1 == len(lines):
-        raise ValueError("Ожидается текст предмета со строкой Rarity или Редкость.")
+        raise ValueError("Item text must include the rarity line.")
     rarity_index = rarities[0]
     item_class = next((match[1] for line in lines[:rarity_index]
                        if (match := ITEM_CLASS.fullmatch(line))), None)
@@ -248,7 +248,7 @@ def parse_build(path, is_demo=False):
         root = ET.parse(source).getroot()
     build = root.find("Build")
     if root.tag != "PathOfBuilding2" or build is None:
-        raise ValueError("Ожидается сохранённый XML с корнем PathOfBuilding2 и секцией Build.")
+        raise ValueError("Expected a saved XML file with a PathOfBuilding2 root and a Build section.")
     tree = root.find("Tree")
     spec = None
     if tree is not None:
@@ -273,7 +273,7 @@ def parse_build(path, is_demo=False):
             if not slot or not item_id or item_id == "0":
                 continue
             if item_id not in by_id:
-                unknown.append(f"{slot}: отсутствует Item id={item_id}")
+                unknown.append(f"{slot}: missing item id={item_id}")
                 continue
             node = by_id[item_id]
             raw = (node.text or "").strip()
@@ -282,7 +282,7 @@ def parse_build(path, is_demo=False):
             except ValueError:
                 item = {"name": f"Item #{item_id}", "base": None, "raw": raw, "mods": [],
                         "requirements": {}, "properties": {}, "slot_type": None}
-                unknown.append(f"{slot}: не распознан текст Item id={item_id}")
+                unknown.append(f"{slot}: unrecognized text for item id={item_id}")
             if slot.startswith(("Charm ", "Flask ")):
                 item["effect_enabled_in_pob"] = active == "true"
             number = weapon_number(slot)
@@ -327,16 +327,16 @@ def parse_build(path, is_demo=False):
                                 for child in spec if re.fullmatch(r"WeaponSet[123]", child.tag)},
                 "masteries_ids": spec.get("masteryEffects"),
             }}
-    missing = {"name": "имя персонажа", "level": "уровень", "class": "класс",
-               "ascendancy": "восхождение", "active_weapon_set": "активный набор оружия",
-               "skills": "активный набор умений"}
+    missing = {"name": "character name", "level": "level", "class": "class",
+               "ascendancy": "ascendancy", "active_weapon_set": "active weapon set",
+               "skills": "active skill set"}
     char["missing"] = [label for key, label in missing.items() if char[key] is None]
-    char["missing"] += ["характеристика " + key for key, value in attrs.items() if value is None]
+    char["missing"] += ["attribute " + key for key, value in attrs.items() if value is None]
     if item_set is None:
-        char["missing"].append("активный набор экипировки")
+        char["missing"].append("active item set")
     if spec is None or char["passives"]["nodes"] is None:
-        char["missing"].append("список выделенных пассивок")
+        char["missing"].append("allocated passives")
     elif char["passives"]["nodes"]:
-        char["missing"].append("названия пассивок (XML содержит ID)")
+        char["missing"].append("passive names (XML contains IDs)")
     char["missing"] += unknown
     return char

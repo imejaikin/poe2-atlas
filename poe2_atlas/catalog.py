@@ -62,7 +62,7 @@ def catalogue(pob):
         if line:
             tree = (re.findall(r'"(\d+_\d+)"', line[1]) or [""])[-1]
     if not re.fullmatch(r"\d+_\d+", tree):
-        raise ValueError("Неизвестный формат версии дерева PoB")
+        raise ValueError("Unrecognized PoB tree version format")
     path = pob / "TreeData" / tree / "tree.lua"
     nodes = path.read_text(encoding="utf-8").split("\n\tnodes={", 1)[-1]
     for ident, block in re.findall(r"^\t\t\[(\d+)\]=\{\n(.*?)^\t\t\}", nodes, re.M | re.S):
@@ -122,7 +122,7 @@ def build_index(pob=POB, dest=INDEX):
             counts = dict(db.execute("SELECT kind, count(*) FROM docs GROUP BY kind"))
             for kind in ("passive", "skill", "support", "unique", "base"):
                 if not counts.get(kind):
-                    raise ValueError("Пустой раздел PoB: " + kind)
+                    raise ValueError("Empty PoB section " + kind)
             db.execute("CREATE TABLE info (source, built)")
             version = ET.parse(pob / "manifest.xml").find("Version").get("number")
             db.execute("INSERT INTO info VALUES (?, ?)", (version, datetime.now().astimezone().isoformat(timespec="seconds")))
@@ -143,7 +143,7 @@ def normalize(q):
 def search(query, kind=None, limit=3, index=INDEX):
     q = normalize(query)
     if not q or len(q) > 160 or not 1 <= limit <= 8:
-        raise ValueError("Укажи ключевые слова до 160 символов и лимит 1–8")
+        raise ValueError("Enter up to 160 characters and set the result limit to 1–8.")
     match = " AND ".join('"' + word + '"*' for word in q.split())
     if not index.is_file():
         raise ValueError("Run poe2-atlas index with ATLAS_POB configured")

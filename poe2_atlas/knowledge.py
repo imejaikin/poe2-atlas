@@ -60,7 +60,7 @@ def build(dest=INDEX,store=STORE):
     missing=[k for k in poedb.EN+poedb.extra_pools() if not poedb.filename("us",k).exists()]
     missing.extend(k for k in poedb.RU if not poedb.filename("ru",k).exists())
     if missing:
-        raise ValueError(f"Нет {len(missing)} страниц. Сначала выполни sync-db.")
+        raise ValueError(f"Missing {len(missing)} pages. Run sync-db first.")
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         filename=Path(tmp)/"knowledge.sqlite"
         with closing(sqlite3.connect(filename)) as db,closing(sqlite3.connect(store)) as cache:
@@ -82,16 +82,16 @@ def build(dest=INDEX,store=STORE):
                 elif kind=="catalogue":
                     counts,docs=row
             if any(counts[k]<200 for k in ("unique","support","skill","mechanic","passive","modifier")):
-                raise ValueError("Разметка PoE2DB изменилась. Старый индекс сохранён.")
+                raise ValueError("PoE2DB markup changed. Atlas kept the previous index.")
             if not all(any(d[1]==s for d in docs) for s in ("Eclipse","Winters_Bite","Blade_of_Night")):
-                raise ValueError("Основные умения или предметы не найдены")
+                raise ValueError("Missing core skills or items.")
             for k,table in (("compatibility","supports"),("mod_rows","mods"),("pages","source")):
                 settings[k]=db.execute("SELECT COUNT(*) FROM "+table).fetchone()[0]
             settings["lists"]=dict(db.execute("SELECT kind,COUNT(*) FROM coverage GROUP BY kind"))
             settings["pools"]=db.execute("SELECT COUNT(DISTINCT page) FROM mods").fetchone()[0]
             settings["recommended"]=db.execute("SELECT COUNT(*) FROM recommended").fetchone()[0]
             if settings.get("compatibility",0)<15000 or settings["mod_rows"]<22000 or settings["lists"].get("skill",0)<15:
-                raise ValueError("Неполные таблицы совместимости или модов. Сохранён прежний индекс.")
+                raise ValueError("Compatibility or modifier tables are incomplete. Atlas kept the previous index.")
             settings.update(counts=dict(counts),entities=sum(counts.values()),chunks=len(docs),
                             localized=sum(bool(r[3]) for r in docs))
             print(settings,flush=True)
@@ -103,7 +103,7 @@ def build(dest=INDEX,store=STORE):
             db.executemany("INSERT INTO meta VALUES (?,?)",[(k,json.dumps(v)) for k,v in settings.items()])
             db.commit()
             if db.execute("PRAGMA quick_check").fetchone()[0]!="ok":
-                raise ValueError("Ошибка проверки SQLite")
+                raise ValueError("SQLite integrity check failed.")
         filename.replace(dest)
     return settings
 

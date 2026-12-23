@@ -60,10 +60,10 @@ def main():
             if args.action=="sync-db":
                 embeddings.install()
                 if args.limit<1:
-                    raise ValueError("Укажи положительное количество страниц")
+                    raise ValueError("Enter a positive page count.")
                 errors=poedb.refresh(args.refresh,args.expand,args.limit)
                 if any(errors.values()):
-                    raise ValueError("Часть страниц не получена. Действующий индекс сохранён.")
+                    raise ValueError("Some pages could not be fetched. The current index is unchanged.")
             knowledge.build()
             return
         if args.action in ("synergies","rag"):

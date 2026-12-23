@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atlas · Разбор PoB</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · PoB build report</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5e9f1;background:#0d121d;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1130px;margin:auto;padding:28px 5% 60px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{border-bottom:1px solid #293345;padding-bottom:18px}header strong{display:flex;align-items:center;gap:12px;letter-spacing:4px}svg{width:37px;color:#72ddcd} h1,h2,p{margin:0}h1{font:normal clamp(30px,5vw,47px) Georgia,serif;letter-spacing:-1px;margin:26px 0 5px}h2{font-size:20px;font-weight:600;margin:26px 0 13px}small,.muted,summary,header{color:#a7b3c7}small{font-size:13px}strong,a,.em{color:#80e1d3}nav{justify-content:flex-start;gap:6px;margin:10px 0 16px}
@@ -10,34 +10,35 @@ button{border:1px solid #2e3b50;background:#161f30;color:#c0ccdf;padding:9px 13p
 <header><strong><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="22" cy="22" r="16"/><path d="M22 1L41 34H3Z M22 43L3 10H41Z"/><circle cx="22" cy="22" r="3" fill="currentColor"/></svg>ATLAS</strong><small id="date"></small></header>
 <h1 id="title"></h1><p class="muted" id="subtitle"></p>
 <div id="metrics" class="metrics"></div>
-<h2>Сравнение оружия</h2><nav></nav>
+<h2>Weapon comparison</h2><nav></nav>
 <section><div class="row"><strong id="skill"></strong><small id="enemy"></small></div>
-<div class="table"><table><thead><tr><th>Набор</th><th>DPS по PoB</th><th>Средний удар</th><th>Попадание</th><th>Крит</th><th>Мана</th></tr></thead><tbody></tbody></table></div>
+<div class="table"><table><thead><tr><th>Weapon set</th><th>PoB DPS</th><th>Average hit</th><th>Hit chance</th><th>Crit chance</th><th>Mana cost</th></tr></thead><tbody></tbody></table></div>
 <div class="muted" id="weapons"></div></section>
-<section class="warn"><b>Что проверить в игре</b><div id="flags"></div><ul id="unparsed"></ul></section>
-<h2>Сборка</h2>
-<details open><summary>Сравнение с гайдами</summary><div id="guides"></div></details>
-<details><summary>Экипировка</summary><div id="gear"></div></details>
-<details><summary>Камни и привязка к сетам</summary><div id="skills"></div></details>
-<details><summary>Изменения с предыдущей записи</summary><pre id="diff"></pre></details>
-<footer>Локальный снимок Atlas · Настройки импортированы из PoB. Для каждого умения явно выбран тип противника. Скорость зачистки, фактическое время Eclipse и поведение цели в эти числа не входят.</footer>
+<section class="warn"><b>Check in game</b><div id="flags"></div><ul id="unparsed"></ul></section>
+<h2>Build details</h2>
+<details open><summary>Guide matches</summary><div id="guides"></div></details>
+<details><summary>Equipment</summary><div id="gear"></div></details>
+<details><summary>Skill links by weapon set</summary><div id="skills"></div></details>
+<details><summary>Changes since the previous snapshot</summary><pre id="diff"></pre></details>
+<footer>Local Atlas snapshot · Uses your PoB settings with a specific enemy type for each skill. These estimates exclude clear speed, actual Eclipse uptime and enemy behaviour.</footer>
 </main>
 <script>
 const data=/*DATA*/;
-const c=data.character, q=s=>document.querySelector(s), fmt=v=>v==null?"—":v.toLocaleString("ru-RU",{maximumFractionDigits:2});
+const c=data.character, q=s=>document.querySelector(s), fmt=v=>v==null?"—":v.toLocaleString("en-US",{maximumFractionDigits:2});
 function add(el,tag,text,cls){let a=document.createElement(tag);a.textContent=text;if(cls)a.className=cls;el.append(a);return a}
 function row(el,title,text){let r=add(el,"div","","row");add(r,"small",title);add(r,"span",text);return r}
-q("#date").textContent=(c.demo?"Учебный пример · ":"")+"PoB · "+c.saved.replace("T"," ");
-q("#title").textContent=c.ascendancy+" · "+c.level+" ур.";
-q("#subtitle").textContent="Сила "+c.attributes.str+"   /   Ловкость "+c.attributes.dex+"   /   Интеллект "+c.attributes.int;
-for(const [k,v] of Object.entries({Life:"Здоровье",EnergyShield:"Энерг. щит",Mana:"Мана",Spirit:"Дух",FireResist:"Огонь",ColdResist:"Холод",LightningResist:"Молния",ChaosResist:"Хаос"})){
+q("#date").textContent=(c.demo?"Demo build · ":"")+"PoB · "+c.saved.replace("T"," ");
+q("#title").textContent=c.ascendancy+" · Level "+c.level;
+q("#subtitle").textContent="Strength "+c.attributes.str+"   /   Dexterity "+c.attributes.dex+"   /   Intelligence "+c.attributes.int;
+for(const [k,v] of Object.entries({Life:"Life",EnergyShield:"Energy shield",Mana:"Mana",Spirit:"Spirit",FireResist:"Fire res.",ColdResist:"Cold res.",LightningResist:"Lightning res.",ChaosResist:"Chaos res."})){
  let el=add(q("#metrics"),"div","");add(el,"small",v);add(el,"b",fmt(c.pob_stats[k])+(k.endsWith("Resist")?"%":""))
 }
+q(".warn").hidden=!c.warnings.length;
 for(const warning of c.warnings)add(q("#flags"),"div",warning);
 function choose(name,button){
  document.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));
  const rows=data.scenarios[name],max=Math.max(...rows.map(x=>x.TotalDPS),1);
- q("#skill").textContent=name;q("#enemy").textContent=(rows[0].enemy==="Boss"?"Обычный босс":"Обычный монстр")+" · PoB "+rows[0].version;
+ q("#skill").textContent=name;q("#enemy").textContent=(rows[0].enemy==="Boss"?"Standard boss":"Normal monster")+" · PoB "+rows[0].version;
  for(let el of ["tbody","#weapons","#unparsed"])q(el).replaceChildren();
  const unknown=new Set();
  for(const x of rows){
@@ -46,16 +47,20 @@ function choose(name,button){
  row(q("#weapons"),x.caption,x.weapons.join("  /  "));
  for(const [slot,mods] of Object.entries(x.unparsed||{}))for(const m of mods)unknown.add((x.weapons[{"Weapon 1":0,"Weapon 2":1}[slot]]||slot)+" · "+m)
  }
- if(rows.some(x=>x.caption.includes("общая")))add(q("#weapons"),"small","«Общая рука» моделирует закрепление второго кинжала из набора I.");
- for(const m of unknown)add(q("#unparsed"),"li","PoB не разобрал полностью — "+m)
+ if(rows.some(x=>x.shared))add(q("#weapons"),"small","Shared off-hand simulates using the off-hand weapon from set I in set II.");
+ q(".warn").hidden=!c.warnings.length&&!unknown.size;
+ for(const m of unknown)add(q("#unparsed"),"li","PoB could not fully parse this modifier — "+m)
 }
 for(const k of Object.keys(data.scenarios)){let btn=add(q("nav"),"button",k);btn.onclick=()=>choose(k,btn)}
-if(q("button"))q("button").click();else q("#skill").textContent="Связки из профиля Infinite Eclipse не найдены";
+if(q("button"))q("button").click();else q("#skill").textContent="No enabled Infinite Eclipse skills found";
 for(const g of data.guides){
  let r=add(q("#guides"),"div","","row");let a=add(r,"a",g.name+" ↗");a.href=g.source;a.target="_blank";a.rel="noopener noreferrer";
- add(r,"small",g.ascendancy+" · совпало "+g.found.length+" из "+(g.found.length+g.missing.length)+" ориентиров");
+ add(r,"small",g.ascendancy+" · "+g.found.length+" of "+(g.found.length+g.missing.length)+" key items and skills matched");
 }
 for(const [slot,item] of Object.entries(c.gear))row(q("#gear"),slot,item);
-for(const [skill,groups] of Object.entries(c.links))for(const [sets,origin,lvl,...links] of groups)row(q("#skills"),skill+" · "+lvl+" · "+(sets==="12"?"I + II":sets)+" · "+origin,links.join(" / ")||"—");
-q("#diff").textContent=data.diff.prior?data.diff.prior+"\n"+JSON.stringify(data.diff.changes,null,2):"Первый снимок. Сравнение станет доступно после изменений.";
+for(const [skill,groups] of Object.entries(c.links))for(const [sets,origin,lvl,...links] of groups){
+ const setLabel={"1":"I","2":"II","12":"I + II"}[sets]||sets;
+ row(q("#skills"),skill+" · Level "+lvl+" · "+setLabel+" · "+origin,links.map(s=>s.replace("@"," Lv. ")).join(" / ")||"—");
+}
+q("#diff").textContent=data.diff.prior?data.diff.prior+"\n"+JSON.stringify(data.diff.changes,null,2):"No previous snapshot. Run poe2-atlas record before changing your build, then generate a new report.";
 </script></html>

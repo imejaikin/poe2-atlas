@@ -46,5 +46,20 @@ class PortablePackage(unittest.TestCase):
 
     def test_disabled_set_is_rejected(self):
         _, root = engine.load(builds.DEMO)
-        with self.assertRaisesRegex(ValueError, "отключено"):
+        with self.assertRaisesRegex(ValueError, "disabled"):
             engine.scenario(root, "Killing Palm", 2)
+
+    def test_english_report_and_mcp_help(self):
+        requests = "".join(json.dumps(dict(id=i, jsonrpc="2.0", method=method)) + "\n"
+                           for i, method in enumerate(("initialize", "tools/list"), 1))
+        init, listing = self.run_clean("serve", data=requests)
+        self.assertIn("brief", init["result"]["instructions"])
+        self.assertNotRegex(json.dumps([init, listing], ensure_ascii=False), "[А-Яа-яЁё]")
+        with tempfile.TemporaryDirectory() as work:
+            env = dict(os.environ, ATLAS_HOME=work, ATLAS_BUILD=str(builds.DEMO))
+            subprocess.run([sys.executable, "-B", "-X", "utf8", "-m", "poe2_atlas", "report"],
+                           env=env, check=True, capture_output=True, timeout=15)
+            html = (Path(work) / "Atlas.html").read_text(encoding="utf-8")
+            self.assertIn('lang="en"', html)
+            self.assertIn("Weapon comparison", html)
+            self.assertNotRegex(html, "[А-Яа-яЁё]")

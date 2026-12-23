@@ -108,14 +108,14 @@ def mod_tiers(base,query,ilvl=None,pool="normal",limit=6,index=knowledge.INDEX):
         key=canonical(base)
         if key not in pages:
             choices=[p for k,p in pages.items() if k.startswith(key)] or list(pages.values())
-            raise ValueError("Уточни группу базы. Варианты — "+", ".join(sorted(choices)))
+            raise ValueError("Choose a base group from "+", ".join(sorted(choices)))
         page=pages[key]
         rows=db.execute("""SELECT pool,family,side,affix,level,weight,effect FROM mods
                            WHERE page=? AND (?='all' OR pool=? COLLATE NOCASE)
                            ORDER BY CAST(level AS INTEGER) DESC, family, effect""",(page,pool,pool))
         q=canonical(query)
         if not q:
-            raise ValueError("Нужны слова из мода")
+            raise ValueError("Enter part of a modifier.")
         terms=concepts(query)
         hits=[]
         for r in rows:
@@ -126,7 +126,7 @@ def mod_tiers(base,query,ilvl=None,pool="normal",limit=6,index=knowledge.INDEX):
                 hits.append(dict(r))
         return dict(version=knowledge.metadata(db)["site_version"],source=url(page)+"#ModifiersCalc",
                     base=page,matches=len(hits),tiers=hits[:limit],
-                    scope="Уровень и вес по таблице. Для RU совпадают механики. Проверить свободные группы через craft. Вес не равен вероятности.")
+                    scope="Levels and weights come from the table. Russian queries match by mechanic. Use craft to check open groups. Weights alone do not give roll probabilities.")
 
 
 def support_check(skill,support,index=knowledge.INDEX):
@@ -134,7 +134,7 @@ def support_check(skill,support,index=knowledge.INDEX):
         a=exact(db,skill,"skill")
         b=exact(db,support,"support")
         if not a or not b:
-            raise ValueError("Уточни название "+("умения" if not a else "камня поддержки"))
+            raise ValueError("Specify the exact name of the "+("skill" if not a else "support gem"))
         args=(a["slug"],b["slug"])
         listed=db.execute("SELECT 1 FROM supports WHERE skill=? AND gem=?",args).fetchone()
         complete=[url(x[0]) for x in db.execute("""SELECT slug FROM coverage WHERE
@@ -143,7 +143,7 @@ def support_check(skill,support,index=knowledge.INDEX):
         return dict(skill=a["name"],support=b["name"],compatible=True if listed else False if complete else None,
                     recommended=bool(recommended),lists=complete,version=knowledge.metadata(db)["site_version"],
                     checks=advisories(concepts(a["body"]),a["name"]+" "+b["name"]),
-                    scope="Проверка по спискам PoE2DB. Условия срабатывания и категории других камней проверяются отдельно.")
+                    scope="Based on PoE2DB compatibility lists. Check trigger conditions and the categories of other supports separately.")
 
 
 def categories(db):
@@ -160,7 +160,7 @@ def matrix(path,stamp):
     import numpy as np
     with closing(knowledge.open_db(path)) as db:
         if knowledge.metadata(db)["model"]!=embeddings.REV:
-            raise ValueError("Нужна переиндексация после смены модели")
+            raise ValueError("Rebuild the index after changing the model.")
         rows=db.execute("SELECT id,vector FROM docs ORDER BY id").fetchall()
     return np.array([r[0] for r in rows]),np.frombuffer(b"".join(r[1] for r in rows),dtype="<f4").reshape(len(rows),384)
 
@@ -177,7 +177,7 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX):
         meta=knowledge.metadata(db)
         q=catalog.normalize(query)
         if not q:
-            raise ValueError("Нужны ключевые слова")
+            raise ValueError("Enter search terms.")
         translated=concepts(query)|concepts(q)
         intent=intents(query)
         words=list(dict.fromkeys(w for w in (q+" "+" ".join(sorted(translated|intent)).lower()).split() if w not in STOP and len(w)>1))
@@ -244,11 +244,11 @@ def advisories(features,query):
     notes=[]
     q=catalog.normalize(query)
     if "eclipse" in q or "затмение" in q or "Glory" in features:
-        notes.append({"rule":"Во время действия Eclipse заряд славы для следующего Eclipse не растёт. Разделяй продление тьмой и повторный набор славы.","source":url("Glory")})
+        notes.append({"rule":"While Eclipse is active, you cannot build Glory for its next use. Check Darkness sustain and Glory recovery separately.","source":url("Glory")})
     if "living lightning" in q or "живая молния" in q or "ливинг лайтнинг" in q:
-        notes.append({"rule":"Проверь отложенные попадания после Shroud. Это гипотеза о причине.","source":url("Stealth")})
+        notes.append({"rule":"Check for delayed hits after Shroud. This is a possible cause.","source":url("Stealth")})
     if "Freeze" in features and ("Impale" in features or "winter s bite" in q or "укус зимы" in q):
-        notes.append({"rule":"Возможность расколоть охлаждённую цель не гарантирует статус Frozen для проколов Winter’s Bite.","source":url("Winters_Bite")})
+        notes.append({"rule":"Shattering a chilled enemy does not guarantee the Frozen status required for Winter’s Bite impales.","source":url("Winters_Bite")})
     return notes
 
 
@@ -295,25 +295,25 @@ def context(db,s,number):
 def candidates(path,topic="",goal="",weapon_set=0,limit=5,kind=None,index=knowledge.INDEX,replace_support=None,points=None,ambush=False):
     if points:
         if not topic or not weapon_set or replace_support or kind not in (None,"passive"):
-            raise ValueError("Для дерева укажи topic с умением и weapon_set 1 или 2, без замены поддержки")
+            raise ValueError("For passive paths, set topic to a skill and weapon_set to 1 or 2. Omit replace_support.")
         kind="passive"
     if ambush and not (points or replace_support):
-        raise ValueError("Для расчёта Ambushing нужен points или replace_support")
+        raise ValueError("Ambushing requires points or replace_support.")
     if replace_support:
         if not topic or not weapon_set or kind not in (None,"support"):
-            raise ValueError("Для примерки задай topic с умением, weapon_set 1 или 2 и тип support")
+            raise ValueError("To compare supports, set topic to a skill, weapon_set to 1 or 2 and kind to support.")
         kind="support"
     s=builds.read_build(path)
     with closing(knowledge.open_db(index)) as db:
         have,anchors=context(db,s,weapon_set)
         target=exact(db,topic) if topic else None
         if topic and target is None:
-            raise ValueError("Не нашёл тему в PoE2DB. В topic укажи точное название, в goal — вопрос.")
+            raise ValueError("Topic missing from PoE2DB. Put the exact name in topic and the question in goal.")
         if target is not None and target["kind"]=="skill" and target["name"] in s["links"] and target["name"] not in have:
-            raise ValueError("По XML умение выключено на выбранном сете")
+            raise ValueError("The XML disables this skill on the selected set.")
         skill=target["slug"] if target and target["kind"]=="skill" else None
         if (replace_support or points) and (not skill or target["name"] not in s["links"]):
-            raise ValueError("Нужно активное умение из сохранения")
+            raise ValueError("Choose an active skill from your save.")
         base_concepts={k:concepts(v["body"]) for k,v in anchors.items()}
         available=set().union(*base_concepts.values())
         focus=concepts(target["body"]+" "+target["name"]) if target else frozenset()
@@ -328,7 +328,7 @@ def candidates(path,topic="",goal="",weapon_set=0,limit=5,kind=None,index=knowle
                         if gem!=replace_support:
                             focus=focus|base_concepts.get(gem,frozenset())
         if replace_support and replace_support not in linked_gems:
-            raise ValueError("Такого камня нет у выбранного умения на этом сете")
+            raise ValueError("The selected skill does not have this support on this weapon set.")
         category=categories(db)
         occupied={category[g] for g in linked_gems-{replace_support} if g in category}
         recommended={r[0] for r in db.execute("SELECT gem FROM recommended WHERE skill=?",(skill,))}
@@ -349,7 +349,7 @@ def candidates(path,topic="",goal="",weapon_set=0,limit=5,kind=None,index=knowle
                 valid.setdefault(link["gem"],set()).add(active_skills.get(link["skill"],topic))
         q=(goal+" "+(target["name"]+" "+target["body"][:220] if target else " ".join(sorted(available)))).strip()
         if not q:
-            raise ValueError("Нет данных для подбора. Уточни тему.")
+            raise ValueError("No matching data. Try a more specific topic.")
         dense=scores(q,index)
         chosen={}
         for r in db.execute("""SELECT id,name,ru,body,kind,slug,page FROM docs
@@ -444,9 +444,9 @@ def candidates(path,topic="",goal="",weapon_set=0,limit=5,kind=None,index=knowle
                 continue
             entry=dict(**evidence(r),via=sorted(bridge),with_build=[k for _,k in linked[:3]])
             if group=="modifier":
-                entry["check"]="Примерка аффикса требует сверки базы, ilvl и свободного места."
+                entry["check"]="Check the base, item level and available affix slots."
             if group=="unique":
-                entry["check"]="Проверить потерю модов текущей вещи и требований к атрибутам."
+                entry["check"]="Check which modifiers you would lose and whether you still meet attribute requirements."
             if group=="support":
                 entry["supported_by_page"]=sorted(valid[r["slug"]])
                 entry["category"]=category.get(name)
@@ -472,14 +472,14 @@ def candidates(path,topic="",goal="",weapon_set=0,limit=5,kind=None,index=knowle
         checks=advisories(focus|wanted,topic+" "+goal+" "+" ".join(x["name"] for x in results))
         if frozen_weapon and ("Lightning Attunement" in linked_gems or not skill and "Lightning Attunement" in have):
             affected=[name for name,groups in s["links"].items() if any("Lightning Attunement" in [x.split("@")[0] for x in group[3:]] and (not weapon_set or str(weapon_set) in group[0]) for group in groups)]
-            checks.append(dict(rule="Lightning Attunement режет урон холодом на 50%. При оценке Winter’s Bite проверь вариант без этого камня.",skills=affected,source=url("Lightning_Attunement")))
+            checks.append(dict(rule="Lightning Attunement halves cold damage. When testing Winter’s Bite, compare a setup without it.",skills=affected,source=url("Lightning_Attunement")))
         if skill and not db.execute("SELECT 1 FROM coverage WHERE kind='skill' AND slug=?",(skill,)).fetchone():
-            checks.append(dict(rule="Список поддержек этого умения неполный.",source=url(skill)))
+            checks.append(dict(rule="The support list for this skill is incomplete.",source=url(skill)))
         report=dict(saved=s["saved"],demo=s["demo"],ascendancy=s["ascendancy"],weapon_set=weapon_set,checks=checks,warnings=s["warnings"],
                     version=knowledge.metadata(db)["site_version"],goal=goal,
                     target=target["name"] if target else "build",target_source=url(target["slug"]) if target else None,
                     target_in_build=target["name"] in have if target else None,ideas=results,
-                    scope="Гипотезы по общим механикам и тексту. Условие может мешать билду. Саппорты проверены по Supported By. Эффект и доступность в игре требуют проверки.")
+                    scope="Suggestions use shared mechanics and text. Check for conflicting conditions. Supports appear in the Supported By list. Verify availability and effects in game.")
     if replace_support:
         report["pob"]=verify(path,s["signature"],target["name"],weapon_set,replace_support,results,ambush)
     if points:
@@ -491,13 +491,13 @@ def reach(path,signature,skill,number,points,ambush,chosen):
     """Keep conditionals even if native PoB reports zero incremental damage."""
     s,root=engine.load(path)
     if s["signature"]!=signature:
-        raise ValueError("Во время подбора изменился XML")
+        raise ValueError("The XML changed during the search.")
     scenario=engine.scenario(root,skill,number,ambush=ambush)
     row=engine.calculate([scenario],points)[0]
     engine.validate(row,scenario,skill,number,ambush)
     tree=row["tree"]
     if abs(tree["baseline"]-row["TotalDPS"])>.01:
-        raise ValueError("Не совпадают базовые расчёты PoB")
+        raise ValueError("PoB baseline calculations differ.")
     paths={}
     for candidate in tree["candidates"]:
         n=candidate["name"]
@@ -511,13 +511,13 @@ def reach(path,signature,skill,number,points,ambush,chosen):
             chosen[n][1]["path"]=dict(start=c["from"],nodes=c["path"],points=len(c["path"]),
                                       delta_dps=round(c["dps"]-tree["baseline"],2),stats=c["stats"])
     return dict(points=points,checked=len(tree["candidates"]),part=row.get("part"),base_dps=row["TotalDPS"],
-                unparsed=row.get("unparsed"),note="Пути от общих узлов дерева. Нулевое изменение возможно для условных эффектов.")
+                unparsed=row.get("unparsed"),note="Paths start at shared passives. Conditional effects may show no change.")
 
 
 def verify(path,signature,skill,number,old,ideas,ambush):
     s,root=engine.load(path)
     if s["signature"]!=signature:
-        raise ValueError("Во время подбора изменился XML")
+        raise ValueError("The XML changed during the search.")
     base=engine.scenario(root,skill,number,ambush=ambush)
     jobs=[base]
     checked=[]
@@ -534,14 +534,14 @@ def verify(path,signature,skill,number,old,ideas,ambush):
     first=rows[0]
     engine.validate(first,base,skill,number,ambush)
     if old not in first.get("supports",[]):
-        raise ValueError("Движок не подтвердил исходный саппорт")
+        raise ValueError("PoB did not confirm the original support.")
     for item,row,job in zip(checked,rows[1:],jobs[1:]):
         try:
             engine.validate(row,job,skill,number,ambush)
             if item["name"] not in row.get("supports",[]):
-                raise ValueError("PoB не подтвердил применение камня")
+                raise ValueError("PoB did not confirm the new support.")
             item["delta"]=engine.delta(first,row)
         except ValueError as e:
             item["pob_error"]=str(e)
     return dict(replace=old,part=first.get("part"),base_dps=first["TotalDPS"],unparsed=first.get("unparsed"),
-                note="Сценарий из XML. Изменения относятся к выбранной части умения. Условные эффекты и вторичные попадания могут не учитываться.")
+                note="Uses the saved XML settings. Changes apply to the selected part of the skill. PoB may omit conditional effects and secondary hits.")

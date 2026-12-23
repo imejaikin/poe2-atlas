@@ -25,7 +25,7 @@ METRICS = ("TotalDPS","AverageDamage","ManaCost","Speed","HitChance","CritChance
 
 def calculate(roots, depth=0):
     if not 1 <= len(roots) <= 24:
-        raise ValueError("За запрос допустимо 1–24 сценария")
+        raise ValueError("Send 1–24 scenarios per request.")
     if sys.platform != "win32" or not (catalog.POB/"lua51.dll").is_file() or not GRAPHICS.is_file():
         raise ValueError("Simulation needs Windows, ATLAS_POB and ATLAS_GRAPHICS. See README.")
     payload = json.dumps([dict(xml=ET.tostring(root, encoding="unicode"),depth=depth) for root in roots])
@@ -35,25 +35,25 @@ def calculate(roots, depth=0):
                               input=payload, capture_output=True, encoding="utf-8", errors="replace",
                               timeout=55, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     except subprocess.TimeoutExpired as e:
-        raise ValueError("PoB не завершил расчёт за 55 секунд") from e
+        raise ValueError("PoB timed out after 55 seconds.") from e
     if proc.returncode:
         raise ValueError(f"PoB worker {proc.returncode}: {proc.stderr[-510:]}")
     rows = json.loads(proc.stdout)
     if len(rows) != len(roots):
-        raise ValueError("Получен неполный пакет PoB")
+        raise ValueError("PoB returned an incomplete batch.")
     return rows
 
 
 def active(root, section, tag):
     parent = root.find(section)
     if parent is None:
-        raise ValueError("Нет секции " + section)
+        raise ValueError("Missing section " + section)
     chosen = parent.get("active"+tag)
     entries = parent.findall(tag)
     for row in entries:
         if row.get("id")==chosen or (chosen is None and len(entries)==1):
             return row
-    raise ValueError("Не определена активная группа " + tag)
+    raise ValueError("Cannot identify the active group for " + tag)
 
 
 def get_slot(root, slot, number):
@@ -61,7 +61,7 @@ def get_slot(root, slot, number):
         slot += " Swap"
     result = active(root,"Items","ItemSet").find(f"Slot[@name='{slot}']")
     if result is None:
-        raise ValueError("Нет слота "+slot)
+        raise ValueError("Missing slot "+slot)
     return result
 
 
@@ -72,7 +72,7 @@ def skill_group(root, name):
              and g.find("Gem") is not None and g.find("Gem").get("enabled")!="false"
              and catalog.normalize(g.find("Gem").get("nameSpec",""))==wanted]
     if len(found)!=1:
-        raise ValueError("Нужно ровно одно включённое умение с таким именем в XML")
+        raise ValueError("The XML must contain exactly one enabled skill with this name.")
     return found[0]
 
 
@@ -88,7 +88,7 @@ def scenario(root, skill, number, *, enemy="saved", shared=False, ambush=False, 
     i,g = skill_group(r,skill)
     gem = g.find("Gem")
     if g.get("set"+str(number))=="false" and not force:
-        raise ValueError("Умение отключено на этом наборе в XML. force=true моделирует включение.")
+        raise ValueError("The skill is disabled for this weapon set in the XML. Use force=true to simulate enabling it.")
     g.set("set"+str(number),"true")
     r.find("Build").set("mainSocketGroup",str(i))
     r.find("Items").set("weaponSet",str(number))
@@ -96,7 +96,7 @@ def scenario(root, skill, number, *, enemy="saved", shared=False, ambush=False, 
     if shared and number==2:
         first = get_slot(r,"Weapon 2",1).get("itemId")
         if not first or first=="0":
-            raise ValueError("Нет оружия для закрепления")
+            raise ValueError("No off-hand weapon to share.")
         get_slot(r,"Weapon 2",2).set("itemId",first)
     if enemy!="saved":
         config(r,"enemyIsBoss","string",enemy)
@@ -104,7 +104,7 @@ def scenario(root, skill, number, *, enemy="saved", shared=False, ambush=False, 
         config(r,"multiplierImpalesOnEnemy","number",impales)
     if ambush:
         if gem.get("nameSpec")!="Blade of Night":
-            raise ValueError("Режим Ambushing поддерживается для Blade of Night")
+            raise ValueError("Ambushing is only available for Blade of Night.")
         for node in gem.findall("StatSetIndex[@grantedEffect='BladeOfNightPlayer']"):
             gem.remove(node)
         ET.SubElement(gem,"StatSetIndex",grantedEffect="BladeOfNightPlayer",index="2")
@@ -131,27 +131,27 @@ def swap_support(root, skill, old, new):
     slots=group.findall("Gem")[1:]
     current=[g for g in slots if g.get("nameSpec","").casefold()==old.casefold() and g.get("enabled")!="false"]
     if len(current)!=1:
-        raise ValueError("Исходный саппорт не найден или неоднозначен")
+        raise ValueError("The original support is missing or ambiguous.")
     spec=gems((catalog.POB/"Data/Gems.lua").stat().st_mtime_ns).get(new.casefold())
     if not spec or any(g.get("nameSpec")==spec["nameSpec"] for g in slots):
-        raise ValueError("Неизвестный или дублирующийся саппорт")
+        raise ValueError("Unknown or duplicate support.")
     current[0].clear()
     current[0].attrib.update(spec,level="1",quality="0",count="1",enabled="true",enableGlobal1="true",enableGlobal2="true")
 
 
 def swap_item(root, number, slot, raw):
     if slot not in SLOTS or not isinstance(raw,str) or not 1<=len(raw)<=5000 or "\0" in raw:
-        raise ValueError("Проверь слот и текст одного предмета")
+        raise ValueError("Check the slot and provide one item.")
     lines=[line.strip() for line in raw.splitlines() if line.strip()]
     if lines and lines[0].startswith("Item Class:"):
         lines.pop(0)
     if len(lines)<3 or not re.fullmatch("Rarity: (Rare|Unique|RARE|UNIQUE)",lines[0]):
-        raise ValueError("Нужен английский Rare или Unique из PoB либо Ctrl+C из игры")
+        raise ValueError("Copy a rare or unique item in English from PoB or press Ctrl+C in game.")
     if any(line.startswith("Rarity:") for line in lines[1:]):
-        raise ValueError("Ожидается один предмет")
+        raise ValueError("Expected a single item.")
     family=parse_item(raw).get("slot_type")
     if family and family!=slot_family(slot):
-        raise ValueError("Класс предмета не соответствует слоту")
+        raise ValueError("The item class does not match the slot.")
     lines[0]="Rarity: "+lines[0].split()[-1].upper()
     lines=[re.sub(r"(?<=\d)\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)","",line)
            for line in lines if not re.fullmatch(r"\{ .* \}",line)]
@@ -167,11 +167,11 @@ def swap_item(root, number, slot, raw):
 def validate(row, root, skill, number, ambush):
     _,group=skill_group(root,skill)
     if row["set"]!=number or row["skill"]!=group.find("Gem").get("nameSpec"):
-        raise ValueError(f"Движок выбрал другое умение или сет: {row['skill']} / {row['set']}")
+        raise ValueError(f"PoB selected a different skill or weapon set — {row['skill']} / {row['set']}")
     if ambush and row.get("part")!="Ambushing":
-        raise ValueError("Движок не подтвердил Ambushing")
+        raise ValueError("PoB did not confirm Ambushing mode.")
     if not all(isinstance(row.get(k),(float,int)) and math.isfinite(row[k]) for k in ("TotalDPS","Life")):
-        raise ValueError("PoB не вернул числовой результат для этого умения")
+        raise ValueError("PoB returned no numeric result for this skill.")
 
 
 def unparsed(row,slot):
@@ -189,7 +189,7 @@ def load(path):
     s=builds.read_build(path)
     raw=path.read_bytes()
     if sha256(raw).hexdigest()!=s["signature"]:
-        raise ValueError("XML изменился во время расчёта")
+        raise ValueError("The XML changed during the calculation.")
     return s,ET.fromstring(raw)
 
 
@@ -197,7 +197,7 @@ def simulate(path, skill, weapon_set=0, replace_support=None, with_support=None,
     s,root=load(path)
     sets=[weapon_set] if weapon_set else [1,2]
     if (replace_support is None)!=(with_support is None) or (slot is None)!=(item is None):
-        raise ValueError("Для замены нужны оба параметра")
+        raise ValueError("A swap requires both parameters.")
     jobs=[]
     for n in sets:
         base=scenario(root,skill,n,**options)
@@ -220,9 +220,9 @@ def simulate(path, skill, weapon_set=0, replace_support=None, with_support=None,
             alt=results[index+1]
             validate(alt,jobs[index+1],skill,n,options.get("ambush"))
             if with_support and with_support.casefold() not in [g.casefold() for g in alt["supports"]]:
-                raise ValueError("PoB не подтвердил применение нового саппорта")
+                raise ValueError("PoB did not confirm the new support.")
             if item and alt.get("equipment",{}).get(slot)!=name:
-                raise ValueError("PoB не подтвердил замену предмета в выбранном слоте")
+                raise ValueError("PoB did not confirm the item swap in the selected slot.")
             detail.update(delta=delta(row,alt),after_dps=round(alt["TotalDPS"],2),after_supports=alt["supports"])
             if item:
                 detail["equipped"]=name
@@ -230,7 +230,7 @@ def simulate(path, skill, weapon_set=0, replace_support=None, with_support=None,
         detail["base"].pop("equipment",None)
         report.append(detail)
     return dict(saved=s["saved"],demo=s["demo"],options=options,results=report,warnings=s["warnings"],
-                scope="PoB TotalDPS выбранного умения. Не учитывает реальное время Eclipse и поведение пачек.")
+                scope="PoB TotalDPS for the selected skill. Actual Eclipse uptime and pack behaviour are outside this calculation.")
 
 
 def paths(path, skill, weapon_set, points, metric="dps", limit=3, **options):
@@ -240,7 +240,7 @@ def paths(path, skill, weapon_set, points, metric="dps", limit=3, **options):
     validate(row,test,skill,weapon_set,options.get("ambush"))
     tree=row["tree"]
     if not math.isclose(tree["baseline"],row["TotalDPS"],rel_tol=1e-6):
-        raise ValueError("Расхождение между основным расчётом и калькулятором дерева")
+        raise ValueError("The base calculation differs from the passive tree calculation.")
     key={"dps":"TotalDPS","life":"Life","es":"EnergyShield","evasion":"Evasion"}[metric]
     candidates=[c for c in tree["candidates"] if c.get(metric,0)>row[key]+0.0001]
     candidates.sort(key=lambda c:(-c[metric],len(c["path"]),c["node"]))
@@ -257,4 +257,4 @@ def paths(path, skill, weapon_set, points, metric="dps", limit=3, **options):
     return dict(saved=s["saved"],demo=s["demo"],skill=row["skill"],weapon_set=weapon_set,
                 part=row.get("part"),options=options,metric=metric,base=round(row[key],2),
                 checked=len(tree["candidates"]),best=best,warnings=s["warnings"],unparsed=row["unparsed"],
-                scope="Один путь от общих узлов за указанный бюджет. Без смены характеристик и восхождения. Условные бонусы зависят от Config.")
+                scope="One path from shared nodes within budget. Attributes and ascendancy stay fixed. Conditional bonuses depend on PoB settings.")

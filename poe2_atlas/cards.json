@@ -1,7 +1,7 @@
 [
-  ["mechanic", "Stealth", "Стелс прерывает входящий или исходящий урон от попадания. Удары миньонов тоже учитываются. Есть исключения для ловушек и меток. Проверено 23.12.2026.", "https://poe2db.tw/us/Stealth"],
-  ["mechanic", "Living Lightning II + Stealth", "Living Lightning создаёт сущностей с несколькими отложенными атаками. Их попадание после Shroud может прервать скрытность. Вывод из двух механик, версия 1.0. См. также Stealth.", "https://poe2db.tw/us/Living_Lightning_II"],
-  ["mechanic", "Ethereal Knives + Stealth + Impale", "Ножи из скрытности накладывают спектральные проколы без попадания. Для условия Projectile Attack Hit обычный и скрытый броски нужно рассматривать отдельно. 1.0.", "https://poe2db.tw/us/Ethereal_Knives"],
-  ["mechanic", "Eclipse + Darkness", "Для старта требуется 100 Glory. Первые 3 секунды без расхода тьмы, затем ускоряющийся расход. Прирост тьмы при активном Eclipse уменьшен на 80%. Атаки считаются совершёнными из Stealth. Базовые значения без качества, 1.0.", "https://poe2db.tw/us/Eclipse"],
-  ["mechanic", "Wind Dancer + Stealth", "Gale Force требует попадания врага по персонажу и накопленных стадий. Полученный урон от удара сам по себе прерывает скрытность. Взаимодействие с предотвращённым уроном отдельно не проверено. 1.0.", "https://poe2db.tw/us/Wind_Dancer"]
+  ["mechanic", "Stealth", "Taking or dealing hit damage breaks Stealth. Minion hits count too. Traps and marks have exceptions. Checked on 23 December 2026.", "https://poe2db.tw/us/Stealth"],
+  ["mechanic", "Living Lightning II + Stealth", "Living Lightning creates entities that attack several times after a delay. A hit after Shroud could break Stealth. This is an inference from the two mechanics in 1.0.", "https://poe2db.tw/us/Living_Lightning_II"],
+  ["mechanic", "Ethereal Knives + Stealth + Impale", "Knives thrown from Stealth apply spectral Impales without hitting. Check normal and stealth throws separately for Projectile Attack Hit conditions in 1.0.", "https://poe2db.tw/us/Ethereal_Knives"],
+  ["mechanic", "Eclipse + Darkness", "Eclipse requires 100 Glory. Darkness drain starts after three seconds and accelerates. You gain 80% less Darkness during Eclipse. Attacks count as coming from Stealth. Base values at zero quality in 1.0.", "https://poe2db.tw/us/Eclipse"],
+  ["mechanic", "Wind Dancer + Stealth", "Gale Force requires an enemy hit and accumulated stages. Taking damage from a hit already breaks Stealth. The interaction with prevented damage is unverified in 1.0.", "https://poe2db.tw/us/Wind_Dancer"]
 ]

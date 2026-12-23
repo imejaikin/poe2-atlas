@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="README.ru.md"><b>По-русски</b></a> ·
+  <a href="README.ru.md"><b>Русский</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#connect-a-client-over-stdio">MCP setup</a> ·
   <a href="#optional-reference-index">Reference search</a> ·
@@ -34,7 +34,7 @@
 
 ![Guide matches and support gems linked to each skill in the same example](docs/images/links.png)
 
-The report UI and many diagnostics are in Russian. Reference search accepts English and Russian. Ranking currently focuses on daggers, stealth, freeze and impales.
+The HTML report, CLI and MCP tools use English. You can search in English or Russian. Ranking currently focuses on daggers, stealth, freeze and impales.
 
 ## Quick start
 

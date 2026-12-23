@@ -25,13 +25,14 @@ def report(path=builds.PERSONAL):
         for row,xml,(skill,n,ambush,shared) in zip(engine.calculate(tasks),tasks,labels):
             engine.validate(row,xml,skill,n,ambush)
             row.pop("equipment",None)
-            row["caption"]="II · общая рука" if shared else ("I · XML" if n==1 else "II · XML")
-            label=skill+(" · засада" if ambush else "")
+            row["shared"]=shared
+            row["caption"]="II · Shared off-hand" if shared else ("I · XML" if n==1 else "II · XML")
+            label=skill+(" · Ambushing" if ambush else "")
             data.setdefault(label,[]).append(row)
     info=dict(character=builds.brief(profile),scenarios=data,guides=builds.match_guides(profile)["guides"],
               diff=builds.changes(path))
     if builds.digest(path)!=profile["signature"]:
-        raise ValueError("XML изменился во время генерации")
+        raise ValueError("The XML changed while Atlas was generating the report.")
     template=Path(__file__).with_name("report.html").read_text(encoding="utf-8")
     payload=json.dumps(info,ensure_ascii=False,allow_nan=False).replace("<","\\u003c")
     out=catalog.HERE/"Atlas.html"
