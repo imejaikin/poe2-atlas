@@ -1,3 +1,12 @@
+# PoE2 Atlas 1.2.0
+
+This release combines the 1.1 retrieval work and the 1.2 answer evaluation tools.
+
+- Search now handles short skill names, augment names, support tiers and related mechanics. The router asks for missing context more often on ambiguous requests.
+- Compare rankings on the same corpus with `eval --suite field --profile local --baseline previous.json`. Build Lab links to source discussions and shows which questions gained or lost relevant results.
+- The new dataset adds 36 anonymized chat cases and 110 paraphrased Reddit questions. On 20 topics held out after development, Recall@5 stayed at 82.5% and Hit@1 fell from 85% to 80%. Development gains have yet to generalize.
+- Export 26 prompts with `answers`, import predictions or run an installed local Ollama model. Check quotations against supplied passages and review each claim. Independent model accuracy remains unmeasured.
+
 # PoE2 Atlas 1.0.1
 
 - Build Lab now opens on a skill map. Select a step to inspect its conditions and evidence.

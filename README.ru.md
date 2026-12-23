@@ -19,6 +19,8 @@
 
 ## Проверка качества поиска
 
+**В версии 1.2** добавились 36 вопросов из чата и 110 по мотивам обсуждений Reddit. На обеих выборках для разработки полнота поиска в первой пятёрке выросла. На 20 новых темах она осталась 82,5%. Можно [скачать отчёт](https://github.com/imejaikin/poe2-atlas/releases/download/v1.2.0/field.html) или [повторить эксперимент](docs/field-study.md). Команда `answers` проверяет цитаты и позволяет рецензенту оценить каждое утверждение модели.
+
 Из корня исходного проекта выполните `python -X utf8 -m poe2_atlas eval --check --out build/eval` и откройте `build/eval/index.html`. Для этого режима нужны только Python 3.11+ и SQLite FTS5. Для сравнения пяти алгоритмов на собственном индексе добавьте `--profile local`.
 
 [Разбор эксперимента](docs/evaluation.md) описывает происхождение 76 вопросов из диалога, четыре отдельных диагностических примера, замеры и ограничения. В CLI и MCP доступен поиск `rag` с параметром `mode=lexical_guided` без загрузки модели на этапе запроса.
@@ -30,7 +32,7 @@
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/poe2_atlas-1.0.1-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.2.0/poe2_atlas-1.2.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

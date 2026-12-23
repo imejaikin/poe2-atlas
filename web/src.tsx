@@ -18,12 +18,13 @@ import {
   FlaskConical,
   FileText,
 } from 'lucide-react'
-import { Locale, Language, useText, questionText, conditionRu } from './locale'
+import { Locale, Language, useText, questionText, conditionRu, fieldText } from './locale'
 import { Compass, Seal, panorama } from './art'
 import './theme.css'
 
 type Run = { hit1: number; recall5: number; mrr10: number; top: string[]; p50_ms: number }
 type Case = {
+  source?: string
   id: string
   question: string
   split: string
@@ -54,6 +55,9 @@ type Stats = {
   report: {
     profile: string
     dataset_sha256: string
+    comparison?: {
+      groups: Record<string, { recall5?: { delta: number; improved: string[]; regressed: string[] } }>
+    }
     index: { chunks: number; site_version: string }
     cases: Case[]
     summary: Record<
@@ -333,12 +337,15 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
   const s = r.summary[split],
     key = s.methods.guided ? 'guided' : 'lexical_guided'
   const standard = r.dataset_sha256 === '7e3bced5b9461034336029d5c590339730b78d263403ce7e1effbbeaa7b0bcfd'
-  const en = (c: Case) => questionText(c.id, c.question, 'en', standard)
+  const field = r.dataset_sha256 === '1a8b4c9bd18a565d3229402775cb4d15feece2c2a74efbf50d4f4c83c2c7494a'
+  const delta = r.comparison?.groups[split]?.recall5
+  const en = (c: Case) =>
+    field ? fieldText(c.id, c.question) : questionText(c.id, c.question, 'en', standard)
   const visible = r.cases.filter(
     (c) =>
       c.split === split &&
       (!misses || c.predicted !== c.route || c.runs[key]?.recall5 < 1) &&
-      [c.question, en(c), c.route, ...c.targets, ...c.targets.map((v) => v.replaceAll('_', ' '))]
+      [c.id, c.question, en(c), c.route, ...c.targets, ...c.targets.map((v) => v.replaceAll('_', ' '))]
         .join(' ')
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -355,6 +362,9 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
     dev: t('Dev', 'Разработка'),
     test: t('Test', 'Тест'),
     diagnostic: t('Diagnostic', 'Диагностика'),
+    chat: t('Chat', 'Чат'),
+    reddit: 'Reddit',
+    holdout: t('Holdout', 'Контроль'),
   }
   const pct = (n: number) => fmt(n * 100, 1) + '%'
   return (
@@ -403,6 +413,19 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
         </table>
       </div>
       <p className="caption">
+        {delta && (
+          <>
+            Recall@5{' '}
+            <b>
+              {delta.delta > 0 ? '+' : ''}
+              {fmt(100 * delta.delta, 2)} {t('pp', 'п. п.')}
+            </b>
+            {' · '}
+            {t('Improved', 'Улучшений')} {delta.improved.length} · {t('Regressed', 'Ухудшений')}{' '}
+            {delta.regressed.length}
+            <br />
+          </>
+        )}
         {t('Correct first action', 'Правильно выбрано первое действие')} <b>{pct(s.route_accuracy)}</b> ·{' '}
         {t('Cases scored using', 'Метод для примеров')} {names[key]}
       </p>
@@ -432,6 +455,16 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
             <em>{c.id}</em> {language === 'en' ? en(c) : c.question}
           </summary>
           {language === 'en' && c.question !== en(c) && <p lang="ru">{c.question}</p>}
+          {c.source &&
+            /^https:\/\/www\.reddit\.com\/r\/(?:pathofexile2|pathofexile2builds)\/comments\/[a-z0-9]+$/i.test(
+              c.source,
+            ) && (
+              <p>
+                <a href={c.source} target="_blank" rel="noreferrer">
+                  {t('Adapted from a Reddit discussion', 'По мотивам обсуждения на Reddit')}
+                </a>
+              </p>
+            )}
           <p>
             {t('First action', 'Первое действие')} — {label(c.predicted)}. {t('Expected', 'Ожидалось')} —{' '}
             {label(c.route)}.

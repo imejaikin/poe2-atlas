@@ -31,9 +31,18 @@ def main():
     bench = sub.add_parser("eval", help="Benchmark ranked references and first-action routing offline")
     audit = sub.add_parser("audit", help="Check extractive answers or a supplied JSON answer set on the local index")
     audit.add_argument("--predictions", type=Path)
+    answers = sub.add_parser("answers", help="Export questions or grade cited model answers with optional review")
+    answers.add_argument("--out", type=Path, required=True)
+    answers.add_argument("--mode", choices=("guided","lexical_guided","bm25","hybrid"),default="lexical_guided")
+    source = answers.add_mutually_exclusive_group()
+    source.add_argument("--predictions", type=Path)
+    source.add_argument("--ollama", help="Explicitly run an installed local tag on public prompts")
+    answers.add_argument("--reviews", type=Path)
     audit.add_argument("--mode",choices=("guided","lexical_guided","bm25","hybrid"),default="guided")
     bench.add_argument("--profile", choices=["sample", "local"], default="sample")
-    bench.add_argument("--split", choices=["all", "dev", "test", "diagnostic"], default="all")
+    bench.add_argument("--suite", choices=["original","field"], default="original")
+    bench.add_argument("--baseline", type=Path, help="Pair against a matching report.json")
+    bench.add_argument("--split", choices=["all", "dev", "test", "diagnostic", "chat", "reddit", "holdout"], default="all")
     bench.add_argument("--out", type=Path, help="Write report.json and a standalone index.html")
     bench.add_argument("--cross-encoder", action="store_true", help="Compare experimental CPU reranking on the local profile")
     sub.add_parser("fetch-reranker", help="Download and verify the optional 136 MB multilingual reranker")
@@ -76,6 +85,10 @@ def main():
     search.add_argument("--limit",type=int,default=3)
     args = parser.parse_args()
     try:
+        if args.action=="answers":
+            from . import answers
+            print(service.encode(answers.run(args)))
+            return
         if args.action=="audit":
             from . import audit
             print(service.encode(audit.run(args.mode,args.predictions)))

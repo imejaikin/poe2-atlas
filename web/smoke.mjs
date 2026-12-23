@@ -108,9 +108,22 @@ try {
     await heading('No known path')
     await pause(1800)
     await navigate('Evaluation')
-    await button('Dev').click()
+    const field = (await button('Chat').count()) > 0
+    if (field) {
+      await button('Holdout').click()
+      assert.equal(await page.locator('summary').count(), 20)
+      await page.locator('summary').first().click()
+      assert.match(
+        await page.locator('details[open] a').getAttribute('href'),
+        /^https:\/\/www\.reddit\.com\//,
+      )
+      await button('RU').click()
+      await fit()
+      await button('EN').click()
+    }
+    await button(field ? 'Chat' : 'Dev').click()
     await pause(2000)
-    await page.getByRole('searchbox').fill('Whisper_of_the_Brotherhood')
+    await page.getByRole('searchbox').fill(field ? 'C030' : 'Whisper_of_the_Brotherhood')
     await page.locator('summary').first().click()
     await page.locator('details[open] .hit').first().waitFor()
     assert.doesNotMatch(await page.locator('details[open] summary').innerText(), /[а-яё]/i)

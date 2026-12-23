@@ -1,0 +1,147 @@
+id	split	family	origin	route	targets	question	source
+C001	chat	dual	context	simulate	Daggers Weapon_Sets	Стоит ли собирать вторую пару кинжалов под другой комплект оружия?	-
+C002	chat	smelting	context	rag	Crimson_Iron	Есть четыре единицы Crimson Iron. На что они идут?	-
+C003	chat	dark-kris	context	rag	Phantom_Kris Darkness	У Phantom Kris выпало семь максимальной тьмы. Пригодится для нашего билда?	-
+C004	chat	amulet	context	craft		Можно ли улучшить синий амулет с двумя уровнями умений ближнего боя?	-
+C005	chat	resist	context	brief		Кольцо закрывает почти половину резиста огня. Что у меня сейчас по резистам в PoB?	-
+C006	chat	weapon-base	context	rag	Mail_Breaker Armour_Break	В какой момент Mail Breaker ломает броню из засады?	-
+C007	chat	weapon-base	context	rag	Charged_Dirk Impale	Что дают на кинжале Charged Dirk наэлектризованные проколы?	-
+C008	chat	weapon-base	context	simulate	Charged_Dirk Cinquedea	Какой из двух кинжалов сильнее в моём билде, Charged Dirk или Cinquedea?	-
+C009	chat	mana	context	brief		После перехода на молнию стало не хватать маны. Проверь мои источники восстановления в PoB.	-
+C010	chat	ascend	context	rag	Assassin Infiltrator	Можно ли поменять восхождение с Assassin на Infiltrator без нового персонажа?	-
+C011	chat	ascend	context	guides		Какие недостатки у найденных гайдов и какой билд уже проверен?	-
+C012	chat	ascend	context	guides		Есть готовые билды на молниях для кинжалов?	-
+C013	chat	dual	context	rag	Weapon_Set_Passive_Skill_Points Weapon_Sets	Чем очки первого комплекта оружия отличаются от обычных очков дерева?	-
+C014	chat	skills	context	rag	Support_Gems	Где фармить камни поддержки, если они закончились?	-
+C015	chat	skills	context	clarify		У меня остался один камень поддержки пятого уровня. Куда его?	-
+C016	chat	equipment	context	brief	The_Coming_Calamity	Не хватает одной силы на The Coming Calamity. Какие атрибуты остались в PoB?	-
+C017	chat	stealth	context	synergies	Shroud Eclipse	Как получить второй вход в скрытность, если на подвижном боссе доступен только Shroud?	-
+C018	chat	stealth	context	synergies	Blade_of_Night Shadow_Assault	Какие гемы помогут зачищать группы с Blade of Night без добивания через Shadow Assault?	-
+C019	chat	storm	context	paths	Stormkeeper	Есть ли смысл временно взять Stormkeeper за очки в дереве вместо зачарования?	-
+C020	chat	storm	context	external		Сколько сейчас стоят эмоции для зачарования амулета на трейде?	-
+C021	chat	amulet	context	rag	Distorted_Amulet Bolstering_Yell Vengeful_Fury	На белом Distorted Amulet уже есть Bolstering Yell и Vengeful Fury. Что это за свойства?	-
+C022	chat	amulet	context	external		За сколько продать Distorted Amulet с двумя выделенными пассивками?	-
+C023	chat	currency	context	external		Хватит ли семи тысяч золота на комиссию при покупке кинжала на трейде?	-
+C024	chat	currency	context	external		Что сейчас выгоднее продать за хаосы, сферы ваал или экзальты?	-
+C025	chat	currency	context	external		За сколько продать самоцвет с уроном от кинжалов и бонусом к критическому урону?	-
+C026	chat	charm	context	rag	Dousing_Charm Charms	Купил Dousing Charm. При каком условии он расходует заряды?	-
+C027	chat	charm	context	simulate	Thawing_Charm Dousing_Charm	Есть смысл поставить Thawing Charm вместо Dousing Charm?	-
+C028	chat	equipment	context	rag	Ingenuity	Имеет ли значение, в какой слот надевать кольцо с поясом Ingenuity?	-
+C029	chat	equipment	context	rag	Blackheart	Какую пользу даёт кольцо Blackheart для атак кинжалами?	-
+C030	chat	equipment	context	rag	Soul_Core_of_Tacati	Дороговато выходит Soul Core of Tacati. Что он даёт именно в нагруднике?	-
+C031	chat	craft	context	craft		Стоит ли начинать крафт нагрудника на продажу с синей базы с шипами?	-
+C032	chat	craft	context	craft		Имеет ли смысл крафтить посох с маной и интеллектом на продажу?	-
+C033	chat	craft	context	craft		Есть четыре белых базы Cinquedea. Как начать крафт по очереди?	-
+C034	chat	charm	context	clarify		Вместо чего вставить купленный?	-
+C035	chat	gems	context	support_check	Breaking_Pin Ethereal_Knives	Подойдёт ли Breaking Pin в Ethereal Knives?	-
+C036	chat	pob	context	brief	Herald_of_Ice Herald_of_Ash Herald_of_Thunder	Почему PoB ругается на атрибуты сразу у Herald of Ice, Herald of Ash и Herald of Thunder?	-
+R001	reddit	bow-herald	paraphrase	rag	Herald_of_Thunder Lightning_Arrow	Why does Lightning Arrow fail to activate Herald of Thunder even with shock supports?	https://www.reddit.com/r/PathOfExile2/comments/1yr7vkp
+R002	reddit	charge-source	paraphrase	rag	Combat_Frenzy Resonance	How could a monk generate power charges passively with Combat Frenzy and Resonance?	https://www.reddit.com/r/PathOfExile2/comments/1hgc4z8
+R003	reddit	slam	paraphrase	rag	Tremors	How should I interpret the extra aftershocks from Tremors on a slam?	https://www.reddit.com/r/PathOfExile2/comments/1hpeypv
+R004	reddit	minion-trigger	paraphrase	rag	Cast_on_Minion_Death	What is required for Cast on Minion Death to trigger a spell?	https://www.reddit.com/r/pathofexile2builds/comments/1yqt3s6
+R005	reddit	armour-break	paraphrase	rag	Armour_Demolisher_I Armour_Break	Does Armour Demolisher I give an attack its own armour break or only scale existing break?	https://www.reddit.com/r/PathOfExile2/comments/1yqc0of
+R006	reddit	poison-cloud	paraphrase	rag	Gas_Arrow Poison	How does poison from Gas Arrow relate to the cloud damage displayed on the skill?	https://www.reddit.com/r/PathOfExile2/comments/1i7esdz
+R007	reddit	rod	paraphrase	rag	Lightning_Rod Storm_Lance	Can Storm Lance activate a Lightning Rod, or must a projectile chain to it?	https://www.reddit.com/r/pathofexile2builds/comments/1ponx5m
+R008	reddit	invocation	paraphrase	rag	Elemental_Invocation	Which spells can I put inside Elemental Invocation and how do I spend the energy?	https://www.reddit.com/r/PathOfExile2/comments/1q84ob9
+R009	reddit	mana-defence	paraphrase	rag	Mind_Over_Matter Energy_Shield	With Mind over Matter, is damage taken from mana before energy shield too?	https://www.reddit.com/r/PathOfExile2/comments/1hevfoq
+R010	reddit	armour	paraphrase	rag	Armour Armour_Break	If a monster breaks my armour, what happens to elemental hits that my armour would have mitigated?	https://www.reddit.com/r/pathofexile2builds/comments/1yonpbu
+R011	reddit	shield	paraphrase	rag	Ghost_Dance Energy_Shield	Could Ghost Dance explain why my life drops while my energy shield looks half full?	https://www.reddit.com/r/PathOfExile2/comments/1hjas8o
+R012	reddit	evade	paraphrase	rag	Acrobatics Evasion	Will Acrobatics make it easier or harder to evade spells?	https://www.reddit.com/r/PathOfExile2/comments/1ht7ucu
+R013	reddit	curse-limit	paraphrase	rag	Curses Whispers_of_Doom	My second curse overwrites the first one. Does Whispers of Doom change that limit?	https://www.reddit.com/r/PathOfExile2/comments/1hf9c2j
+R014	reddit	conversion	paraphrase	rag	Elemental_Equilibrium	What happens to exposure when I rotate elements with Elemental Equilibrium?	https://www.reddit.com/r/PathOfExile2/comments/1hel894
+R015	reddit	bleed	paraphrase	rag	Bleeding Energy_Shield	Does a hit have to reach life to cause bleeding on a target with energy shield?	https://www.reddit.com/r/PathOfExile2/comments/1hhzoga
+R016	reddit	shock	paraphrase	rag	Shock Shock_Chance	Does increasing shock magnitude affect its chance to happen or the damage enemies take?	https://www.reddit.com/r/pathofexile2builds/comments/1hescd9
+R017	reddit	penetration	paraphrase	rag	Exposure Penetrate	Can lightning penetration reduce resistance below zero if exposure already applies?	https://www.reddit.com/r/PathOfExile2/comments/1ho5n9t
+R018	reddit	life	paraphrase	rag	Chaos_Inoculation	Why do some energy shield builds deliberately reduce their life to one?	https://www.reddit.com/r/PathOfExile2/comments/1hsbim8
+R019	reddit	mana-defence	paraphrase	rag	Archmage Eldritch_Battery	How does converting energy shield with Eldritch Battery help an Archmage character stack mana?	https://www.reddit.com/r/PathOfExile2/comments/1hgw1zp
+R020	reddit	life	paraphrase	rag	Chaos_Inoculation	After taking Chaos Inoculation, should I still need chaos resistance against normal enemies?	https://www.reddit.com/r/PathOfExile2/comments/1pyqt22
+R021	reddit	accuracy	paraphrase	rag	Accuracy	Can the area hit of a melee slam miss because my accuracy is too low?	https://www.reddit.com/r/PathOfExile2/comments/1hkkdjm
+R022	reddit	shield	paraphrase	rag	Energy_Barrier	Does casting a spell with Energy Barrier immediately restart shield recharge?	https://www.reddit.com/r/PathOfExile2/comments/1hhahs2
+R023	reddit	crit	paraphrase	rag	Inevitable_Critical_Hits	Does Inevitable Critical Hits set critical chance to 100 percent or roll again at a cost?	https://www.reddit.com/r/pathofexile2builds/comments/1yqbwx6
+R024	reddit	leech	paraphrase	rag	Mana_Leech	Is elemental attack damage eligible for mana leech that specifies physical damage?	https://www.reddit.com/r/PathOfExile2/comments/1jlz7mk
+R025	reddit	charge-source	paraphrase	rag	Combat_Frenzy	Why might Combat Frenzy give no charges after I freeze an enemy?	https://www.reddit.com/r/PathOfExile2/comments/1xnc49w
+R026	reddit	evade	paraphrase	rag	Evasion Armour	Does evasion only avoid ranged attacks and how does it differ from armour?	https://www.reddit.com/r/PathOfExile2/comments/1u4nriz
+R027	reddit	trigger	paraphrase	rag	Cast_on_Critical Comet	What does Cast on Critical need before it can fire a socketed Comet?	https://www.reddit.com/r/PathOfExile2/comments/1ypryjo
+R028	reddit	spread	paraphrase	rag	Contagion Essence_Drain	Can Contagion spread the damage over time from Essence Drain to a new pack?	https://www.reddit.com/r/PathOfExile2/comments/1q6t8bv
+R029	reddit	movement	paraphrase	rag	Blink	Should equipping Blink change my normal dodge roll on a controller?	https://www.reddit.com/r/PathOfExile2/comments/1uahdco
+R030	reddit	socket	paraphrase	rag	Soul_Core	Are those red socket items called soul cores and what do they do?	https://www.reddit.com/r/PathOfExile2/comments/1htrbfc
+R031	reddit	limits	paraphrase	rag	Mark	Can two marks be active on different enemies at once?	https://www.reddit.com/r/PathOfExile2/comments/1hl4g11
+R032	reddit	extraction	paraphrase	rag	Extraction Impale	When a dagger attack extracts an impale, what exactly happens to the stored hit?	https://www.reddit.com/r/pathofexile2builds/comments/1yi2pf7
+R033	reddit	shock	paraphrase	rag	Shock_Chance Ball_Lightning	How does a percentage increase to shock chance apply to Ball Lightning?	https://www.reddit.com/r/PathOfExile2/comments/1hdhdfa
+R034	reddit	ailment	paraphrase	rag	Ailments	Which part of applying an ailment depends on the damage of the hit?	https://www.reddit.com/r/PathOfExile2/comments/1h9vnon
+R035	reddit	conversion	paraphrase	rag	Damage_Conversion	Can physical damage turn into cold and then into chaos through two conversions?	https://www.reddit.com/r/PathOfExile2/comments/1yrz69r
+R036	reddit	recoup	paraphrase	rag	Recoup Blood_Mage	Can a Blood Mage recoup the life spent to cast spells?	https://www.reddit.com/r/PathOfExile2/comments/1hbzdh6
+R037	reddit	block	paraphrase	rag	Magma_Barrier	Can Magma Barrier generate endurance charges while I block with a shield?	https://www.reddit.com/r/PathOfExile2/comments/1yq8wev
+R038	reddit	spirit	paraphrase	rag	Combat_Frenzy Spirit	Why might disabling a companion let me enable Combat Frenzy when I seem to have enough spirit?	https://www.reddit.com/r/PathOfExile2/comments/1tw7sud
+R039	reddit	leech	paraphrase	rag	Life_Leech Weapon_Sets	What happens to ongoing life leech when I switch weapon sets?	https://www.reddit.com/r/PathOfExile2/comments/1yl7eek
+R040	reddit	recovery	paraphrase	rag	Zealots_Oath Eternal_Youth	What do Zealot's Oath and Eternal Youth each change about recovery?	https://www.reddit.com/r/PathOfExile2/comments/1hlatqi
+R041	reddit	spirit	paraphrase	rag	Spirit Minions	What limits how many skeletons a Witch can keep active in the early acts?	https://www.reddit.com/r/PathOfExile2/comments/1ydnb94
+R042	reddit	mana-defence	paraphrase	rag	Blood_Magic Mind_Over_Matter	Does Mind over Matter have a benefit if Blood Magic leaves me with zero mana?	https://www.reddit.com/r/pathofexile2builds/comments/1ndyeo5
+R043	reddit	evade	paraphrase	rag	Iron_Reflexes Evasion	How do increases to evasion interact with the conversion on Iron Reflexes?	https://www.reddit.com/r/PathOfExile2/comments/1tt27vr
+R044	reddit	demon	paraphrase	rag	Demon_Form	What changes about my available skills while Demon Form is active?	https://www.reddit.com/r/PathOfExile2/comments/1iok56r
+R045	reddit	speed	paraphrase	rag	Projectile_Speed Attack_Speed	Does faster projectile travel also increase how quickly a bow fires?	https://www.reddit.com/r/PathOfExile2/comments/1hcyrya
+R046	reddit	mark	paraphrase	rag	Snipers_Mark	How is the critical damage from Sniper's Mark applied alongside my passive bonuses?	https://www.reddit.com/r/PathOfExile2/comments/1i48lew
+R047	reddit	shield	paraphrase	rag	Convalescence	What protects shield recharge from interruptions during Convalescence?	https://www.reddit.com/r/PathOfExile2/comments/1yry4ij
+R048	reddit	catalysts	paraphrase	rag	Catalysts	How can I tell which jewellery modifiers a catalyst will affect?	https://www.reddit.com/r/PathOfExile2/comments/1httnmd
+R049	reddit	corruption	paraphrase	rag	Vaal_Orb Corrupted_Items	What outcomes can a Vaal Orb give a weapon besides an extra socket?	https://www.reddit.com/r/PathOfExile2/comments/1i7o53v
+R050	reddit	essences	paraphrase	rag	Essence	Why can't I apply an essence I just picked up to any of my items?	https://www.reddit.com/r/PathOfExile2/comments/1yrk228
+R051	reddit	chance	paraphrase	rag	Orb_of_Chance	Why does an Orb of Chance reject some white weapons and armour?	https://www.reddit.com/r/PathOfExile2/comments/1i2ose6
+R052	reddit	remove	paraphrase	rag	Orb_of_Annulment	Can an Orb of Annulment specifically remove the maximum mana roll from my item?	https://www.reddit.com/r/PathOfExile2/comments/1ys5wz8
+R053	reddit	remove	paraphrase	rag	Omen_of_Whittling Chaos_Orb	Will an Omen of Whittling force my Chaos Orb to replace the leech affix?	https://www.reddit.com/r/PathOfExile2/comments/1nmi3br
+R054	reddit	trade	paraphrase	external		What is the current trade price of a Divine Orb in my league?	https://www.reddit.com/r/PathOfExile2/comments/1yo7mdn
+R055	reddit	maps	paraphrase	rag	Waystone_Tier_Progression Waystones	How do I progress to tier 15 waystones without buying each one?	https://www.reddit.com/r/PathOfExile2/comments/1yq3a9w
+R056	reddit	breach	paraphrase	rag	Breach_Splinter	What can I do with a large stack of Breach Splinters?	https://www.reddit.com/r/PathOfExile2/comments/1twnubp
+R057	reddit	accuracy	paraphrase	rag	Accuracy Resolute_Technique	My warrior misses melee attacks in act two. How would Resolute Technique change that?	https://www.reddit.com/r/PathOfExile2/comments/1hdbbw8
+R058	reddit	totem	paraphrase	rag	Ancestral_Warrior_Totem	Do the levels of gems inside Ancestral Warrior Totem affect its attack?	https://www.reddit.com/r/PathOfExile2/comments/1i68gbn
+R059	reddit	warcry	paraphrase	rag	Ancestral_Cry Cremating_Cries Overheating_Blow	How do Cremating Cries and Overheating Blow affect attacks empowered by Ancestral Cry?	https://www.reddit.com/r/PathOfExile2/comments/1yaaduj
+R060	reddit	warcry	paraphrase	rag	Seismic_Cry	Should I use Seismic Cry before or after a heavy stun?	https://www.reddit.com/r/PathOfExile2/comments/1hp2v8q
+R061	reddit	ash	paraphrase	rag	Herald_of_Ash Blueflame_Bracers	What happens to Herald of Ash when Blueflame Bracers convert fire into cold?	https://www.reddit.com/r/PathOfExile2/comments/1k82b04
+R062	reddit	corpse	paraphrase	rag	Detonate_Dead	How many corpses does Detonate Dead use and how does it select one?	https://www.reddit.com/r/pathofexile2builds/comments/1wc1q7a
+R063	reddit	minion	paraphrase	rag	Unearth Minions	Does spell damage scale both the initial hit of Unearth and the minions it summons?	https://www.reddit.com/r/PathOfExile2/comments/1trs0p0
+R064	reddit	trigger	paraphrase	rag	Cast_on_Dodge Ember_Fusillade	Can a spell fired by Cast on Dodge trigger another spell in an Ember Fusillade setup?	https://www.reddit.com/r/pathofexile2builds/comments/1vjt5cl
+R065	reddit	shield	paraphrase	rag	Arctic_Armour	Which incoming hits should cause Arctic Armour to respond?	https://www.reddit.com/r/PathOfExile2/comments/1he8icn
+R066	reddit	spark	paraphrase	rag	Spark	Does scaling Spark duration let the same projectile hit an enemy again?	https://www.reddit.com/r/pathofexile2builds/comments/1n86bwy
+R067	reddit	ground	paraphrase	rag	Chilled_Ground	Which ground effect counts as chilled ground for my cold skill?	https://www.reddit.com/r/PathOfExile2/comments/1ppsirv
+R068	reddit	charge-source	paraphrase	rag	Flicker_Strike Charges	Which charges do I need to keep a Flicker Strike build going?	https://www.reddit.com/r/PathOfExile2/comments/1p7kl8v
+R069	reddit	bell	paraphrase	rag	Tempest_Bell Weapon_Sets	Which weapon set supplies the attack damage for Tempest Bell shockwaves after a swap?	https://www.reddit.com/r/PathOfExile2/comments/1tqortp
+R070	reddit	timing	paraphrase	rag	Gathering_Storm Hollow_Palm_Technique	How does perfect timing on Gathering Storm work when using Hollow Palm Technique?	https://www.reddit.com/r/PathOfExile2/comments/1yp9bng
+R071	reddit	speed	paraphrase	rag	Crossbow_Reloading Attack_Speed	Does attack speed shorten crossbow reloads or only the delay between loaded shots?	https://www.reddit.com/r/PathOfExile2/comments/1rmgjya
+R072	reddit	rounds	paraphrase	rag	High_Velocity_Rounds Riven_Armour	How should Riven Armour affect repeated High Velocity Rounds against a target with broken armour?	https://www.reddit.com/r/PathOfExile2/comments/1nfcttk
+R073	reddit	rounds	paraphrase	rag	Fragmentation_Rounds Climate_Change	Does Fragmentation Rounds hit a frozen target for Climate Change when it consumes freeze?	https://www.reddit.com/r/PathOfExile2/comments/1ugro3f
+R074	reddit	socket	paraphrase	rag	Greater_Jewellers_Orb Wild_Protector	Can a Greater Jeweller's Orb add a fourth socket to Wild Protector?	https://www.reddit.com/r/PathOfExile2/comments/1u6rcrc
+R075	reddit	shield	paraphrase	rag	Energy_Shield	Which damage bypasses energy shield and which damage depletes it twice as fast?	https://www.reddit.com/r/PathOfExile2/comments/1lc03q2
+R076	reddit	ignite	paraphrase	rag	Dousing_Charm Ignite	What protection does a Dousing Charm give me against lethal ignites?	https://www.reddit.com/r/PathOfExile2/comments/1ppatbl
+R077	reddit	stun	paraphrase	rag	Stun Charms	Why can a character still be interrupted while wearing two stun charms?	https://www.reddit.com/r/PathOfExile2/comments/1hpypi6
+R078	reddit	freeze	paraphrase	rag	Chill Freeze	What is the difference between chilling an enemy and building up freeze?	https://www.reddit.com/r/PathOfExile2/comments/1h7tgi6
+R079	reddit	block	paraphrase	rag	Cast_on_Block Turtle_Charm	Does Cast on Block distinguish between raising my shield and passive blocks with Turtle Charm?	https://www.reddit.com/r/PathOfExile2/comments/1hw8s31
+R080	reddit	projectile	paraphrase	rag	Molten_Blast	Can several projectiles from a single Molten Blast strike the same enemy?	https://www.reddit.com/r/PathOfExile2/comments/1hkmeoz
+R081	reddit	charge-source	paraphrase	rag	Storm_Wave	How could a monk use Storm Wave as part of a power charge setup?	https://www.reddit.com/r/PathOfExile2/comments/1l8d3iz
+R082	reddit	herald	paraphrase	rag	Herald_of_Ice Herald_of_Plague	What kill conditions do Herald of Ice and Herald of Plague each require?	https://www.reddit.com/r/PathOfExile2/comments/1pa9lp4
+R083	reddit	wither	paraphrase	rag	Withering_Presence Withered	Why use Withering Presence in a build whose main damage over time is ignite?	https://www.reddit.com/r/PathOfExile2/comments/1yro0x3
+R084	reddit	spirit	paraphrase	rag	Minions Spirit	Why do some of my minions disappear when I enable a persistent buff?	https://www.reddit.com/r/PathOfExile2/comments/1rycrfd
+R085	reddit	supports	paraphrase	rag	Support_Gem_Categories	Can I put copies of a support into separate skills, and what does the category limit cover?	https://www.reddit.com/r/PathOfExile2/comments/1n4vgws
+R086	reddit	craft	paraphrase	rag	Orb_of_Alchemy Orb_of_Transmutation	Does using an Orb of Alchemy instead of a Transmutation change the rarity and modifiers?	https://www.reddit.com/r/PathOfExile2/comments/1hzmcij
+R087	reddit	corruption	paraphrase	rag	Vaal_Orb	Can I still change an item after corrupting it with a Vaal Orb?	https://www.reddit.com/r/PathOfExile2/comments/1r4syms
+R088	reddit	crossbow	paraphrase	rag	Crossbow_Shot	How do I get back the default bolt attack that disappeared from my crossbow bar?	https://www.reddit.com/r/PathOfExile2/comments/1h9us24
+R089	reddit	rings	paraphrase	rag	Ingenuity	Does Ingenuity also scale the resistances granted by the equipped rings?	https://www.reddit.com/r/pathofexile2builds/comments/1iwt7gk
+R090	reddit	armour	paraphrase	rag	Armour Evasion	What do I give up by replacing mixed armour and evasion gear with pure armour?	https://www.reddit.com/r/PathOfExile2/comments/1yrv2h4
+H001	holdout	jewel-scope	paraphrase	rag	The_Adorned Tabula_Rasa	Does The Adorned affect jewels socketed in a Tabula Rasa?	https://www.reddit.com/r/pathofexile2builds/comments/1saz0pa
+H002	holdout	luck	paraphrase	rag	Lucky Critical_Hit_Chance	Does a lucky damage roll also mean twice the chance to crit?	https://www.reddit.com/r/PathOfExile2/comments/1hklbnc
+H003	holdout	strength	paraphrase	rag	Giants_Blood	Why does my early maul need so much strength after I take Giant's Blood?	https://www.reddit.com/r/PathOfExile2/comments/1ypxaep
+H004	holdout	strength	paraphrase	rag	Iron_Grip Iron_Will	What is the difference between Iron Grip and Iron Will?	https://www.reddit.com/r/PathOfExile2/comments/1h9zuxw
+H005	holdout	low-life	paraphrase	rag	Pain_Attunement Low_Life	What do I gain from staying on low life with Pain Attunement?	https://www.reddit.com/r/pathofexile2builds/comments/1ylke8n
+H006	holdout	res-cap	paraphrase	rag	Resistances Maximum_Resistances	If changing endgame gear leaves me just below the resistance cap, how does that affect damage taken?	https://www.reddit.com/r/PathOfExile2/comments/1yr1d57
+H007	holdout	blood-loss	paraphrase	rag	Bloodhounds_Mark	Can heavy stun alone activate Bloodhound's Mark on a boss?	https://www.reddit.com/r/PathOfExile2/comments/1tyr8ew
+H008	holdout	bomb	paraphrase	rag	Frost_Bomb Exposure	If I cast Frost Bomb on my second set and swap back, which exposure modifiers should I check?	https://www.reddit.com/r/pathofexile2builds/comments/1u2sojr
+H009	holdout	trigger-cd	paraphrase	rag	Mana_Flare Triggered_Skills	Do copies of Mana Flare supporting different spells share a cooldown?	https://www.reddit.com/r/pathofexile2builds/comments/1q1xc30
+H010	holdout	burn-channel	paraphrase	rag	Incinerate Spell_Damage	Does spell damage scale the burning effect of Incinerate?	https://www.reddit.com/r/pathofexile2builds/comments/1hescba
+H011	holdout	simulacrum	paraphrase	rag	Simulacrum Simulacrum_Splinter	How do I get into a Simulacrum and what are the splinters for?	https://www.reddit.com/r/PathOfExile2/comments/1vau7ac
+H012	holdout	ritual-entry	paraphrase	rag	An_Audience_With_The_King	Where do I use An Audience with the King after finishing the Ritual quests?	https://www.reddit.com/r/PathOfExile2/comments/1u1bokk
+H013	holdout	distilling	paraphrase	rag	Waystones Delirium	What does adding distilled emotions to a waystone change about Delirium on that map?	https://www.reddit.com/r/PathOfExile2/comments/1iglyp1
+H014	holdout	modifier-level	paraphrase	craft	Exalted_Orb	If I craft with an Exalted Orb at a lower character level, does it change the modifier tiers I can roll?	https://www.reddit.com/r/PathOfExile2/comments/1hrpura
+H015	holdout	sanctify	paraphrase	rag	Sanctified_Items	What can sanctifying a jewel do to the effect of its prefixes and suffixes?	https://www.reddit.com/r/PathOfExile2/comments/1uro626
+H016	holdout	rewind	paraphrase	rag	Temporal_Rift Second_Wind_I	Why might a single use of Temporal Rift consume both uses provided by Second Wind I?	https://www.reddit.com/r/PathOfExile2/comments/1tzp5in
+H017	holdout	tempest	paraphrase	rag	Mana_Tempest Reap	What determines when Mana Tempest drains mana while I cast Reap?	https://www.reddit.com/r/PathOfExile2/comments/1wqo7qj
+H018	holdout	spell-crit	paraphrase	rag	Critical_Hit_Chance Spark	Why is the critical chance displayed for Spark lower than the total increases on my gear?	https://www.reddit.com/r/PathOfExile2/comments/1s3782x
+H019	holdout	quiver	paraphrase	rag	Widowhail Quivers	Does Widowhail also increase dexterity and skill levels granted by my quiver?	https://www.reddit.com/r/PathOfExile2/comments/1q9rwzk
+H020	holdout	ailment-swap	paraphrase	rag	The_Three_Dragons Lightning_Arrow	Can The Three Dragons let a Deadeye freeze enemies with Lightning Arrow?	https://www.reddit.com/r/PathOfExile2/comments/1n7gium

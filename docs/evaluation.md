@@ -1,5 +1,7 @@
 # Which way does damage flow?
 
+This case study covers the original evaluation through 1.0.1. See the [1.2 field study](field-study.md) for the expanded dataset, paired rankings and claim review.
+
 A player asked which ring converts **cold to lightning**. The first hybrid retriever put Call of the Brotherhood in second place. That ring converts lightning to cold. The intended item, Whisper of the Brotherhood, came sixth. Both descriptions contain almost identical words. Their order changes the answer.
 
 Atlas now looks for explicit conversion language and two ordered damage types. It rewards a matching direction and penalises the reverse. It also recognises mentions of several entities in one question and keeps their separate reference pages in the candidate pool. The rules use terms and indexed names. They never read the relevance labels.

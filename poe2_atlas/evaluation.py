@@ -4,6 +4,7 @@ from collections import Counter
 from contextlib import closing, contextmanager
 import hashlib
 import json
+import re
 from math import ceil
 from pathlib import Path
 import sqlite3
@@ -15,6 +16,8 @@ from . import knowledge, retrieval, routing, service
 
 QUESTIONS = Path(__file__).with_name("questions.tsv")
 SAMPLE = QUESTIONS.with_name("sample.tsv")
+FIELD = QUESTIONS.with_name("field.tsv")
+FIELD_SPLITS = ("chat", "reddit", "holdout")
 SPLITS = ("dev", "test", "diagnostic")
 MODES = {
     "sample": ("bm25", "lexical_guided"),
@@ -56,6 +59,42 @@ def cases(path=QUESTIONS):
     if not items:
         raise ValueError("Empty benchmark")
     return items
+
+
+def field_cases(path=FIELD):
+    """Source cohorts, not train/test splits. Never send provenance to retrieval."""
+    rows = read_table(path)
+    queries = {retrieval.canonical(row["question"]) for row in cases()}
+    ids, links = set(), set()
+    for row in rows:
+        if set(row) != {"id","split","family","origin","route","targets","question","source"} or any(
+                not (v or "").strip() for k,v in row.items() if k != "targets") or row["targets"] is None:
+            raise ValueError("Invalid field case columns")
+        key = retrieval.canonical(row["question"])
+        if not key or key in queries or row["id"] in ids:
+            raise ValueError("Repeated field case " + row["id"])
+        ids.add(row["id"])
+        queries.add(key)
+        if row["route"] not in {*service.TOOLS, "external", "clarify"}:
+            raise ValueError("Invalid field route")
+        link = row["source"]
+        if row["split"] in ("reddit", "holdout"):
+            if row["origin"] != "paraphrase" or link in links or not re.fullmatch(
+                    r"https://www\.reddit\.com/r/(?:pathofexile2|pathofexile2builds)/comments/[a-z0-9]+", link, re.I):
+                raise ValueError("Invalid or repeated discussion link")
+            links.add(link)
+        elif (row["split"], row["origin"], link) != ("chat", "context", "-"):
+            raise ValueError("Invalid chat provenance")
+        row["targets"] = row["targets"].split()
+        if len(set(row["targets"])) != len(row["targets"]) or (
+                row["route"] in ("external","clarify") and row["targets"]):
+            raise ValueError("Invalid field labels")
+    if not rows:
+        raise ValueError("Empty field corpus")
+    held = {r["family"] for r in rows if r["split"]=="holdout"}
+    if any(r["family"] in held and r["split"]!="holdout" for r in rows):
+        raise ValueError("Holdout family appears in the development cohorts")
+    return rows
 
 
 @contextmanager
@@ -129,7 +168,10 @@ def summary(rows, modes):
     return result
 
 
-def evaluate(profile="sample", split="all", cross_encoder=False):
+def evaluate(profile="sample", split="all", cross_encoder=False, suite="original"):
+    if suite not in ("original", "field") or (suite == "field" and profile != "local"):
+        raise ValueError("For field questions use --suite field --profile local.")
+    field = suite == "field"
     modes = MODES[profile]
     revision = None
     if cross_encoder:
@@ -138,7 +180,7 @@ def evaluate(profile="sample", split="all", cross_encoder=False):
         from . import rerank
         modes += ("cross_encoder",)
         revision = rerank.REV
-    rows = [r for r in cases() if split in ("all", r["split"])]
+    rows = [r for r in (field_cases() if field else cases()) if split in ("all", r["split"])]
     if not rows:
         raise ValueError("No matching cases")
     with corpus(profile) as index:
@@ -162,7 +204,7 @@ def evaluate(profile="sample", split="all", cross_encoder=False):
             if knowledge.metadata(db) != meta:
                 raise ValueError("The index changed during evaluation. Retry with a stable index.")
     groups = {}
-    for label in SPLITS:
+    for label in (FIELD_SPLITS if field else SPLITS):
         subset = [r for r in rows if r["split"] == label]
         if subset:
             groups[label] = summary(subset, modes)
@@ -170,7 +212,10 @@ def evaluate(profile="sample", split="all", cross_encoder=False):
         "schema": 1,
         "profile": profile,
         "reranker": revision,
-        "dataset_sha256": hashlib.sha256(QUESTIONS.read_bytes()).hexdigest(),
+        "suite": suite,
+        "dataset_sha256": hashlib.sha256((FIELD if field else QUESTIONS).read_bytes()).hexdigest(),
+        "ranker_sha256": hashlib.sha256(b"\n".join(
+            Path(m.__file__).read_bytes().replace(b"\r\n",b"\n") for m in (retrieval,routing))).hexdigest(),
         "corpus_sha256": digest.hexdigest(),
         "index": {key: meta.get(key) for key in ("site_version", "chunks", "indexed", "model")},
         "sqlite": sqlite3.sqlite_version,
@@ -191,8 +236,43 @@ def save(report, folder):
                                        encoding="utf8")
 
 
+def paired(before, after):
+    """Require the same data, model and case labels before reporting changes."""
+    for key in ("profile", "dataset_sha256", "corpus_sha256"):
+        if not before.get(key) or before[key] != after[key]:
+            raise ValueError("Incompatible baseline: " + key)
+    if before["index"].get("model") != after["index"].get("model"):
+        raise ValueError("Different embedding models")
+    old = {r["id"]:r for r in before["cases"]}
+    if len(old) != len(before["cases"]) or set(old) != {r["id"] for r in after["cases"]}:
+        raise ValueError("Different cases")
+    delta = {}
+    method = "guided" if after["profile"] == "local" else "lexical_guided"
+    for group in after["summary"]:
+        rows = [r for r in after["cases"] if r["split"] == group]
+        for r in rows:
+            if any(r[k] != old[r["id"]][k] for k in ("split","question","targets","route")):
+                raise ValueError("Different case labels")
+        diff = {}
+        for metric in ("hit1","recall5","mrr10","route_accuracy"):
+            def value(r):
+                if metric == "route_accuracy":
+                    return int(r["predicted"] == r["route"])
+                return score(r["targets"],r["runs"][method]["top"])[metric]
+            changes = {r["id"]: value(r)-value(old[r["id"]]) for r in rows
+                       if r["targets"] or metric=="route_accuracy"}
+            if changes:
+                diff[metric] = dict(delta=round(mean(changes.values()), 6),
+                                    improved=[k for k,v in changes.items() if v>0],
+                                    regressed=[k for k,v in changes.items() if v<0])
+        delta[group] = diff
+    return dict(method=method, baseline=before.get("ranker_sha256"), groups=delta)
+
+
 def run(args):
-    report = evaluate(args.profile, args.split, args.cross_encoder)
+    report = evaluate(args.profile, args.split, args.cross_encoder, args.suite)
+    if args.baseline:
+        report["comparison"] = paired(json.loads(args.baseline.read_text("utf8")), report)
     if args.out:
         save(report, args.out)
     print(json.dumps({k: v for k, v in report.items() if k != "cases"}, indent=2, ensure_ascii=False))

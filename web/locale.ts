@@ -122,3 +122,44 @@ const conditions: Record<string, string> = {
 }
 export const conditionRu = (s: string) =>
   conditions[s] || s.replace(/^Requires (.*) Damage as input\.$/, 'Исходный тип урона — $1.')
+// Preserve questions as evaluated. Only substitute text for the published field dataset.
+const fieldChat = `Is a second pair of daggers worth building for another weapon set?
+What are four units of Crimson Iron useful for?
+My Phantom Kris rolled seven maximum Darkness. Would it help this build?
+Can I upgrade a magic amulet with two levels to melee skills?
+My ring covers nearly half my fire resistance. What are my current PoB resistances?
+When do ambush hits with a Mail Breaker break armour?
+What do electrified impales from a Charged Dirk do?
+Which is stronger for my build, Charged Dirk or Cinquedea?
+Since switching to lightning I run out of mana. Check my recovery sources in PoB.
+Can I switch from Assassin to Infiltrator without starting a new character?
+What drawbacks do the guides mention and which build has been tested?
+Are there any lightning dagger build guides?
+How do points for weapon set one differ from regular passive points?
+Where can I farm support gems after running out?
+Where should I use my last level five support gem?
+I need one more strength for The Coming Calamity. Check my attributes in PoB.
+How can I re-enter stealth against a moving boss when I only have Shroud?
+Which gems would help Blade of Night clear packs without Shadow Assault?
+Is Stormkeeper worth taking on the tree temporarily instead of anointing it?
+How much are the emotions for an amulet anoint on trade?
+Why does my normal Distorted Amulet already have Bolstering Yell and Vengeful Fury?
+How much should I ask for a Distorted Amulet with two allocated passives?
+Is seven thousand gold enough for the trade fee on a dagger?
+Should I sell Vaal Orbs or Exalted Orbs for chaos at current rates?
+How much should I list a jewel with dagger damage and critical damage bonus for?
+I bought a Dousing Charm. When does it consume charges?
+Should I replace my Dousing Charm with a Thawing Charm?
+Does ring position matter with Ingenuity?
+What does Blackheart do for dagger attacks?
+Soul Core of Tacati is expensive. What does it specifically grant in body armour?
+Should I start crafting a chest for resale from a magic base with thorns?
+Is a staff with mana and intelligence worth crafting for resale?
+I have four normal Cinquedea bases. How should I start crafting them?
+What should I replace with the one I bought?
+Is Breaking Pin compatible with Ethereal Knives?
+Why does PoB flag attribute requirements on Herald of Ice, Herald of Ash and Herald of Thunder?`.split('\n')
+
+export function fieldText(id: string, original: string) {
+  return /^C\d{3}$/.test(id) ? fieldChat[Number(id.slice(1)) - 1] || original : original
+}

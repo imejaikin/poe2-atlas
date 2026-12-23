@@ -1,0 +1,68 @@
+from contextlib import closing
+from copy import deepcopy
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+
+from poe2_atlas import evaluation as ev, retrieval, routing
+
+
+class Field(unittest.TestCase):
+    def test_cohorts_and_privacy(self):
+        rows = ev.field_cases()
+        self.assertEqual(len(rows),146)
+        self.assertEqual(sum(r["split"]=="holdout" for r in rows),20)
+        self.assertEqual(sum(r["split"]=="reddit" for r in rows),90)
+        for row in rows:
+            self.assertNotRegex(row["question"], r"https?://|@|[\\/]|#\d{4}|(?i:steam|account|password)")
+        with self.assertRaisesRegex(ValueError,"profile local"):
+            ev.evaluate(suite="field")
+
+    def test_reject_untrusted_provenance(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t)/"set.tsv"
+            p.write_text(ev.FIELD.read_text("utf8").replace("www.reddit.com","example.org",1),"utf8")
+            with self.assertRaisesRegex(ValueError,"discussion"):
+                ev.field_cases(p)
+
+    def test_paired_runs(self):
+        a = ev.evaluate(split="diagnostic")
+        b = deepcopy(a)
+        b["cases"][0]["runs"]["lexical_guided"]["top"] = []
+        diff = ev.paired(a,b)["groups"]["diagnostic"]
+        self.assertEqual(diff["recall5"]["regressed"],[a["cases"][0]["id"]])
+        self.assertEqual(diff["hit1"]["delta"], -0.25)
+        for key in ("dataset_sha256","corpus_sha256","profile"):
+            with self.assertRaisesRegex(ValueError,"baseline"):
+                ev.paired(dict(a,**{key:"other"}),b)
+        b["cases"][0]["question"] = "different"
+        with self.assertRaisesRegex(ValueError,"labels"):
+            ev.paired(a,b)
+
+    def test_entities_are_index_derived(self):
+        with ev.corpus("sample") as path, closing(sqlite3.connect(path)) as db:
+            for i, (name,kind) in enumerate([("Arc","skill"),("Flux Rune","augment"),
+                                            ("Glint I","support"),("Glint II","support")],10001):
+                db.execute("INSERT INTO docs VALUES (?,?,?,?,?,?,?,?)",(i,kind,name,name,"","test","test",None))
+            db.commit()
+            self.assertEqual(retrieval.mentions(path,"does arc chain",None),{10001})
+            self.assertEqual(retrieval.mentions(path,"flux rune",None),{10002})
+            self.assertEqual(retrieval.mentions(path,"glint 2","support"),{10004})
+            self.assertEqual(retrieval.mentions(path,"glint",None),{10003,10004})
+            self.assertFalse(retrieval.mentions(path,"arc glint","augment"))
+
+    def test_socket_constraint_needs_gem_context(self):
+        self.assertEqual(routing.socket_count("3 support gem sockets"),"3")
+        self.assertEqual(routing.socket_count("сделать в камне 5 гнезд"),"5")
+        self.assertIsNone(routing.socket_count("armour 3 sockets"))
+        self.assertEqual(routing.route("Вместо чего вставить купленный?"),"clarify")
+        self.assertEqual(routing.route("Какая price на кольцо?"),"external")
+
+    @unittest.skipUnless(ev.knowledge.INDEX.is_file(),"Local reference corpus required")
+    def test_specific_entities_precede_broader_terms(self):
+        for question, slug in [("Does Arc chain to nearby targets?", "Arc"),
+                               ("Что даёт Soul Core of Tacati в броне?", "Soul_Core_of_Tacati"),
+                               ("What does Blasphemy do with curses?", "Blasphemy")]:
+            result = retrieval.search(question,mode="lexical_guided")
+            self.assertTrue(result["hits"][0]["source"].endswith("/"+slug))
