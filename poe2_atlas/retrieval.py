@@ -250,10 +250,10 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                 score+=.16
             if guided and not exact_name:
                 score += routing.preference(r, hints)
-                if i in entities:
+                if i in entities and (not hints[0] or hints[0] == r["kind"] or r["kind"] in ("augment","unique","skill")):
                     # A named item/skill takes precedence over its generic mechanic.
                     score += 0.34 if r["kind"] in ("augment","skill","unique","currency","support") else 0.21
-                if i in mechanics:
+                if i in mechanics and not hints[0]:
                     score += 0.11
                 if i in related:
                     score += 0.085
