@@ -16,7 +16,7 @@ from .catalog import HERE
 WORK=HERE
 CACHE=WORK/"atlas-cache"
 ORIGIN="https://poe2db.tw"
-AGENT="Atlas-PoE2/0.3 (local build research)"
+AGENT="Atlas-PoE2/0.4 (local build research)"
 CORE="""Skill_Gems Support_Gems Spirit_Gems Lineage_Supports Unique_item Keywords Notable Keystone
 Passive_skill Ascendancy_class Atlas_passive_skill Items Modifiers Desecrated_Modifiers Liquid_Emotions
  Augment Essence Soul_Core Omen Jewels Daggers Infiltrator Assassin Shadow""".split()

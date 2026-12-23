@@ -11,13 +11,43 @@
 
 <p align="center">
   <a href="README.ru.md"><b>Русский</b></a> ·
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#one-command-codex-setup">Install for Codex</a> ·
   <a href="#connect-a-client-over-stdio">MCP setup</a> ·
   <a href="#optional-reference-index">Reference search</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
+
+## One-command Codex setup
+
+You need **Python 3.11+** with `venv` and pip, curl, and the [Codex CLI](https://developers.openai.com/codex/mcp/) on your PATH. Check that `codex --version` works. Run as your regular user.
+
+**Windows · PowerShell**
+
+```powershell
+curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python -I -
+```
+
+**macOS · Linux**
+
+```sh
+curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
+```
+
+The command runs the latest [release installer](https://github.com/imejaikin/poe2-atlas/releases/latest). You can download and review `install.py` first, then run `python -I install.py`. It checks the wheel against a pinned SHA-256, installs it in a private environment, tests the 14-tool server and registers it with `codex mcp add`.
+
+**Open a new Codex chat** and ask *“Use poe2-atlas to run brief. Which build did you find?”* You should see a labelled example until you save your own PoB2 XML as `~/.poe2-atlas/build.xml`. Ask again after saving. Only `brief` can preview the example. Native simulations and the PoE2DB index require [additional setup](#pick-the-tools-you-need).
+
+<details>
+<summary><b>Use an existing build, verify the connection or uninstall</b></summary>
+
+- To use an existing save, append `--build "D:\Builds\My Shadow.xml"` to the install command. Atlas reads that file in place. The installer also picks up the [Atlas environment variables](#install-on-windows) listed below.
+- Run `codex mcp get poe2-atlas` to check registration. If the client was already running, restart it if the tools do not appear.
+- Repeat the same command to check or upgrade the installation. Conflicting entries are preserved. Append `--name atlas-alt` to install alongside one.
+- Disconnect with `codex mcp remove poe2-atlas`. To remove the default Python environment, delete only `~/.poe2-atlas/runtime/poe2-atlas` after closing Atlas. Keep your XML and history.
+
+</details>
 
 ![Atlas HTML report with character stats, an Ambushing strike and two weapon sets](docs/images/overview.png)
 
@@ -36,7 +66,7 @@
 
 The HTML report, CLI and MCP tools use English. You can search in English or Russian. Ranking currently focuses on daggers, stealth, freeze and impales.
 
-## Quick start
+## Run from source
 
 [Download the source](https://github.com/imejaikin/poe2-atlas/releases/latest) or clone the repository.
 

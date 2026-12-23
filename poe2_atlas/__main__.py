@@ -11,7 +11,9 @@ def main():
     sub = parser.add_subparsers(dest="action",required=True)
     for action in ("brief","guides","diff","record","init"):
         sub.add_parser(action).add_argument("--xml",type=Path,default=builds.PERSONAL)
-    sub.add_parser("serve")
+    sub.add_parser("serve").add_argument(
+        "--preview", action="store_true",
+        help="Let brief show a labelled example until the default build.xml exists")
     sub.add_parser("demo")
     sub.add_parser("index")
     sub.add_parser("report")
@@ -51,7 +53,7 @@ def main():
             print(service.encode(service.call("brief",{},builds.DEMO)))
             return
         if args.action == "serve":
-            return service.serve()
+            return service.serve(preview=args.preview)
         if args.action in ("sync-db","reindex"):
             from . import embeddings,poedb,knowledge
             from importlib.util import find_spec

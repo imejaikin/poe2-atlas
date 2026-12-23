@@ -38,6 +38,19 @@ class PortablePackage(unittest.TestCase):
             self.assertTrue(result[i]["result"]["isError"])
             self.assertIn(hint, result[i]["result"]["content"][0]["text"])
 
+    def test_installer_preview_is_explicit_and_never_used_for_calculations(self):
+        requests = "".join(json.dumps(dict(id=i, jsonrpc="2.0", method="tools/call",
+                                          params=dict(name=name, arguments=args))) + "\n"
+                           for i, (name, args) in enumerate([
+                               ("brief", {}), ("brief", {"path": "x"}),
+                               ("simulate", {"skill": "Killing Palm"})], 1))
+        preview, invalid, simulation = self.run_clean("serve", "--preview", data=requests)
+        summary = json.loads(preview["result"]["content"][0]["text"])
+        self.assertTrue(summary["demo"])
+        self.assertIn("build.xml", summary["warnings"][0])
+        self.assertTrue(invalid["result"]["isError"])
+        self.assertTrue(simulation["result"]["isError"])
+
     def test_tools_have_no_write_or_path_input(self):
         for tool in service.TOOLS.values():
             self.assertTrue(tool["annotations"]["readOnlyHint"])

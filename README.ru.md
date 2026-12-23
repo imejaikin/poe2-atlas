@@ -5,11 +5,41 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="https://github.com/imejaikin/poe2-atlas/releases/latest"><b>Скачать релиз</b></a> ·
-  <a href="#быстрый-старт">Быстрый старт</a> ·
+  <a href="#установка-для-codex">Установка для Codex</a> ·
   <a href="#движок-и-поиск">Движок и поиск</a>
 </p>
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
+
+## Установка для Codex
+
+Понадобятся **Python 3.11+** с `venv` и pip, curl и [Codex CLI](https://developers.openai.com/codex/mcp/). Проверь, что в терминале работает `codex --version`. Права администратора не нужны.
+
+**Windows · PowerShell**
+
+```powershell
+curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python -I -
+```
+
+**macOS · Linux**
+
+```sh
+curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
+```
+
+Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 14 инструментами и зарегистрирует его через `codex mcp add`.
+
+**Открой новый чат Codex** и напиши «Вызови brief у poe2-atlas. Какой билд ты видишь?» Сначала увидишь учебный пример. Сохрани XML из PoB2 в `%USERPROFILE%\.poe2-atlas\build.xml` на Windows или `~/.poe2-atlas/build.xml` на macOS и Linux и повтори запрос. Пример доступен только в `brief`. [Движок PoB2 и индекс PoE2DB](#движок-и-поиск) подключаются отдельно.
+
+<details>
+<summary><b>Существующий билд, проверка и удаление</b></summary>
+
+- Чтобы читать уже сохранённый XML, допиши в конец команды `--build "D:\Builds\My Shadow.xml"`. Установщик также учитывает переменные окружения Atlas.
+- Проверь подключение через `codex mcp get poe2-atlas`. Если инструменты не появились, перезапусти Codex.
+- Для проверки или обновления повтори ту же команду. Если имя занято другим подключением, добавь `--name atlas-alt`.
+- Отключить сервер можно командой `codex mcp remove poe2-atlas`. После закрытия Atlas можно удалить только папку окружения `~/.poe2-atlas/runtime/poe2-atlas`. Сохрани XML и историю.
+
+</details>
 
 ![Отчёт Atlas с характеристиками и сравнением двух комплектов оружия](docs/images/overview.png)
 
