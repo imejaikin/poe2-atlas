@@ -1,6 +1,5 @@
 import unittest
 from importlib.util import find_spec
-from pathlib import Path
 from unittest.mock import patch
 
 from poe2_atlas import lab
@@ -47,7 +46,7 @@ class Lab(unittest.TestCase):
         self.assertEqual(self.client.get("/").headers["cache-control"],"no-store")
 
     def test_web_assets_if_built(self):
-        if not (Path(lab.__file__).resolve().parents[1]/"web/web-dist/app.js").exists():
+        if not (lab.WEB / "app.js").exists():
             self.skipTest("Run npm run build in web")
         for path in ["/app.js","/app.css"]:
             self.assertEqual(self.client.get(path).status_code,200)

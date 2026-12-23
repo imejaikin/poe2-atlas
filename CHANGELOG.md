@@ -1,3 +1,10 @@
+# PoE2 Atlas 1.0.1
+
+- Build Lab now opens on a skill map. Select a step to inspect its conditions and evidence.
+- Switch between English and Russian without losing your current inputs. The language setting stays in your browser.
+- Search the bundled evaluation in either language. Translations affect display only. Scoring uses the original questions.
+- The release wheel bundles the web client with local Literata and Golos Text fonts. Install the lab extra to run it without a Node.js build.
+
 # PoE2 Atlas 1.0.0
 
 A local companion for Path of Building 2 and MCP clients. Start with the portable demo, inspect a retrieval failure, then run a native comparison on a trusted save.

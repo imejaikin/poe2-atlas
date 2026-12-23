@@ -19,7 +19,9 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Watch the 21-second walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.0/walkthrough.webm)** · [Experiment and failure analysis](docs/evaluation.md) · [What's new in 1.0](CHANGELOG.md)
+**[Watch the Build Lab walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm)** · [Experiment and failure analysis](docs/evaluation.md) · [What's new in 1.0](CHANGELOG.md)
+
+![Skill interactions from Winter's Bite to Herald of Ice in Build Lab](docs/images/lab.png)
 
 ## Reproduce the ranking experiment
 
@@ -39,9 +41,16 @@ The [reranking experiment](docs/evaluation.md#cross-encoder-experiment) tests wh
 
 ## Explore the local build lab
 
-![Atlas Build Lab comparing six retrieval methods on one local index](docs/images/lab.png)
+The lab starts in English. Use **EN / RU** at the top right to change languages. The browser remembers the setting locally. Both languages are searchable in the bundled evaluation. Expand a translated question to see the original used for scoring. Game names and source excerpts stay in their original language.
 
-From the source checkout, use a Python virtual environment and Node.js with npm.
+The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, icons and fonts. In a Python virtual environment, run
+
+```sh
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/poe2_atlas-1.0.1-py3-none-any.whl"
+python -m poe2_atlas lab
+```
+
+To build from source, use a Python virtual environment and Node.js with npm.
 
 ```sh
 python -m pip install -e ".[lab]"

@@ -11,10 +11,10 @@ import sys
 import tempfile
 import urllib.request
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 WHEEL = f"poe2_atlas-{VERSION}-py3-none-any.whl"
 URL = f"https://github.com/imejaikin/poe2-atlas/releases/download/v{VERSION}/{WHEEL}"
-SHA256 = "12aee60cf8feeb6484352780f33a1feba4e08e10b5d3b7a222827983098caf6e"
+SHA256 = "7850a697b92925f9d4d271340c5800e833256637764b7090527bfeed4bf4f8b4"
 SERVER = ["-I", "-B", "-X", "utf8", "-m", "poe2_atlas", "serve"]
 
 

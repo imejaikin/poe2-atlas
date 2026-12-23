@@ -1,113 +1,936 @@
-import React, {useEffect, useState} from 'react'
-import {createRoot} from 'react-dom/client'
+import React, { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  Orbit,
+  BookOpen,
+  ChartNoAxesColumn,
+  Scale,
+  History,
+  Activity,
+  Database,
+  Languages,
+  ChevronDown,
+  ArrowLeftRight,
+  Search,
+  Check,
+  X,
+  Menu,
+  FlaskConical,
+  FileText,
+} from 'lucide-react'
+import { Locale, Language, useText, questionText, conditionRu } from './locale'
+import { Compass, Seal, panorama } from './art'
 import './theme.css'
 
-type Run = {hit1:number,recall5:number,mrr10:number,top:string[],p50_ms:number}
-type Case = {id:string,question:string,split:string,predicted:string,route:string,targets:string[],runs:Record<string,Run>}
-type Snapshot={site:string,indexed:string}
-type Diff={before:Snapshot,after:Snapshot,counts:Record<string,number>,changes:{name:string,kind:string,status:string,source:string,lines:string[],truncated:boolean}[],scope:string,truncated:boolean}
-type Stats = {changes?:Diff,personal:boolean,recent:{tool:string,status:string,ms:number}[],report:{
-  profile:string,index:{chunks:number,site_version:string},cases:Case[],
-  summary:Record<string,{questions:number,ranked:number,route_accuracy:number,methods:Record<string,Run>}>}}
-const tabs=['Evaluation','Advisor','Interactions','Optimizer','Changes','Traces']
-function Changes({diff:d}:{diff?:Diff}){
- if(!d)return <><h1>Reference changes</h1><p>Start the lab with two local snapshots to compare their indexed text.</p>
- <section><pre>{'python -m poe2_atlas lab --snapshots before.gz after.gz'}</pre></section></>
- return <><h1>Reference changes</h1><p>{d.before.site} ({d.before.indexed}) → {d.after.site} ({d.after.indexed})</p>
- <div className="cards">{Object.entries(d.counts).map(([label,n])=><article key={label}><small>{label}</small><strong>{n}</strong></article>)}</div>
- <p>{d.scope} {d.truncated?'Showing the first 100 entries. Use changes --query to narrow the results.':''}</p>
- {d.changes.map((c,i)=><details key={i}><summary>{c.name} · {c.kind} · {c.status}</summary>
- {c.lines.map((l,j)=><p key={j} className={l.startsWith('+')?'hit':''}>{l}</p>)}
- <small>{c.truncated?'Partial diff · ':''}{c.source}</small></details>)}</>
+type Run = { hit1: number; recall5: number; mrr10: number; top: string[]; p50_ms: number }
+type Case = {
+  id: string
+  question: string
+  split: string
+  predicted: string
+  route: string
+  targets: string[]
+  runs: Record<string, Run>
 }
-const names:Record<string,string>={bm25:'BM25',dense:'Dense E5',hybrid:'Hybrid baseline',lexical_guided:'Lexical + rules',guided:'Hybrid + rules',cross_encoder:'Cross-encoder'}
-const pct=(v:number)=>(v*100).toFixed(1)+'%'
-function Evaluation({report:r}: {report:Stats['report']}) {
- const [split,pick]=useState(r.summary.test?'test':Object.keys(r.summary)[0])
- const [query,filter]=useState('')
- const [misses,toggle]=useState(false)
- const s=r.summary[split]
- const key=s.methods.guided?'guided':'lexical_guided'
- const visible=r.cases.filter(c=>c.split===split&&(!misses||c.predicted!==c.route||c.runs[key]?.recall5<1)
-  &&[c.question,c.route,...c.targets].join(' ').toLowerCase().includes(query.toLowerCase()))
- return <>
-  <div className="head"><div><p className="over">RETRIEVAL / {r.profile.toUpperCase()}</p>
-   <h1>Ranking quality</h1></div>
-   <div className="segments">{Object.keys(r.summary).map(v=><button key={v} aria-pressed={split===v} onClick={()=>pick(v)}>{v}</button>)}</div></div>
-  <div className="cards">{[['First hit',pct(s.methods[key].hit1)],['Recall @ 5',pct(s.methods[key].recall5)],['Reciprocal rank',s.methods[key].mrr10.toFixed(3)],['First action',pct(s.route_accuracy)]].map(([label,v])=><article key={label}><small>{label}</small><strong>{v}</strong></article>)}</div>
-  <section><h2>Method comparison</h2><p>{s.ranked} ranked questions · {s.questions} first actions · {names[key]} in summary</p>
-  <div className="scroll"><table><thead><tr><th>Method</th><th>Hit @ 1</th><th>Recall @ 5</th><th>MRR @ 10</th><th>Median</th></tr></thead><tbody>
-  {Object.entries(s.methods).map(([m,v])=><tr key={m}><td>{names[m]||m}</td><td>{pct(v.hit1)}</td><td><span className="meter"><i style={{width:pct(v.recall5)}}/></span>{pct(v.recall5)}</td><td>{v.mrr10.toFixed(3)}</td><td>{v.p50_ms.toFixed(1)} ms</td></tr>)}
-  </tbody></table></div></section>
-  <div className="head"><h2>Cases · {visible.length}</h2><div className="row"><input type="search" aria-label="Filter cases" placeholder="Find a reference or question" value={query} onChange={e=>filter(e.target.value)}/>
-  <button aria-pressed={misses} onClick={()=>toggle(!misses)}>Misses only</button></div></div>
-  {visible.map(c=><details key={c.id}><summary><em>{c.id}</em> {c.question}</summary><p>First action · {c.predicted} / expected {c.route}</p>
-  {c.targets.length>0&&<b>{c.targets.join(' + ')}</b>}
-  {Object.entries(c.runs).map(([name,v])=><p key={name}>{names[name]} · {v.top.slice(0,5).map((slug,i)=><span className={c.targets.includes(slug)?'hit':''} key={slug}>{i?' → ':''}{slug}</span>)}</p>)}</details>)}
-  {!visible.length&&<p>No cases match the current filters.</p>}
- </>
+type Snapshot = { site: string; indexed: string }
+type Diff = {
+  before: Snapshot
+  after: Snapshot
+  counts: Record<string, number>
+  changes: {
+    name: string
+    kind: string
+    status: string
+    source: string
+    lines: string[]
+    truncated: boolean
+  }[]
+  truncated: boolean
+}
+type Stats = {
+  personal: boolean
+  changes?: Diff
+  recent: { tool: string; status: string; ms: number }[]
+  report: {
+    profile: string
+    dataset_sha256: string
+    index: { chunks: number; site_version: string }
+    cases: Case[]
+    summary: Record<
+      string,
+      { questions: number; ranked: number; route_accuracy: number; methods: Record<string, Run> }
+    >
+  }
+}
+type Edge = { from: string; to: string; condition: string; evidence: string; source: string; cached?: string }
+type Result = {
+  status?: string
+  action?: string
+  paths?: Edge[][]
+  frontier?: { changes: number[]; dps: number; life: number; chaos: number; points: number }[]
+  trace?: { tool: string; ms: number }[]
+  rejected?: { changes: number[]; reason: string; failed?: string[] }[]
+  requires?: string[]
+  warnings?: unknown[]
+}
+type Tab = 'graph' | 'advisor' | 'optimizer' | 'evaluation' | 'changes' | 'traces'
+const actions: Record<string, [string, string]> = {
+  rag: ['Search references', 'Поиск по справочнику'],
+  external: ['Check a live source', 'Проверка внешнего источника'],
+  clarify: ['Ask for context', 'Уточнение запроса'],
+  brief: ['Read build', 'Чтение билда'],
+  simulate: ['Simulate in PoB', 'Расчёт в PoB'],
+  guides: ['Find a guide', 'Поиск гайда'],
+  paths: ['Explore passives', 'Подбор пассивок'],
+  support_check: ['Check compatibility', 'Проверка совместимости'],
+  craft: ['Check modifiers', 'Проверка модификаторов'],
+  synergies: ['Find interactions', 'Поиск связок'],
+  compatible_only: ['Compatible with this skill', 'Совместимо с этим умением'],
+  unknown_compatibility: ['Compatibility unknown', 'Совместимость неизвестна'],
+  incompatible: ['Incompatible', 'Несовместимо'],
+  insufficient_evidence: ['Missing evidence', 'Недостаточно данных'],
+  needs_context: ['More details needed', 'Нужны подробности'],
+  disabled_or_ambiguous: ['Check skill and weapon set', 'Проверь умение и комплект оружия'],
+  no_feasible_scenario: ['No combination meets the limits', 'Нет подходящих комбинаций'],
+  review_warnings: ['Check the warnings', 'Проверь предупреждения'],
+  calculated: ['Comparison complete', 'Сравнение готово'],
+  simulated: ['Simulation complete', 'Расчёт готов'],
+  unavailable: ['Local data unavailable', 'Нет локальных данных'],
+  step_limit: ['Step limit reached', 'Достигнут лимит шагов'],
+  snapshot_changed: ['Save changed during calculation', 'Сохранение изменилось во время расчёта'],
+  references: ['Sources found', 'Источники найдены'],
+  snapshot: ['Build overview', 'Обзор билда'],
+  candidates_only: ['Possible interactions', 'Возможные связки'],
+  ok: ['OK', 'Готово'],
+  failed: ['Failed', 'Ошибка'],
+  budget: ['Over budget', 'Выше бюджета'],
+  same_slot: ['Conflicting slot', 'Конфликт слотов'],
+}
+function useLabel() {
+  const { t } = useText()
+  return (k: string) => (actions[k] ? t(...actions[k]) : k.replaceAll('_', ' '))
+}
+async function call(tool: string, args: unknown) {
+  const req = await fetch('/api/run/' + tool, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Atlas-Lab': '1' },
+    body: JSON.stringify(args),
+  })
+  const result = await req.json()
+  if (!req.ok) throw Error(typeof result.detail === 'string' ? result.detail : String(req.status))
+  return result as Result
+}
+function ErrorText({ message }: { message: string }) {
+  const { t } = useText()
+  if (!message) return null
+  return (
+    <div role="alert">
+      {t(
+        'Could not complete the check. Verify the inputs and local data.',
+        'Не удалось выполнить проверку. Проверь параметры и локальные данные.',
+      )}
+      <details>
+        <summary>{t('Technical details', 'Технические подробности')}</summary>
+        <pre>{message}</pre>
+      </details>
+    </div>
+  )
+}
+function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }) {
+  const { t } = useText()
+  const [source, start] = useState("Winter's Bite"),
+    [goal, end] = useState('Herald of Ice')
+  const [paths, save] = useState<Edge[][]>(),
+    [error, fail] = useState(''),
+    [busy, wait] = useState(false)
+  const [selected, select] = useState(-1),
+    [which, pick] = useState(0)
+  const path = paths?.[which]
+  async function run(a = source, b = goal) {
+    wait(true)
+    fail('')
+    select(-1)
+    pick(0)
+    try {
+      save((await call('connections', { topic: a, goal: b })).paths)
+    } catch (e) {
+      save(undefined)
+      fail(String(e))
+    } finally {
+      wait(false)
+      refresh()
+    }
+  }
+  useEffect(() => {
+    void run()
+  }, [])
+  function choose(a: string, b: string) {
+    start(a)
+    end(b)
+    void run(a, b)
+  }
+  return (
+    <>
+      <p className="intro">
+        {personal
+          ? t(
+              'Follow a mechanic through the local index and check each requirement.',
+              'Проверь по локальной базе, как работают механики и при каких условиях.',
+            )
+          : t(
+              'Explore how an item triggers a skill in this interactive example.',
+              'Посмотри на учебном примере, как предмет запускает умение.',
+            )}
+      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          void run()
+        }}
+        className="chainForm"
+      >
+        <label>
+          {t('From', 'Откуда')}
+          <input
+            required
+            maxLength={180}
+            disabled={busy}
+            value={source}
+            onChange={(e) => start(e.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className="icon"
+          aria-label={t('Swap endpoints', 'Поменять местами')}
+          disabled={busy}
+          onClick={() => choose(goal, source)}
+        >
+          <ArrowLeftRight />
+        </button>
+        <label>
+          {t('To', 'Куда')}
+          <input
+            required
+            maxLength={180}
+            disabled={busy}
+            value={goal}
+            onChange={(e) => end(e.target.value)}
+          />
+        </label>
+        <button className="primary" disabled={busy}>
+          {busy ? t('Tracing…', 'Ищем…') : t('Trace path', 'Найти связь')}
+        </button>
+      </form>
+      <ErrorText message={error} />
+      {!!paths && paths.length > 1 && (
+        <div className="switch">
+          {paths.map((_, i) => (
+            <button
+              key={i}
+              aria-pressed={i === which}
+              onClick={() => {
+                pick(i)
+                select(-1)
+              }}
+            >
+              {t('Path', 'Путь')} {i + 1}
+            </button>
+          ))}
+        </div>
+      )}
+      {path?.length ? (
+        <>
+          <div className="map">
+            {panorama}
+            <div className="nodes">
+              {[path[0].from, ...path.map((e) => e.to)].map((name, i) => {
+                const j = Math.max(i - 1, 0)
+                return (
+                  <button
+                    className="node"
+                    key={name}
+                    onClick={() => select(selected === j ? -1 : j)}
+                    aria-controls={'step' + j}
+                    aria-expanded={selected === j}
+                  >
+                    <Seal name={name} />
+                    <span>{name}</span>
+                    {i < path.length && <i aria-hidden="true" />}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <div className="bar">
+            <h2>{t('Activation conditions', 'Условия срабатывания')}</h2>
+            <small>{t('Select a step for evidence', 'Нажми на шаг, чтобы увидеть источник')}</small>
+          </div>
+          <div className="steps">
+            {path.map((e, i) => (
+              <div className="step" key={i}>
+                <button
+                  className="stepHead"
+                  aria-expanded={selected === i}
+                  aria-controls={'step' + i}
+                  onClick={() => select(selected === i ? -1 : i)}
+                >
+                  <span className="number">{i + 1}</span>
+                  <b>
+                    {e.from} → {e.to}
+                  </b>
+                  <span>{t(e.condition, conditionRu(e.condition))}</span>
+                  <ChevronDown size={17} />
+                </button>
+                <div className="proof" id={'step' + i} hidden={selected !== i}>
+                  <blockquote lang="en">{e.evidence}</blockquote>
+                  {personal ? (
+                    <small>
+                      {e.source} {e.cached}
+                    </small>
+                  ) : (
+                    <small>
+                      {t(
+                        'Illustrative example. Check the current game text before changing your build.',
+                        'Учебный пример. Перед изменением билда проверь описание в игре.',
+                      )}
+                    </small>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : paths && !busy ? (
+        <section className="empty">
+          <Orbit />
+          <h2>{t('No known path', 'Связь не найдена')}</h2>
+          <p>
+            {t(
+              'The current index cannot establish this interaction. Try one of these examples.',
+              'Имеющихся данных недостаточно для подтверждения. Попробуй один из примеров.',
+            )}
+          </p>
+          <div className="row">
+            {["Winter's Bite", 'Polcirkeln'].map((n) => (
+              <button key={n} onClick={() => choose(n, 'Herald of Ice')}>
+                {n} → Herald of Ice
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </>
+  )
 }
 
-async function call(tool:string,args:unknown){
- const req=await fetch('/api/run/'+tool,{method:'POST',headers:{'Content-Type':'application/json','X-Atlas-Lab':'1'},body:JSON.stringify(args)})
- const result=await req.json()
- if(!req.ok)throw Error(typeof result.detail==='string'?result.detail:'Check the input format.')
- return result
+function Evaluation({ report: r }: { report: Stats['report'] }) {
+  const { t, fmt, language } = useText(),
+    label = useLabel()
+  const [split, pick] = useState(r.summary.test ? 'test' : Object.keys(r.summary)[0])
+  const [query, filter] = useState(''),
+    [misses, toggle] = useState(false)
+  const s = r.summary[split],
+    key = s.methods.guided ? 'guided' : 'lexical_guided'
+  const standard = r.dataset_sha256 === '7e3bced5b9461034336029d5c590339730b78d263403ce7e1effbbeaa7b0bcfd'
+  const en = (c: Case) => questionText(c.id, c.question, 'en', standard)
+  const visible = r.cases.filter(
+    (c) =>
+      c.split === split &&
+      (!misses || c.predicted !== c.route || c.runs[key]?.recall5 < 1) &&
+      [c.question, en(c), c.route, ...c.targets, ...c.targets.map((v) => v.replaceAll('_', ' '))]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+  )
+  const names: Record<string, string> = {
+    bm25: 'BM25',
+    dense: t('Dense E5', 'Векторный E5'),
+    hybrid: t('Hybrid baseline', 'Гибридный поиск'),
+    lexical_guided: t('Lexical + rules', 'Лексика и правила'),
+    guided: t('Hybrid + rules', 'Гибрид и правила'),
+    cross_encoder: t('Cross-encoder', 'Кросс-энкодер'),
+  }
+  const splits: Record<string, string> = {
+    dev: t('Dev', 'Разработка'),
+    test: t('Test', 'Тест'),
+    diagnostic: t('Diagnostic', 'Диагностика'),
+  }
+  const pct = (n: number) => fmt(n * 100, 1) + '%'
+  return (
+    <>
+      <div className="bar">
+        <p>
+          {t('Ranked questions', 'Вопросов для поиска')} {s.ranked} / {s.questions}
+        </p>
+        <div className="switch">
+          {Object.keys(r.summary).map((v) => (
+            <button key={v} aria-pressed={split === v} onClick={() => pick(v)}>
+              {splits[v] || v}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{t('Method', 'Метод')}</th>
+              <th>Hit@1</th>
+              <th>Recall@5</th>
+              <th>MRR@10</th>
+              <th>{t('Median', 'Медиана')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(s.methods).map(([m, v]) => (
+              <tr key={m} className={m === key ? 'current' : ''}>
+                <td>{names[m] || m}</td>
+                <td>{pct(v.hit1)}</td>
+                <td>
+                  <span className="meter">
+                    <i style={{ width: pct(v.recall5) }} />
+                  </span>
+                  {pct(v.recall5)}
+                </td>
+                <td>{fmt(v.mrr10, 3)}</td>
+                <td>
+                  {fmt(v.p50_ms, 1)} {t('ms', 'мс')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="caption">
+        {t('Correct first action', 'Правильно выбрано первое действие')} <b>{pct(s.route_accuracy)}</b> ·{' '}
+        {t('Cases scored using', 'Метод для примеров')} {names[key]}
+      </p>
+      <div className="bar">
+        <h2>
+          {t('Questions', 'Вопросы')} ({visible.length})
+        </h2>
+        <div className="row">
+          <label className="find">
+            <Search size={16} />
+            <input
+              type="search"
+              aria-label={t('Filter cases', 'Поиск по вопросам')}
+              placeholder={t('Question or source', 'Вопрос или источник')}
+              value={query}
+              onChange={(e) => filter(e.target.value)}
+            />
+          </label>
+          <button aria-pressed={misses} onClick={() => toggle(!misses)}>
+            {t('Misses only', 'Только ошибки')}
+          </button>
+        </div>
+      </div>
+      {visible.map((c) => (
+        <details key={c.id}>
+          <summary>
+            <em>{c.id}</em> {language === 'en' ? en(c) : c.question}
+          </summary>
+          {language === 'en' && c.question !== en(c) && <p lang="ru">{c.question}</p>}
+          <p>
+            {t('First action', 'Первое действие')} — {label(c.predicted)}. {t('Expected', 'Ожидалось')} —{' '}
+            {label(c.route)}.
+          </p>
+          {c.targets.length > 0 && <b>{c.targets.join(' + ')}</b>}
+          {Object.entries(c.runs).map(([name, v]) => (
+            <p key={name}>
+              {names[name]} ·{' '}
+              {v.top.slice(0, 5).map((slug, i) => (
+                <span className={c.targets.includes(slug) ? 'hit' : ''} key={slug}>
+                  {i ? ' → ' : ''}
+                  {slug}
+                </span>
+              ))}
+            </p>
+          ))}
+        </details>
+      ))}
+      {!visible.length && <p>{t('No matching questions.', 'По этому запросу вопросов нет.')}</p>}
+    </>
+  )
 }
-const example={skill:'Blade of Night',weapon_set:1,ambush:true,budget:3,gold:0,min_life:1000,min_resist:50,
- changes:[{replace_support:'Momentum',with_support:'Elemental Armament II',chaos:0,gold:0}]}
-type Edge={from:string,to:string,relation:string,condition:string,evidence:string,source:string}
-type Result={status?:string,action?:string,paths?:Edge[][],scope?:string,frontier?:{changes:number[],dps:number,life:number,chaos:number}[],trace?:{tool:string,ms:number}[],rejected?:{changes:number[],reason:string,failed?:string[]}[],requires?:string[],warnings?:unknown[]}
-function Workbench({tab,personal,refresh}:{tab:string,personal:boolean,refresh:()=>void}){
- const graph=tab==='Interactions', optimization=tab==='Optimizer'
- const [source,start]=useState("Winter's Bite"),[goal,end]=useState("Herald of Ice")
- const [question,ask]=useState("Какое кольцо переводит холод в молнию?"),[scenario,setScenario]=useState(JSON.stringify(example,null,2))
- const [skill,setSkill]=useState(''),[setNo,setNumber]=useState('1'),[result,save]=useState<Result>(),[error,fail]=useState(''),[busy,wait]=useState(false)
- const [support,setSupport]=useState(''),[original,setOriginal]=useState(''),[since,setSince]=useState('')
- async function run(){
-  wait(true);fail('');save(undefined)
-  try {
-   const payload=graph?{topic:source,goal}:optimization?JSON.parse(scenario):{
-    question, ...(since?{since:new Date(since).toISOString()}:skill?{
-     skill,weapon_set:Number(setNo),support:support||undefined,replace_support:original||undefined}:{}),
-   }
-   save(await call(graph?'connections':optimization?'optimize':'advise',payload))
-  } catch(e){fail(String(e))}finally{wait(false);refresh()}
- }
- return <><p className="over">{personal?'SAVED XML':'DEMO MODE'}</p><h1>{tab}</h1>
- <section>
- {graph?<><p>{personal?'Explore a conditional path in your local reference index.':'Try a synthetic path from Winter’s Bite or Polcirkeln to Herald of Ice.'}</p><div className="row">
- <label>From<input value={source} onChange={e=>start(e.target.value)}/></label>
- <label>To<input value={goal} onChange={e=>end(e.target.value)}/></label></div></>:
- optimization?<><p>Compare up to four priced changes in one native PoB batch. Requires personal mode and PoB.</p>
- <textarea aria-label="Optimization inputs" rows={16} value={scenario} onChange={e=>setScenario(e.target.value)}/></>:
- <><p>{personal?'Check references or enter a skill to inspect a build scenario.':'Preview the first action. Your own save stays disconnected.'}</p>
- <label>Question<input value={question} onChange={e=>ask(e.target.value)}/></label>
- {personal&&<><label>Only check references from this date (UTC)<input type="date" value={since} onChange={e=>setSince(e.target.value)}/></label>
- {!since&&<><div className="row"><label>Skill<input value={skill} onChange={e=>setSkill(e.target.value)}/></label>
- <label>Weapon set<select value={setNo} onChange={e=>setNumber(e.target.value)}><option>1</option><option>2</option></select></label></div>
- {skill&&<div className="row"><label>Candidate support<input value={support} onChange={e=>setSupport(e.target.value)}/></label>
- <label>Replace support (optional)<input value={original} onChange={e=>setOriginal(e.target.value)}/></label></div>}</>}</>}</>}
- <button className="primary" disabled={busy||optimization&&!personal} onClick={run}>{busy?'Checking…':graph?'Trace path':optimization?'Compare scenarios':'Check question'}</button>
- {error&&<p role="alert">{error}</p>}</section>
- {result&&<section><h2>{[result.action,result.status].filter(Boolean).join(' · ')||'Result'}</h2><p>{result.scope}</p>
- {result.requires&&<p>Required · {result.requires.join(', ')}</p>}
- {!!result.warnings?.length&&<p role="alert">Inspect the {result.warnings.length} build warnings before using these results.</p>}
- {result.rejected?.map(x=><p key={x.changes.join()}>{x.changes.join(' + ')||'Current'} · excluded · {x.failed?.join(', ')||x.reason}</p>)}
- {result.paths?.map((path,i)=><div className="path" key={i}>{path.map((e,j)=><article key={j}><b>{e.from} → {e.to}</b><p>{e.condition}</p>
- <small>{e.evidence}</small><p>{e.source}</p></article>)}</div>)}
- {result.frontier?.map(x=><p key={x.changes.join()}>{x.changes.join(' + ')||'Current'} · {x.dps.toFixed(1)} DPS · {x.life} life · {x.chaos} chaos</p>)}
- {result.trace?.map(t=><p key={t.tool}>{t.tool} · {t.ms} ms</p>)}
- <details><summary>Inspect evidence</summary><pre>{JSON.stringify(result,null,2)}</pre></details></section>}</>
+const example = {
+  skill: 'Blade of Night',
+  weapon_set: 1,
+  ambush: true,
+  budget: 3,
+  gold: 0,
+  min_life: 1000,
+  min_resist: 50,
+  changes: [{ replace_support: 'Momentum', with_support: 'Elemental Armament II', chaos: 0, gold: 0 }],
 }
-function App(){
- const [tab,go]=useState(tabs[0]),[data,set]=useState<Stats>(),[error,fail]=useState('')
- function refresh(){fetch('/api/stats').then(r=>r.json()).then(set).catch(()=>fail('Cannot reach local Atlas.'))}
- useEffect(refresh,[])
- if(!data)return <main>{error||'Opening the local lab…'}</main>
- return <><header><div className="brand"><svg viewBox="0 0 42 42" width="38" aria-hidden="true"><circle cx="21" cy="21" r="15" fill="none" stroke="currentColor"/><path d="M21 0 25 17 42 21 25 25 21 42 17 25 0 21 17 17Z" fill="currentColor"/><circle cx="21" cy="21" r="3.3" fill="#121a20"/></svg>ATLAS <small>BUILD LAB</small></div><div className="status">● {data.personal?'Personal save':'Synthetic build'}</div></header>
- <nav>{tabs.map(t=><button key={t} aria-pressed={t===tab} onClick={()=>{go(t);refresh()}}>{t}</button>)}</nav>
- <main>{tab==='Evaluation'?<Evaluation report={data.report}/>:tab==='Changes'?<Changes diff={data.changes}/>:tab==='Traces'?<><h1>Recent calls</h1><p>Last 50 requests. Input text is excluded.</p>{!data.recent.length&&<p>Run a check to see its timing.</p>}{data.recent.map((r,i)=><article key={i}>{r.tool} · {r.status} · {r.ms} ms</article>)}</>:<Workbench key={tab} tab={tab} personal={data.personal} refresh={refresh}/>}
- <footer>ATLAS · {data.report.index.site_version} · {data.report.index.chunks.toLocaleString('en')} indexed passages · {data.report.cases.length} cases</footer></main></>
+
+function Workbench({
+  optimize,
+  personal,
+  refresh,
+}: {
+  optimize: boolean
+  personal: boolean
+  refresh: () => void
+}) {
+  const { t, fmt } = useText(),
+    label = useLabel()
+  const [question, ask] = useState<string>(),
+    [scenario, setScenario] = useState(JSON.stringify(example, null, 2))
+  const [skill, setSkill] = useState(''),
+    [setNo, setNumber] = useState('1'),
+    [result, save] = useState<Result>(),
+    [error, fail] = useState(''),
+    [busy, wait] = useState(false)
+  const [support, setSupport] = useState(''),
+    [original, setOriginal] = useState(''),
+    [since, setSince] = useState('')
+  const input =
+    question ?? t('Which ring converts cold damage to lightning?', 'Какое кольцо переводит холод в молнию?')
+  async function run() {
+    wait(true)
+    fail('')
+    save(undefined)
+    try {
+      const payload = optimize
+        ? JSON.parse(scenario)
+        : {
+            question: input,
+            ...(since
+              ? { since: new Date(since).toISOString() }
+              : skill
+                ? {
+                    skill,
+                    weapon_set: Number(setNo),
+                    support: support || undefined,
+                    replace_support: original || undefined,
+                  }
+                : {}),
+          }
+      save(await call(optimize ? 'optimize' : 'advise', payload))
+    } catch (e) {
+      fail(String(e))
+    } finally {
+      wait(false)
+      refresh()
+    }
+  }
+  return (
+    <>
+      <form
+        className="work"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void run()
+        }}
+      >
+        {optimize ? (
+          <>
+            <p>
+              {t(
+                'Compare up to four changes to gear, supports and shared passives in Path of Building.',
+                'Сравни до четырёх замен предметов, камней и общих пассивок в Path of Building.',
+              )}
+            </p>
+            {!personal && (
+              <p>
+                {t(
+                  'To run comparisons, configure PoB and restart the lab with',
+                  'Для расчёта настрой PoB и перезапусти лабораторию с параметром',
+                )}{' '}
+                <code>--personal</code>.
+              </p>
+            )}
+            <textarea
+              aria-label={t('Optimization inputs', 'Параметры оптимизации')}
+              rows={17}
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value)}
+            />
+          </>
+        ) : (
+          <>
+            <p>
+              {personal
+                ? t(
+                    'Check a reference or enter a skill to test a change.',
+                    'Проверь справочную информацию или укажи умение для расчёта.',
+                  )
+                : t(
+                    'See which tool Atlas would try first. Your save stays disconnected.',
+                    'Узнай, какой инструмент выберет Atlas. Твоё сохранение не используется.',
+                  )}
+            </p>
+            <label>
+              {t('Question', 'Вопрос')}
+              <input required maxLength={180} value={input} onChange={(e) => ask(e.target.value)} />
+            </label>
+            {personal && (
+              <>
+                <label>
+                  {t(
+                    'Only check sources cached since this date (UTC)',
+                    'Учитывать только источники, сохранённые с этой даты (UTC)',
+                  )}
+                  <input type="date" value={since} onChange={(e) => setSince(e.target.value)} />
+                </label>
+                {!since && (
+                  <>
+                    <div className="row">
+                      <label>
+                        {t('Skill', 'Умение')}
+                        <input value={skill} onChange={(e) => setSkill(e.target.value)} />
+                      </label>
+                      <label>
+                        {t('Weapon set', 'Комплект оружия')}
+                        <select value={setNo} onChange={(e) => setNumber(e.target.value)}>
+                          <option>1</option>
+                          <option>2</option>
+                        </select>
+                      </label>
+                    </div>
+                    {skill && (
+                      <div className="row">
+                        <label>
+                          {t('Candidate support', 'Новый камень поддержки')}
+                          <input value={support} onChange={(e) => setSupport(e.target.value)} />
+                        </label>
+                        <label>
+                          {t('Replace support (optional)', 'Какой камень заменить')}
+                          <input value={original} onChange={(e) => setOriginal(e.target.value)} />
+                        </label>
+                      </div>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
+        <button className="primary" disabled={busy || (optimize && !personal)}>
+          {busy
+            ? t('Checking…', 'Проверяем…')
+            : optimize
+              ? t('Compare scenarios', 'Сравнить варианты')
+              : t('Check question', 'Проверить вопрос')}
+        </button>
+        <ErrorText message={error} />
+      </form>
+      {result && (
+        <section aria-live="polite">
+          <h2>
+            {label(
+              result.status === 'routing_only'
+                ? result.action!
+                : result.status || result.action || t('Result', 'Результат'),
+            )}
+          </h2>
+          {result.status === 'routing_only' && (
+            <p>
+              {result.action === 'external'
+                ? t(
+                    'Prices and recent changes require live data.',
+                    'Для цен и свежих изменений нужен актуальный внешний источник.',
+                  )
+                : t(
+                    'Demo mode stops after choosing the first action.',
+                    'Учебный режим заканчивается на выборе первого действия.',
+                  )}
+            </p>
+          )}
+          {result.requires && (
+            <p>
+              {t('Required fields', 'Нужные поля')} · {result.requires.join(', ')}
+            </p>
+          )}
+          {!!result.warnings?.length && (
+            <p role="alert">
+              {t(
+                'Check the build warnings before using these results.',
+                'Перед применением проверь предупреждения о билде.',
+              )}{' '}
+              ({result.warnings.length})
+            </p>
+          )}
+          {result.rejected?.map((x) => (
+            <p key={x.changes.join()}>
+              {x.changes.join(' + ') || t('Current', 'Сейчас')} · {t('excluded', 'исключено')} ·{' '}
+              {x.failed?.join(', ') || label(x.reason)}
+            </p>
+          ))}
+          {result.frontier?.map((x) => (
+            <p key={x.changes.join()}>
+              {x.changes.join(' + ') || t('Current', 'Сейчас')} · {fmt(x.dps, 1)} DPS · {x.life}{' '}
+              {t('life', 'здоровья')} · {x.chaos} {t('chaos', 'хаоса')} · {t('Points', 'Очки')} {x.points}
+            </p>
+          ))}
+          {result.trace?.map((v, i) => (
+            <p key={i}>
+              {v.tool} · {fmt(v.ms, 1)} {t('ms', 'мс')}
+            </p>
+          ))}
+          <details>
+            <summary>{t('Inspect evidence', 'Посмотреть исходные данные')}</summary>
+            <pre>{JSON.stringify(result, null, 2)}</pre>
+          </details>
+        </section>
+      )}
+    </>
+  )
 }
-createRoot(document.getElementById('app')!).render(<App/>)
+function Changes({ diff: d }: { diff?: Diff }) {
+  const { t } = useText()
+  const names: Record<string, string> = {
+    added: t('Added', 'Добавлено'),
+    removed: t('Removed', 'Удалено'),
+    changed: t('Changed', 'Изменено'),
+  }
+  if (!d)
+    return (
+      <section className="empty">
+        <History />
+        <h2>{t('Compare two snapshots', 'Сравнение двух снимков')}</h2>
+        <p>
+          {t(
+            'Save the index before and after refreshing it. Pass both files to the lab to see the differences.',
+            'Сохрани индекс до обновления и после него. Передай оба файла при запуске лаборатории.',
+          )}
+        </p>
+        <pre>{'python -m poe2_atlas lab --snapshots before.gz after.gz'}</pre>
+      </section>
+    )
+  return (
+    <>
+      <p>
+        {d.before.site} ({d.before.indexed}) → {d.after.site} ({d.after.indexed})
+      </p>
+      <h2>
+        {Object.entries(d.counts)
+          .map(([k, n]) => names[k] + ' ' + n)
+          .join(' · ')}
+      </h2>
+      <p>
+        {t(
+          'The text can change when a page is reindexed, even without a game patch.',
+          'При переиндексации текст может измениться и без обновления игры.',
+        )}{' '}
+        {d.truncated &&
+          t(
+            'Showing 100 entries. Filter with changes --query.',
+            'Показано 100 записей. Для поиска используй changes --query.',
+          )}
+      </p>
+      {d.changes.map((c, i) => (
+        <details key={i}>
+          <summary>
+            {c.name} · {c.kind} · {names[c.status]}
+          </summary>
+          {c.lines.map((l, j) => (
+            <p key={j} className={l.startsWith('+') ? 'hit' : ''}>
+              {l}
+            </p>
+          ))}
+          <small>
+            {c.truncated ? t('Partial diff · ', 'Часть изменений · ') : ''}
+            {c.source}
+          </small>
+        </details>
+      ))}
+    </>
+  )
+}
+function Traces({ rows }: { rows: Stats['recent'] }) {
+  const { t, fmt } = useText(),
+    label = useLabel()
+  return (
+    <>
+      <p>
+        {t(
+          'Last 50 calls. Questions and build data are excluded.',
+          'Последние 50 вызовов. Текст вопросов и данные билда не записываются.',
+        )}
+      </p>
+      {rows.length ? (
+        <table>
+          <thead>
+            <tr>
+              <th>{t('Tool', 'Инструмент')}</th>
+              <th>{t('Status', 'Статус')}</th>
+              <th>{t('Duration', 'Время')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((v, i) => (
+              <tr key={i}>
+                <td>{v.tool}</td>
+                <td>{label(v.status)}</td>
+                <td>
+                  {fmt(v.ms, 1)} {t('ms', 'мс')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <section className="empty">
+          <Activity />
+          <p>{t('Run a check to see its timing.', 'Запусти проверку, чтобы увидеть время выполнения.')}</p>
+        </section>
+      )}
+    </>
+  )
+}
+
+function App({ setLang }: { setLang: (l: Language) => void }) {
+  const { t, language, fmt } = useText()
+  const [tab, go] = useState<Tab>('graph'),
+    [data, set] = useState<Stats>(),
+    [offline, fail] = useState(false),
+    [open, menu] = useState(false)
+  const tabs: [Tab, string, typeof Orbit][] = [
+    ['graph', t('Interactions', 'Связки'), Orbit],
+    ['advisor', t('Advisor', 'Советник'), BookOpen],
+    ['optimizer', t('Optimizer', 'Оптимизатор'), Scale],
+    ['evaluation', t('Evaluation', 'Оценка поиска'), ChartNoAxesColumn],
+    ['changes', t('Changes', 'Изменения'), History],
+    ['traces', t('Traces', 'Вызовы'), Activity],
+  ]
+  const title = {
+    graph: t('Skill interactions', 'Связки умений'),
+    advisor: t('Build advisor', 'Советник по билду'),
+    optimizer: t('Build optimizer', 'Оптимизация билда'),
+    evaluation: t('Ranking quality', 'Качество поиска'),
+    changes: t('Reference changes', 'Изменения справочника'),
+    traces: t('Recent calls', 'Последние вызовы'),
+  }[tab]
+  function refresh() {
+    fetch('/api/stats')
+      .then((r) => {
+        if (!r.ok) throw Error()
+        return r.json()
+      })
+      .then((v) => {
+        set(v)
+        fail(false)
+      })
+      .catch(() => fail(true))
+  }
+  useEffect(refresh, [])
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.title = title + ' — Atlas'
+    try {
+      localStorage.setItem('atlas.language', language)
+    } catch {}
+  }, [language, title])
+  const languages = (
+    <div className="languages" role="group" aria-label={t('Language', 'Язык')}>
+      <Languages size={17} />
+      {(['en', 'ru'] as const).map((l) => (
+        <button key={l} lang={l} aria-pressed={language === l} onClick={() => setLang(l)}>
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  )
+  if (!data)
+    return (
+      <main>
+        {languages}
+        {offline ? (
+          <button onClick={refresh}>{t('Connection failed. Retry', 'Нет соединения. Повторить')}</button>
+        ) : (
+          t('Opening Atlas…', 'Открываем Atlas…')
+        )}
+      </main>
+    )
+  const index = data.report.index
+  return (
+    <>
+      <aside>
+        <div className="brand">
+          <Compass />
+          <div>
+            Atlas<small>{t('PoE 2 Build Lab', 'Лаборатория PoE 2')}</small>
+          </div>
+          <button
+            className="icon mobile"
+            aria-label={t('Menu', 'Меню')}
+            aria-expanded={open}
+            onClick={() => menu(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+        <nav className={open ? 'open' : ''}>
+          {tabs.map(([k, name, Icon]) => (
+            <button
+              key={k}
+              aria-pressed={k === tab}
+              onClick={() => {
+                menu(false)
+                go(k)
+                refresh()
+                window.scrollTo(0, 0)
+              }}
+            >
+              <Icon size={19} />
+              {name}
+            </button>
+          ))}
+        </nav>
+        <div className="dataset">
+          <Database size={16} />{' '}
+          {data.report.profile === 'sample'
+            ? t('Sample index', 'Учебная база')
+            : t('Local index', 'Локальная база')}
+          <small>
+            {fmt(index.chunks)} {t('passages', 'фрагментов')}
+          </small>
+          <small>{index.site_version?.replace('Version_', 'v')}</small>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <span>
+            {data.personal ? <FileText size={17} /> : <FlaskConical size={17} />}{' '}
+            {data.personal ? t('Saved build', 'Сохранённый билд') : t('Demo build', 'Учебный билд')}
+          </span>
+          {languages}
+        </header>
+        {offline && (
+          <p role="alert">
+            {t('Offline. Showing the last loaded data.', 'Нет связи. Показаны последние загруженные данные.')}
+          </p>
+        )}
+        <h1>{title}</h1>
+        {tab === 'graph' ? (
+          <Graph personal={data.personal} refresh={refresh} />
+        ) : tab === 'evaluation' ? (
+          <Evaluation report={data.report} />
+        ) : tab === 'changes' ? (
+          <Changes diff={data.changes} />
+        ) : tab === 'traces' ? (
+          <Traces rows={data.recent} />
+        ) : (
+          <Workbench key={tab} optimize={tab === 'optimizer'} personal={data.personal} refresh={refresh} />
+        )}
+      </main>
+    </>
+  )
+}
+function Root() {
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      if (localStorage.getItem('atlas.language') === 'ru') return 'ru'
+    } catch {}
+    return 'en'
+  })
+  return (
+    <Locale.Provider value={lang}>
+      <App setLang={setLang} />
+    </Locale.Provider>
+  )
+}
+createRoot(document.getElementById('app')!).render(<Root />)

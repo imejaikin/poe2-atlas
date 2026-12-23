@@ -1,4 +1,4 @@
-"""Local-only lab. Use the source checkout, build the client and opt in to a save."""
+"""Local-only lab. Saved builds require explicit opt-in."""
 from collections import deque
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
@@ -8,6 +8,8 @@ import json
 import sqlite3
 
 from . import builds, evaluation, service
+
+WEB = Path(__file__).resolve().parent / "web-dist"
 
 
 def demo_trace(topic, goal, depth=4):
@@ -39,7 +41,6 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
     from starlette.concurrency import run_in_threadpool
     from . import routing
 
-    web = Path(__file__).resolve().parents[1] / "web" / "web-dist"
     build = builds.PERSONAL if personal else builds.DEMO
     data = json.loads(report.read_text("utf8")) if report else evaluation.evaluate()
     changes = None
@@ -81,7 +82,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
         response = await call_next(request)
         response.headers.update({
             "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
-            "Content-Security-Policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+            "Content-Security-Policy":"default-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
         })
         return response
 
@@ -94,11 +95,11 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
 
     @app.get("/app.js")
     def js():
-        return FileResponse(web / "app.js", media_type="text/javascript")
+        return FileResponse(WEB / "app.js", media_type="text/javascript")
 
     @app.get("/app.css")
     def css():
-        return FileResponse(web / "app.css", media_type="text/css")
+        return FileResponse(WEB / "app.css", media_type="text/css")
 
     @app.get("/api/stats")
     def stats():
@@ -149,7 +150,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
 
 def serve(args):
     import uvicorn
-    if not (Path(__file__).resolve().parents[1]/"web/web-dist/app.js").is_file():
+    if not all((WEB / asset).is_file() for asset in ("app.js", "app.css")):
         raise ValueError("Run npm ci and npm run build in web/ from the source checkout first.")
     uvicorn.run(app_factory(personal=args.personal, report=args.report, telemetry=args.otlp, snapshots=args.snapshots),
                 host="127.0.0.1", port=args.port, access_log=False)

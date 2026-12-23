@@ -3,9 +3,12 @@
   "private": true,
   "scripts": {
     "test": "node smoke.mjs",
-    "build": "tsc --noEmit && esbuild src.tsx --bundle --minify --outfile=web-dist/app.js --define:process.env.NODE_ENV=\\\"production\\\""
+    "build": "tsc --noEmit && esbuild src.tsx --bundle --minify --outfile=../poe2_atlas/web-dist/app.js --loader:.woff2=dataurl"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1",
+    "lucide-react": "^1.96.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

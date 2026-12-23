@@ -11,7 +11,9 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-[Демонстрация 1.0](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.0/walkthrough.webm) · [Изменения версий справочника](README.md#check-sources-across-patches) · [Проверка цитат](docs/evaluation.md#checking-quoted-answers)
+[Демонстрация 1.0.1](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm) · [Изменения версий справочника](README.md#check-sources-across-patches) · [Проверка цитат](docs/evaluation.md#checking-quoted-answers)
+
+![Карта связки от Winter's Bite до Herald of Ice](docs/images/lab.png)
 
 В версии 1.0 оптимизатор проверяет в PoB сочетания предметов, камней поддержки и одного общего пути в дереве пассивок. Задай бюджет очков в `points` и укажи `passive_node` из результатов `paths`. Сверяй неизвестные категории камней в `unknown_categories` с игрой.
 
@@ -23,7 +25,16 @@
 
 ## Локальная лаборатория
 
-Из корня репозитория в виртуальном окружении Python с установленным Node.js запусти
+По умолчанию лаборатория открывается на английском. Выбери **RU** в правом верхнем углу. Браузер запомнит выбор. Встроенные вопросы можно искать на обоих языках. Для оценки поиска используются исходные формулировки. Названия игровых предметов и цитаты из источников сохранены в оригинале.
+
+В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
+
+```sh
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/poe2_atlas-1.0.1-py3-none-any.whl"
+python -m poe2_atlas lab
+```
+
+Для сборки из исходников установи Node.js и запусти из корня репозитория в виртуальном окружении Python
 
 ```sh
 python -m pip install -e ".[lab]"
