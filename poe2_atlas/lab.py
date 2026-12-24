@@ -114,7 +114,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 provider.shutdown()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json", lifespan=lifespan,
-                  title="PoE2 Atlas Lab",version="2.0.0")
+                  title="PoE2 Atlas Lab",version="2.2.0")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def failure(status, code, message):
@@ -170,6 +170,9 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 "example":None if personal else demo_frontier()}
 
     def dispatch(tool, args):
+        if tool == "character":
+            from . import character
+            return character.inspect(build, full=True) if personal else character.example()
         if tool == "route" or (not personal and tool == "advise"):
             service.validate(service.TOOLS["advise"]["inputSchema"], args)
             if set(args) != {"question"}:

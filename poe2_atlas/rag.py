@@ -84,19 +84,23 @@ def mod_tiers(base,query,ilvl=None,pool="normal",limit=6,index=knowledge.INDEX):
 
 def support_check(skill,support,index=knowledge.INDEX):
     with closing(knowledge.open_db(index)) as db:
-        a=exact(db,skill,"skill")
-        b=exact(db,support,"support")
-        if not a or not b:
-            raise ValueError("Specify the exact name of the "+("skill" if not a else "support gem"))
-        args=(a["slug"],b["slug"])
-        listed=db.execute("SELECT 1 FROM supports WHERE skill=? AND gem=?",args).fetchone()
-        complete=[url(x[0]) for x in db.execute("""SELECT slug FROM coverage WHERE
-                       (kind='skill' AND slug=?) OR (kind='support' AND slug=?)""",args)]
-        recommended=db.execute("SELECT 1 FROM recommended WHERE skill=? AND gem=?",args).fetchone()
-        return dict(skill=a["name"],support=b["name"],compatible=True if listed else False if complete else None,
-                    recommended=bool(recommended),lists=complete,version=knowledge.metadata(db)["site_version"],
-                    checks=advisories(concepts(a["body"]),a["name"]+" "+b["name"]),
-                    scope="Based on PoE2DB compatibility lists. Check trigger conditions and the categories of other supports separately.")
+        return check_pair(db, skill, support)
+
+
+def check_pair(db, skill, support):
+    a=exact(db,skill,"skill")
+    b=exact(db,support,"support")
+    if not a or not b:
+        raise ValueError("Specify the exact name of the "+("skill" if not a else "support gem"))
+    args=(a["slug"],b["slug"])
+    listed=db.execute("SELECT 1 FROM supports WHERE skill=? AND gem=?",args).fetchone()
+    complete=[url(x[0]) for x in db.execute("""SELECT slug FROM coverage WHERE
+                   (kind='skill' AND slug=?) OR (kind='support' AND slug=?)""",args)]
+    recommended=db.execute("SELECT 1 FROM recommended WHERE skill=? AND gem=?",args).fetchone()
+    return dict(skill=a["name"],support=b["name"],compatible=True if listed else False if complete else None,
+                recommended=bool(recommended),lists=complete,version=knowledge.metadata(db)["site_version"],
+                checks=advisories(concepts(a["body"]),a["name"]+" "+b["name"]),
+                scope="Based on PoE2DB compatibility lists. Check trigger conditions and the categories of other supports separately.")
 
 
 def categories(db):

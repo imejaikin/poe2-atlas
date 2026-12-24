@@ -3,7 +3,7 @@ from html import escape
 import json
 from pathlib import Path
 
-from . import evaluation, lab, mechanics
+from . import evaluation, lab, mechanics, character
 
 
 def sample():
@@ -19,7 +19,7 @@ def sample():
                     result = lab.demo_trace(start, end, index=index)
                     if result["paths"]:
                         traces[start][end] = result
-    return dict(stats=dict(report=evaluation.evaluate(), personal=False,
+    return dict(character=character.example(), stats=dict(report=evaluation.evaluate(), personal=False,
                            recent=[], example=lab.demo_frontier()), traces=traces)
 
 

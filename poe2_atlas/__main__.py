@@ -9,8 +9,9 @@ from . import builds, catalog, service
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action",required=True)
-    for action in ("brief","guides","diff","record","init"):
+    for action in ("brief","build_audit","guides","diff","record","init"):
         sub.add_parser(action).add_argument("--xml",type=Path,default=builds.PERSONAL)
+    sub.add_parser("sync-icons", help="Cache equipped item images from PoE2DB CDN using existing catalogue pages").add_argument("--xml",type=Path,default=builds.PERSONAL)
     sub.add_parser("serve").add_argument(
         "--preview", action="store_true",
         help="Let brief show a labelled example until the default build.xml exists")
@@ -98,6 +99,10 @@ def main():
     search.add_argument("--limit",type=int,default=3)
     args = parser.parse_args()
     try:
+        if args.action == "sync-icons":
+            from . import item_art
+            print(service.encode(item_art.sync(args.xml)))
+            return
         if args.action=="rollback-index":
             from .updates import rollback
             print(service.encode(rollback()))

@@ -34,6 +34,7 @@ build/
 *.toml
 !pyproject.toml
 atlas-cache/
+item-icons/
 atlas-model/
 work/
 outputs/

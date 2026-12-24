@@ -49,8 +49,9 @@ def bind(app, run, personal):
             return await run(tool,body.model_dump(exclude_unset=True))
         return submit
 
-    for tool in ("route","advise","connections","rag","brief","simulate","optimize"):
-        spec=service.TOOLS["advise" if tool=="route" else tool]
+    for tool in ("route","advise","connections","rag","brief","simulate","optimize","character","build_audit"):
+        spec=(service.tool("character","Inspect equipped items, allocated passives, adjacent nodes and audit findings.")
+              if tool=="character" else service.TOOLS["advise" if tool=="route" else tool])
         schema=spec["inputSchema"]
         if tool=="route" or (tool=="advise" and not personal):
             schema=dict(properties={"question":schema["properties"]["question"]},required=["question"])

@@ -16,7 +16,7 @@ jobs:
       - run: python -m pip install ".[lab,tracing]" httpx
       - run: npm --prefix web ci --ignore-scripts
       - run: npm --prefix web run build
-      - run: python -X utf8 -m unittest tests.test_lab tests.test_telemetry tests.test_api -v
+      - run: python -X utf8 -m unittest tests.test_lab tests.test_character tests.test_telemetry tests.test_api -v
       - run: npx playwright install --with-deps chromium --only-shell
         working-directory: web
       - run: npm --prefix web test

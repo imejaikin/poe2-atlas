@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Orbit, Route, ArrowRight, ArrowUpRight, CircleHelp, RotateCcw, Telescope,
+  UserRound, Orbit, Route, ArrowRight, ArrowUpRight, CircleHelp, RotateCcw, Telescope,
   BookOpen,
   ChartNoAxesColumn,
   Scale,
@@ -23,6 +23,7 @@ import { Compass, Seal, panorama } from './art'
 import { Planner, SearchResult } from './optimizer'
 import './theme.css'
 import './edition.css'
+import {Profile,Character} from './character'
 import {reader,lookup,topics} from './reader'
 import {Icons,ArtControl,restoreIcons} from './icons'
 
@@ -96,7 +97,7 @@ type Result = {
   requires?: string[]
   warnings?: unknown[]
 }
-type Tab = 'graph' | 'advisor' | 'optimizer' | 'evaluation' | 'changes' | 'traces'
+type Tab = 'character' | 'graph' | 'advisor' | 'optimizer' | 'evaluation' | 'changes' | 'traces'
 const actions: Record<string, [string, string]> = {
   rag: ['Search references', 'Поиск по справочнику'],
   external: ['Check a live source', 'Проверка внешнего источника'],
@@ -905,6 +906,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
     return ()=>document.removeEventListener('keydown',keys)
   },[open])
   const tabs: [Tab, string, typeof Orbit][] = [
+    ['character', t('Character','Персонаж'), UserRound],
     ['graph', t('Interactions', 'Связки'), Orbit],
     ['advisor', t('Advisor', 'Советник'), BookOpen],
     ['optimizer', t('Optimizer', 'Оптимизатор'), Scale],
@@ -913,6 +915,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
     ['traces', t('Traces', 'Вызовы'), Activity],
   ]
   const title = {
+    character: t('Character','Персонаж'),
     graph: t('Skill interactions', 'Связки умений'),
     advisor: t('Build advisor', 'Советник по билду'),
     optimizer: t('Build optimizer', 'Оптимизация билда'),
@@ -983,7 +986,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
         </div>
         <nav className={open ? 'open' : ''}>
           <small className="navTitle">{t('Workspace','Инструменты')}</small>
-          {tabs.filter(([k])=>!reader||['graph','optimizer','evaluation'].includes(k)).map(([k, name, Icon]) => (
+          {tabs.filter(([k])=>!reader||['character','graph','optimizer','evaluation'].includes(k)).map(([k, name, Icon]) => (
             <button
               key={k}
               aria-pressed={k === tab}
@@ -994,18 +997,18 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
             </button>
           ))}
           <small className="navTitle">{t('Project','Проект')}</small>
-          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.0.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.2.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
           <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas"><FileText size={18}/>GitHub<ArrowUpRight size={14}/></a>
         </nav>
         <div className="dataset">
           <Database size={16} />{' '}
-          {data.report.profile === 'sample'
+          {data.personal&&data.report.profile==='sample'?t('Demo benchmark','Пример теста'):data.report.profile === 'sample'
             ? t('Sample index', 'Учебная база')
             : t('Local index', 'Локальная база')}
           <small>
             {fmt(index.chunks)} {t('passages', 'фрагментов')}
           </small>
-          <small>Atlas v2.0.0</small>
+          <small>Atlas v2.2.0</small>
         </div>
       </aside>
       <main>
@@ -1038,7 +1041,9 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
             <Graph personal={data.personal} refresh={refresh} update={update} compare={n=>{remember(n);navigate('optimizer')}}/>
           </Icons.Provider>
         </div>
-        {tab === 'graph' ? null : tab === 'evaluation' ? (
+        {tab === 'character'? <Icons.Provider value={images}>
+          <Profile update={update} load={async()=>await call('character',{}) as unknown as Character}/>
+        </Icons.Provider> : tab === 'graph' ? null : tab === 'evaluation' ? (
           <Evaluation report={data.report} />
         ) : tab === 'changes' ? (
           <Changes diff={data.changes} />

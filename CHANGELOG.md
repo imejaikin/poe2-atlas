@@ -1,3 +1,9 @@
+# PoE2 Atlas 2.2.0
+
+- **2.1 · Character.** Inspect gear, skill groups and both weapon sets. Explore allocated and adjacent nodes with search, pan, zoom and keyboard controls. The personal Lab reads local PoB2 textures. Optional `sync-icons` caches matching item images from PoE2DB.
+- **2.2 · Build audit.** Inspect Spirit, resistance gaps, requirements, support families, known incompatibilities and weapon-set assignments. Follow a finding to the relevant slot, group or node. The same rules power the Lab, CLI, HTTP and the read-only MCP tool `build_audit`.
+- [Setup and limitations](docs/character.md). The public demo, screenshots and video use a synthetic build. No game images or private saves are included.
+
 # PoE2 Atlas 2.0.0
 
 - [Open the standalone Build Lab](https://imejaikin.github.io/poe2-atlas/). The downloadable HTML bundles a synthetic reference graph, planner and retrieval report. It works offline without keys or personal files.

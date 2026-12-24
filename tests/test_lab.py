@@ -15,6 +15,12 @@ class Lab(unittest.TestCase):
     def send(self, tool, args):
         return self.client.post("/api/run/"+tool, json=args, headers=self.marker)
 
+    def test_character_and_audit(self):
+        d = self.send("character",{}).json()
+        self.assertTrue(d["demo"])
+        self.assertEqual(d["audit"], self.send("build_audit",{}).json())
+        self.assertEqual(self.send("character",{"xml":"local"}).status_code,422)
+
     def test_isolated_demo_and_redacted_history(self):
         with patch.object(lab.service, "call", side_effect=AssertionError):
             text = "This private question must never appear in traces"

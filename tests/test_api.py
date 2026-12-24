@@ -38,7 +38,7 @@ class Contract(TestCase):
     def test_openapi_and_redaction(self):
         client=self.client()
         spec=client.get("/api/v1/openapi.json").json()
-        self.assertEqual(spec["info"]["version"],"2.0.0")
+        self.assertEqual(spec["info"]["version"],"2.2.0")
         for tool in ("connections","optimize","simulate","rag","brief"):
             route=spec["paths"]["/api/v1/run/"+tool]["post"]
             ref=route["requestBody"]["content"]["application/json"]["schema"]["$ref"]

@@ -7,6 +7,7 @@ export const topics:string[] = reader ? Object.keys(reader.traces) :
 const norm=(s:string)=>s.toLowerCase().replace(/[\s_’'-]/g,'')
 function resolve(s:string){return topics.find(n=>norm(n)===norm(s))}
 export function lookup(tool:string, args:unknown) {
+  if(tool==='character')return reader.character
   if(tool!=='connections') throw Error('Start the local lab for this tool.')
   const q=args as {topic:string;goal:string;discover?:boolean}
   const a=resolve(q.topic), b=q.discover?'*':resolve(q.goal)

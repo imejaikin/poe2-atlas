@@ -11,9 +11,13 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео, 28 с](https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/atlas-demo.html)
+**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v2.2.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.2.0/atlas-demo.html)
 
-**Версия 2.0** работает в браузере без ключей, PoB и XML. Выбери Shatter, открой «Сравнить улучшения» и обнули бюджет в хаосах. Останутся шесть вариантов. «Жёсткие лимиты» покажут, почему исключены все 16. Цифры в примере учебные. Для своего персонажа запусти локальную лабораторию.
+**В 2.2 появились [экран персонажа и аудит](docs/character.md).** Открой Character → Audit и выбери замечание по Blade of Night. В Skills увидишь две поддержки одной категории. В Gear можно менять набор оружия, а в Passives искать узлы по названию, эффекту и ID. В демо пять учебных замечаний и условное дерево. В личном режиме Atlas читает сохранение PoB2 и показывает игровые иконки из локальных файлов.
+
+[![Вещи персонажа и защита в учебном примере](docs/images/character.png)](https://imejaikin.github.io/poe2-atlas/)
+
+**Демо** работает в браузере без ключей, PoB и XML. Выбери Shatter, открой «Сравнить улучшения» и обнули бюджет в хаосах. Останутся шесть вариантов. «Жёсткие лимиты» покажут, почему исключены все 16. Цифры в примере учебные. Для своего персонажа запусти локальную лабораторию.
 
 [![Учебная цепочка срабатывания Herald of Ice](docs/images/lab.png)](https://imejaikin.github.io/poe2-atlas/)
 
@@ -66,7 +70,7 @@ docker compose up --build
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/poe2_atlas-2.0.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.2.0/poe2_atlas-2.2.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -97,9 +101,9 @@ curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/
 curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
 ```
 
-Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 16 инструментами и зарегистрирует его через `codex mcp add`.
+Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 17 инструментами и зарегистрирует его через `codex mcp add`.
 
-**Открой новый чат Codex** и напиши «Вызови brief у poe2-atlas. Какой билд ты видишь?» Сначала увидишь учебный пример. Сохрани XML из PoB2 в `%USERPROFILE%\.poe2-atlas\build.xml` на Windows или `~/.poe2-atlas/build.xml` на macOS и Linux и повтори запрос. Пример доступен только в `brief`. [Движок PoB2 и индекс PoE2DB](#движок-и-поиск) подключаются отдельно.
+**Открой новый чат Codex** и напиши «Вызови brief у poe2-atlas. Какой билд ты видишь?» Сначала увидишь учебный пример. Сохрани XML из PoB2 в `%USERPROFILE%\.poe2-atlas\build.xml` на Windows или `~/.poe2-atlas/build.xml` на macOS и Linux и повтори запрос. Учебные примеры доступны в `brief` и `build_audit`. [Движок PoB2 и индекс PoE2DB](#движок-и-поиск) подключаются отдельно.
 
 <details>
 <summary><b>Существующий билд, проверка и удаление</b></summary>
