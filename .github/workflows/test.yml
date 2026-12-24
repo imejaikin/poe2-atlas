@@ -20,6 +20,8 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
         working-directory: web
       - run: npm --prefix web test
+      - run: python -m poe2_atlas.showcase
+      - run: node web/tour.mjs
   operations:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

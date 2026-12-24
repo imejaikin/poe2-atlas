@@ -11,7 +11,13 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-[Демонстрация 1.0.1](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm) · [Изменения версий справочника](README.md#check-sources-across-patches) · [Проверка цитат](docs/evaluation.md#checking-quoted-answers)
+**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео, 28 с](https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/atlas-demo.html)
+
+**Версия 2.0** работает в браузере без ключей, PoB и XML. Выбери Shatter, открой «Сравнить улучшения» и обнули бюджет в хаосах. Останутся шесть вариантов. «Жёсткие лимиты» покажут, почему исключены все 16. Цифры в примере учебные. Для своего персонажа запусти локальную лабораторию.
+
+[![Учебная цепочка срабатывания Herald of Ice](docs/images/lab.png)](https://imejaikin.github.io/poe2-atlas/)
+
+Стрелки переключают узлы. Нажми **?** для справки. Кнопка с картинкой меняет иконку выбранного узла на локальный PNG или WebP до 256 КБ. Картинка остаётся в браузере. [Вид на телефоне](docs/images/mobile.png) · [Что изменилось](CHANGELOG.md)
 
 ## Демо в Docker
 
@@ -60,7 +66,7 @@ docker compose up --build
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.9.0/poe2_atlas-1.9.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/poe2_atlas-2.0.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

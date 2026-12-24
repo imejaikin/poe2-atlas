@@ -114,7 +114,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 provider.shutdown()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json", lifespan=lifespan,
-                  title="PoE2 Atlas Lab",version="1.9.0")
+                  title="PoE2 Atlas Lab",version="2.0.0")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def failure(status, code, message):
@@ -144,7 +144,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
         response = await call_next(request)
         response.headers.update({
             "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
-            "Content-Security-Policy":"default-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+            "Content-Security-Policy":"default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
         })
         return response
 

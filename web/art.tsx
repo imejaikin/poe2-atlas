@@ -1,4 +1,5 @@
 import React from 'react'
+import {Icons} from './icons'
 const each = (n: number) => Array.from({ length: n }, (_, i) => i)
 export function Compass() {
   return (
@@ -160,6 +161,7 @@ function Mark({ name }: { name: string }) {
 }
 
 export function Seal({ name }: { name: string }) {
+  const icon=React.useContext(Icons)[name]
   return (
     <svg className="seal" viewBox="-62 -62 124 124" aria-hidden="true">
       <circle r="51" fill="#0b131b" stroke="#070a0d" strokeWidth="7" />
@@ -186,7 +188,7 @@ export function Seal({ name }: { name: string }) {
         />
       ))}
       <g className="glyph">
-        <Mark name={name} />
+        {icon ? <image href={icon} width="72" height="72" x="-36" y="-36"/> : <Mark name={name}/>}
       </g>
     </svg>
   )

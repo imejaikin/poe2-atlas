@@ -200,6 +200,8 @@ try {
     assert.doesNotMatch(await page.locator('main').innerText(), /Price check/)
     await pause(1700)
     await navigate('Interactions')
+    await heading('No known path')
+    await button("Winter's Bite → Herald of Ice").click()
     await page.locator('.node').first().waitFor()
     await pause(1500)
     const video = page.video()

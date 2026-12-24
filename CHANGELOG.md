@@ -1,3 +1,10 @@
+# PoE2 Atlas 2.0.0
+
+- [Open the standalone Build Lab](https://imejaikin.github.io/poe2-atlas/). The downloadable HTML bundles a synthetic reference graph, planner and retrieval report. It works offline without keys or personal files.
+- Navigate paths by keyboard, inspect evidence and return to the selected effect after comparing upgrades. Change cost, life and passive limits or inspect every rejection. Mobile results keep labels next to each value.
+- Personalise nodes with browser-local icons. Switch between English and Russian. Press **?** for keyboard help.
+- [Engineering case study](docs/engineering.md) with reproducible commands, benchmark conditions and evidence gaps. The [browser checks](web/tour.mjs) exercise five offline viewport widths and can record a silent walkthrough.
+
 # PoE2 Atlas 1.9.0
 
 - **1.8 · Incremental indexing.** Reuse parsed pages and unchanged documents, verify a staged SQLite generation, and restore the previous index with `rollback-index`. Inspect direct build matches and conditional dependencies with `changes BEFORE AFTER --xml BUILD`.

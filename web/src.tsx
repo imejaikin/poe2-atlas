@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Orbit,
+  Orbit, Route, ArrowRight, ArrowUpRight, CircleHelp, RotateCcw, Telescope,
   BookOpen,
   ChartNoAxesColumn,
   Scale,
   History,
   Activity,
   Database,
-  Languages,
+
   ChevronDown,
   ArrowLeftRight,
   Search,
@@ -22,6 +22,9 @@ import { Locale, Language, useText, questionText, conditionRu, fieldText } from 
 import { Compass, Seal, panorama } from './art'
 import { Planner, SearchResult } from './optimizer'
 import './theme.css'
+import './edition.css'
+import {reader,lookup,topics} from './reader'
+import {Icons,ArtControl,restoreIcons} from './icons'
 
 type Run = { hit1: number; recall5: number; mrr10: number; top: string[]; p50_ms: number }
 type Case = {
@@ -131,6 +134,7 @@ function useLabel() {
   return (k: string) => (actions[k] ? t(...actions[k]) : k.replaceAll('_', ' '))
 }
 async function call(tool: string, args: unknown) {
+  if(reader)return lookup(tool,args) as Result
   const req = await fetch('/api/v1/run/' + tool, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Atlas-Lab': '1' },
@@ -156,7 +160,7 @@ function ErrorText({ message }: { message: string }) {
     </div>
   )
 }
-function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }) {
+function Graph({ personal, refresh, compare, update }: {compare:(name:string)=>void;update:(v:Record<string,string>)=>void; personal: boolean; refresh: () => void }) {
   const { t, fmt } = useText()
   const [source, start] = useState("Winter's Bite"),
     [goal, end] = useState('Herald of Ice')
@@ -166,6 +170,14 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
   const [selected, select] = useState(-1),
     [which, pick] = useState(0)
   const path = paths?.[which]
+  const [active,focusNode]=useState(0)
+  const names=path?.length ? [path[0].from,...path.map(e=>e.to)] : []
+  const edge=path?.[Math.max(active-1,0)]!
+  const kind=(name:string)=>({
+    "Winter's Bite":t('Unique dagger','Уникальный кинжал'),Freeze:t('Ailment','Состояние'),
+    Shatter:t('On death','При смерти'),'Herald of Ice':t('Herald skill','Вестник'),
+    Polcirkeln:t('Unique ring','Уникальное кольцо')
+  } as Record<string,string>)[name]||t('Mechanic','Механика')
   const [discovery, explore] = useState<Result>()
   async function run(a = source, b = goal, discover = false) {
     explore(undefined)
@@ -173,7 +185,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
     wait(true)
     fail('')
     select(-1)
-    pick(0)
+    focusNode(0);pick(0)
     try {
       const data = await call('connections', discover ? {topic:a, discover:true} : {topic:a, goal:b})
       if (discover) explore(data)
@@ -203,10 +215,11 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
               'Проверь по локальной базе, как работают механики и при каких условиях.',
             )
           : t(
-              'Explore how an item triggers a skill in this interactive example.',
-              'Посмотри на учебном примере, как предмет запускает умение.',
+              'Trace an effect from an item to a skill and inspect each condition.',
+              'Проследи путь от предмета до умения и проверь условия каждого шага.',
             )}
       </p>
+      <datalist id="topics">{topics.map(n=><option key={n}>{n}</option>)}</datalist>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -220,7 +233,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
             required
             maxLength={180}
             disabled={busy}
-            value={source}
+            list="topics" value={source}
             onChange={(e) => start(e.target.value)}
           />
         </label>
@@ -239,21 +252,20 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
             required
             maxLength={180}
             disabled={busy}
-            value={goal}
+            list="topics" value={goal}
             onChange={(e) => end(e.target.value)}
           />
         </label>
         <button className="primary" disabled={busy}>
-          {busy ? t('Tracing…', 'Ищем…') : t('Trace path', 'Найти связь')}
+          <Route size={18}/>{busy ? t('Tracing…', 'Ищем…') : t('Trace path', 'Найти связь')}
+        </button>
+        <button type="button" className="discover" aria-label={t('Discover from', 'Найти связки от')+' '+source}
+          title={t('Find related effects and conflicts','Найти связи и конфликты')} disabled={busy || !source.trim()} onClick={() => run(source, goal, true)}>
+          <Telescope size={18}/>{t('Discover','Исследовать')}
         </button>
       </form>
       <ErrorText message={error} />
-      <div className="bar branch">
-        <button disabled={busy || !source.trim()} onClick={() => run(source, goal, true)}>
-          {t('Discover from', 'Найти связки от')} {source}
-        </button>
-        {discovery?.counts && <small>{fmt(discovery.counts.effect_edges)} {t('effect links', 'связей эффектов')} · {fmt(discovery.counts.support_pairs)} {t('support pairs', 'сочетаний камней')}</small>}
-      </div>
+      {discovery?.counts && <p>{fmt(discovery.counts.effect_edges)} {t('effect links', 'связей эффектов')} · {fmt(discovery.counts.support_pairs)} {t('support pairs', 'сочетаний камней')}</p>}
       {discovery && <div className="findings">
         {([['conflicts',t('Possible conflicts','Возможные конфликты')], ['incoming',t('Prerequisites and sources','Условия и источники')], ['modifiers',t('Modifiers','Модификаторы')]] as const).map(([field,title])=>{
           const edges=discovery[field] || []
@@ -276,7 +288,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
               key={i}
               aria-pressed={i === which}
               onClick={() => {
-                pick(i)
+                focusNode(0);pick(i)
                 select(-1)
               }}
             >
@@ -287,64 +299,81 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
       )}
       {path?.length ? (
         <>
-          <div className="map">
+<div className="map">
             {panorama}
-            <div className="nodes">
-              {[path[0].from, ...path.map((e) => e.to)].map((name, i) => {
+            <div className="sky" aria-hidden="true">
+              <svg viewBox="-500 -150 1000 300" preserveAspectRatio="xMidYMid slice">
+                {Array.from({length:6},(_,i)=><circle key={i} r={[124,130,235,253,365,376][i]} strokeDasharray={i%2?'1 4':'none'}/>)}
+                {Array.from({length:8},(_,i)=><path key={i} transform={'rotate('+(i*45+22.5)+')'} d="M124 0h250m-235 -5 5 5 -5 5 -5 -5Z"/>)}
+              </svg>
+            </div>
+            <div className="mapTitle">
+              <span><Route size={16}/> {t('Effect path','Цепочка эффектов')} · {path.length} {t('steps','шаг.')}</span>
+              <button onClick={()=>choose("Winter's Bite",'Herald of Ice')} title={t('Reset path','Сбросить путь')}><RotateCcw size={15}/></button>
+            </div>
+            <div className="nodes" role="group" aria-label={t('Select a node with the arrow keys','Выбор узла стрелками')}>
+              {names.map((name, i) => {
                 const j = Math.max(i - 1, 0)
-                return (
-                  <button
-                    className="node"
-                    key={name}
-                    onClick={() => select(selected === j ? -1 : j)}
-                    aria-controls={'step' + j}
-                    aria-expanded={selected === j}
-                  >
+                return <button className="node" aria-label={name} key={i} aria-pressed={i===active}
+                  onClick={()=>{focusNode(i);select(i===active && selected===j ? -1 : j)}}
+                  onKeyDown={e=>{
+                    const next=({ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:path.length} as Record<string,number>)[e.key]
+                    if(next===undefined)return
+                    e.preventDefault()
+                    const k=(next+names.length)%names.length
+                    focusNode(k);select(Math.max(k-1,0))
+                    e.currentTarget.parentElement!.querySelectorAll('button')[k].focus()
+                  }}
+                  aria-controls={'step' + j} title={t(path[j].condition,conditionRu(path[j].condition))}>
                     <Seal name={name} />
-                    <span>{name}</span>
+                    <span data-kind={kind(name)}>{name}</span>
                     {i < path.length && <i aria-hidden="true" />}
                   </button>
-                )
               })}
             </div>
           </div>
+          <div className="analysis">
+          <div>
           <div className="bar">
             <h2>{t('Activation conditions', 'Условия срабатывания')}</h2>
-            <small>{t('Select a step for evidence', 'Нажми на шаг, чтобы увидеть источник')}</small>
+            <small>{t('Select a step for evidence', 'Выбери шаг для проверки')}</small>
           </div>
           <div className="steps">
             {path.map((e, i) => (
               <div className="step" key={i}>
-                <button
-                  className="stepHead"
-                  aria-expanded={selected === i}
-                  aria-controls={'step' + i}
-                  onClick={() => select(selected === i ? -1 : i)}
-                >
+                <button className="stepHead" aria-expanded={selected === i} aria-controls={'step' + i}
+                  onClick={() => {focusNode(i+1);select(selected === i ? -1 : i)}}>
                   <span className="number">{i + 1}</span>
-                  <b>
-                    {e.from} → {e.to}
-                  </b>
+                  <b>{e.from} → {e.to}</b>
                   <span>{t(e.condition, conditionRu(e.condition))}</span>
                   <ChevronDown size={17} />
                 </button>
                 <div className="proof" id={'step' + i} hidden={selected !== i}>
                   <blockquote lang="en">{e.evidence}</blockquote>
-                  {personal ? (
-                    <small>
+                  {personal ? <small>
                       <a href={e.source} target="_blank" rel="noreferrer">{e.reference || e.source}</a> · {e.cached}
-                    </small>
-                  ) : (
-                    <small>
-                      {t(
-                        'Illustrative example. Check the current game text before changing your build.',
-                        'Учебный пример. Перед изменением билда проверь описание в игре.',
-                      )}
-                    </small>
-                  )}
+                    </small> : <small>{t('Synthetic example','Учебный пример')} · {e.reference}</small>}
                 </div>
               </div>
             ))}
+          </div>
+          </div>
+          <div className="inspect">
+            <div className="inspectName">
+              <Seal name={names[active]}/>
+              <div aria-live="polite">
+                <small>{kind(names[active])}</small>
+                <h2>{names[active]}</h2>
+              </div>
+              <ArtControl name={names[active]} key={names[active]} update={update}/>
+            </div>
+            <p>{t(edge.condition,conditionRu(edge.condition))}</p>
+            <small className="reference"><BookOpen size={15}/>{personal ?
+              <a href={edge.source} target="_blank" rel="noreferrer">{edge.reference || edge.source}</a> :
+              t('Sample · ','Пример · ')+edge.reference}</small>
+            <button className="compare" onClick={()=>compare(names[active])}>
+             {t('Compare upgrades','Сравнить улучшения')}<ArrowRight size={17}/></button>
+          </div>
           </div>
         </>
       ) : paths && !busy && (!discovery || discovery.status === 'unknown') ? (
@@ -857,6 +886,24 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
     [data, set] = useState<Stats>(),
     [offline, fail] = useState(false),
     [open, menu] = useState(false)
+  const [images,update]=useState(restoreIcons)
+  const [origin,remember]=useState('')
+  const help=React.useRef<HTMLDialogElement>(null)
+  function navigate(k:Tab) {
+    menu(false);go(k);refresh()
+    window.scrollTo(0,0)
+    requestAnimationFrame(()=>document.querySelector('h1')?.focus({preventScroll:true}))
+  }
+  useEffect(()=>{
+    function keys(e:KeyboardEvent){
+      if(e.key==='Escape' && open){
+        menu(false);document.querySelector<HTMLButtonElement>('.mobile')?.focus()
+      }
+      if(e.key==='?' && !(e.target as HTMLElement)?.matches('input,textarea,select'))help.current?.showModal()
+    }
+    document.addEventListener('keydown',keys)
+    return ()=>document.removeEventListener('keydown',keys)
+  },[open])
   const tabs: [Tab, string, typeof Orbit][] = [
     ['graph', t('Interactions', 'Связки'), Orbit],
     ['advisor', t('Advisor', 'Советник'), BookOpen],
@@ -874,6 +921,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
     traces: t('Recent calls', 'Последние вызовы'),
   }[tab]
   function refresh() {
+    if(reader){set(reader.stats);return}
     fetch('/api/v1/stats')
       .then((r) => {
         if (!r.ok) throw Error()
@@ -895,7 +943,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
   }, [language, title])
   const languages = (
     <div className="languages" role="group" aria-label={t('Language', 'Язык')}>
-      <Languages size={17} />
+
       {(['en', 'ru'] as const).map((l) => (
         <button key={l} lang={l} aria-pressed={language === l} onClick={() => setLang(l)}>
           {l.toUpperCase()}
@@ -918,6 +966,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
   return (
     <>
       <aside>
+        <a className="skip" href="#title">{t('Skip navigation','К содержанию')}</a>
         <div className="brand">
           <Compass />
           <div>
@@ -933,21 +982,20 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
           </button>
         </div>
         <nav className={open ? 'open' : ''}>
-          {tabs.map(([k, name, Icon]) => (
+          <small className="navTitle">{t('Workspace','Инструменты')}</small>
+          {tabs.filter(([k])=>!reader||['graph','optimizer','evaluation'].includes(k)).map(([k, name, Icon]) => (
             <button
               key={k}
               aria-pressed={k === tab}
-              onClick={() => {
-                menu(false)
-                go(k)
-                refresh()
-                window.scrollTo(0, 0)
-              }}
+              onClick={()=>{remember('');navigate(k)}}
             >
               <Icon size={19} />
               {name}
             </button>
           ))}
+          <small className="navTitle">{t('Project','Проект')}</small>
+          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.0.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas"><FileText size={18}/>GitHub<ArrowUpRight size={14}/></a>
         </nav>
         <div className="dataset">
           <Database size={16} />{' '}
@@ -957,26 +1005,40 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
           <small>
             {fmt(index.chunks)} {t('passages', 'фрагментов')}
           </small>
-          <small>{index.site_version?.replace('Version_', 'v')}</small>
+          <small>Atlas v2.0.0</small>
         </div>
       </aside>
       <main>
         <header>
+          <h1 id="title" tabIndex={-1}>{title}</h1>
           <span>
             {data.personal ? <FileText size={17} /> : <FlaskConical size={17} />}{' '}
             {data.personal ? t('Saved build', 'Сохранённый билд') : t('Demo build', 'Учебный билд')}
           </span>
           {languages}
+          <button className="icon" title={t('Help (?)','Справка (?)')} onClick={()=>help.current?.showModal()}><CircleHelp/></button>
         </header>
+        <dialog ref={help} aria-labelledby="tips">
+          <div className="bar"><h2 id="tips">{t('Using Atlas','Как пользоваться Atlas')}</h2>
+            <button className="icon" aria-label={t('Close','Закрыть')} onClick={()=>help.current?.close()}><X/></button></div>
+          <p>{t('Pick a node with ← or →. Home and End jump to the endpoints. Expand a condition to read its source.','Выбери узел стрелками ← и →. Home и End переходят к краям цепочки. Раскрой условие, чтобы увидеть источник.')}</p>
+          <p>{t('Use the image button next to a selected node to load your own icon. PNG or WebP up to 256 KB stays in this browser.','Кнопкой с картинкой рядом с узлом можно добавить свою иконку. PNG или WebP до 256 КБ останется в браузере.')}</p>
+          <p>{data.personal?t('Verify imported values in PoB before changing a build.','Сверяй значения с PoB перед изменениями.'):t('This sample uses synthetic values. Try a zero budget, then raise minimum life to exclude every option.','Здесь учебные данные. Обнули бюджет, затем подними минимум здоровья, чтобы исключить все варианты.')}</p>
+          <small>{t('Press ? for help and Esc to close.','Нажми ? для справки и Esc для выхода.')}</small>
+          {reader&&<details><summary>{t('Licenses','Лицензии')}</summary><pre>{(document.querySelector('#licenses') as HTMLTemplateElement)?.content.textContent}</pre></details>}
+        </dialog>
         {offline && (
           <p role="alert">
             {t('Offline. Showing the last loaded data.', 'Нет связи. Показаны последние загруженные данные.')}
           </p>
         )}
-        <h1>{title}</h1>
-        {tab === 'graph' ? (
-          <Graph personal={data.personal} refresh={refresh} />
-        ) : tab === 'evaluation' ? (
+        {tab==='optimizer'&&origin&&<button className="back" onClick={()=>navigate('graph')}>← {origin}</button>}
+        <div hidden={tab!=='graph'}>
+          <Icons.Provider value={images}>
+            <Graph personal={data.personal} refresh={refresh} update={update} compare={n=>{remember(n);navigate('optimizer')}}/>
+          </Icons.Provider>
+        </div>
+        {tab === 'graph' ? null : tab === 'evaluation' ? (
           <Evaluation report={data.report} />
         ) : tab === 'changes' ? (
           <Changes diff={data.changes} />

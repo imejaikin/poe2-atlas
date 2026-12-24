@@ -19,7 +19,13 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Watch the Build Lab walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm)** · [Retrieval and answer evaluation](docs/field-study.md) · [What's new in 1.9](CHANGELOG.md)
+**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [28-second video](https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/atlas-demo.html)
+
+**Try 2.0 without a login, PoB or a save file.** Select Shatter → Compare upgrades. Set the chaos budget to zero to narrow the field to six options. Try strict limits to see why all 16 fail. The browser uses illustrative stats. The local lab runs personal simulations.
+
+[![Atlas 2.0 tracing a conditional path to Herald of Ice](docs/images/lab.png)](https://imejaikin.github.io/poe2-atlas/)
+
+Use the arrow keys to explore and **?** for help. The image control beside a selected node accepts a local PNG or WebP up to 256 KB. Icons stay in your browser. [Mobile view](docs/images/mobile.png) · [Release notes](CHANGELOG.md) · [Evaluation](docs/field-study.md)
 
 ## Try the isolated demo
 
@@ -69,7 +75,7 @@ python -X utf8 -m poe2_atlas eval --check --out build/eval
 
 Open `build/eval/index.html`. Explore the same questions across methods, inspect the ranked pages and filter for failures. The offline demo uses 54 hand-written reference cards and requires no API key, model or game files. With a [local index](#optional-reference-index), add `--profile local` to compare five methods on your own snapshot.
 
-![Retrieval lab showing the five ranking methods on 22 questions](docs/images/evaluation.png)
+![Retrieval lab showing two sample ranking methods on 22 questions](docs/images/evaluation.png)
 
 The [engineering case study](docs/evaluation.md) covers the conversion-direction bug, the 76 chat-derived questions, four separate probes, latency and the limits of this small evaluation.
 
@@ -82,7 +88,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, icons and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.9.0/poe2_atlas-1.9.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.0.0/poe2_atlas-2.0.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

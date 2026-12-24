@@ -26,7 +26,9 @@ export function Frontier({data}:{data:SearchResult}) {
   const name=(p:Point)=>p.changes.map(i=>(data.demo?demoNames:data.labels)[i-1]).join(' + ') || t('Current','Сейчас')
   const all=data.scenarios
   const rows=(limit ? data.frontier : all).slice().sort((a,b)=>b.dps-a.dps)
-  const current=rows.find(p=>id(p)===selected) || rows[0]
+  const chosen=rows.find(p=>id(p)===selected)
+  const excluded=data.rejected?.find(r=>(r.changes.join('+')||'base')===selected)
+  const current=chosen || rows[0]
   const best=new Set(data.frontier.map(id))
   const numbers=all.map(p=>p[axis]), damage=all.map(p=>p.dps)
   const scale=(list:number[])=>{
@@ -38,7 +40,7 @@ export function Frontier({data}:{data:SearchResult}) {
     point_budget:t('Point limit','Не хватает очков'),duplicate_route:t('Same allocation','Повтор набора узлов'),
     same_slot:t('Conflicting slot','Один слот'),budget:t('Cost limit','Не хватает валюты')}
   return <>
-    <div className="ledger">
+    <div className="ledger" aria-live="polite">
       {[[t('Combinations','Комбинаций'),data.combinations],[t('Checked','Проверено'),data.checked],
         [t('Feasible','Допустимо'),data.feasible],[t('Pareto optimal','На границе Парето'),best.size]].map(([k,v])=>
         <div key={k}><small>{k}</small><strong>{v}</strong></div>)}
@@ -51,6 +53,7 @@ export function Frontier({data}:{data:SearchResult}) {
       <details className="notice" open><summary>{t('Verify build and model limitations','Проверь билд и ограничения модели')}</summary>
       {data.warnings?.map(w=><p key={w}>{w}</p>)}
       <small>{t('Inspect the raw output for unparsed modifiers and support categories.', 'Нераспознанные моды и категории камней есть в подробностях расчёта.')}</small></details> : null}
+    {excluded && <p role="status">{t('Previous choice excluded','Прошлый выбор исключён')} · {excluded.failed?.join(', ')}</p>}
     {!current ? <h2>{t('No combination meets the limits','Нет подходящих комбинаций')}</h2> :
     <>
       <div className="bar branch"><h2>{t('Damage trade-offs','Сравнение урона')}</h2>
@@ -88,14 +91,57 @@ export function Frontier({data}:{data:SearchResult}) {
       <div className="scroll"><table><thead><tr><th>{t('Changes','Замены')}</th><th>DPS</th><th>{axes.life}</th>
       <th>ES</th><th>{axes.chaos}</th><th>{t('Points','Очки')}</th></tr></thead><tbody>
       {rows.map(p=><tr key={id(p)} className={id(p)===id(current)?'current':''}>
-        <td><button className="scenario" onClick={()=>select(id(p))}>{best.has(id(p))?'◆ ':''}{name(p)}</button></td>
-        <td>{fmt(p.dps,1)}</td><td>{fmt(p.life)}</td><td>{fmt(p.es)}</td><td>{p.chaos}</td><td>{p.points}</td></tr>)}
+        <td><button className="scenario" aria-pressed={id(p)===id(current)} onClick={()=>select(id(p))}>{best.has(id(p))?'◆ ':''}{name(p)}</button></td>
+        <td data-label="DPS">{fmt(p.dps,1)}</td><td data-label={axes.life}>{fmt(p.life)}</td><td data-label="ES">{fmt(p.es)}</td><td data-label={axes.chaos}>{p.chaos}</td><td data-label={t('Points','Очки')}>{p.points}</td></tr>)}
       </tbody></table></div>
     </>}
     {!!data.rejected?.length && <details open={!current}><summary>{t('Excluded','Исключено')} · {data.rejected.length}</summary>
-      {data.rejected.map(r=><p key={r.changes.join()}>{r.changes.join(' + ')||t('Current','Сейчас')} · {r.failed?.join(', ')||reason[r.reason]||r.reason}</p>)}
+      {data.rejected.map(r=><p key={r.changes.join()}>{r.changes.map(i=>(data.demo?demoNames:data.labels)[i-1]||i).join(' + ')||t('Current','Сейчас')} · {r.failed?.join(', ')||reason[r.reason]||r.reason}</p>)}
     </details>}
     {!data.demo && <details><summary>{t('Inspect calculation','Подробности расчёта')}</summary><pre>{JSON.stringify(data,null,2)}</pre></details>}
+  </>
+}
+
+function SamplePlan({data}:{data:SearchResult}){
+  const {t}=useText()
+  const defaults={chaos:2,life:1200,points:3,gold:200}
+  const [limits,set]=useState(defaults)
+  const fields=[
+    ['chaos',t('Chaos budget','Бюджет в хаосах'),[0,1,2]],
+    ['gold',t('Gold budget','Бюджет золота'),[0,100,200]],
+    ['points',t('Passive points','Очки дерева'),[0,1,2,3]],
+    ['life',t('Minimum life','Мин. здоровье'),[1200,1300,1400,1500,1600]],
+  ] as const
+  const rejected:NonNullable<SearchResult['rejected']>=[]
+  // Masks 12–15 spend six points, above even the largest selectable budget.
+  for(const changes of [[3,4],[1,3,4],[2,3,4],[1,2,3,4]])
+    rejected.push({changes,reason:'point_budget',failed:[t('Needs 6 points','Нужно 6 очков')+' > '+limits.points]})
+  const scenarios=data.scenarios.filter(p=>{
+    const failed=fields.flatMap(([k,label])=>{
+      const min=k==='life'
+      return (min ? p[k]<limits[k] : p[k]>limits[k]) ?
+        [label+' · '+p[k]+(min?' < ':' > ')+limits[k]]:[]
+    })
+    if(failed.length)rejected.push({changes:p.changes,failed,reason:'budget'})
+    return !failed.length
+  })
+  // Each constraint follows its Pareto objective. A dominator of a feasible
+  // row always remains feasible, so filtering the original frontier is exact.
+  const frontier=data.frontier.filter(f=>scenarios.some(p=>id(p)===id(f)))
+  return <>
+    <p>{t('Synthetic comparison of a ring, a support and two passive paths. Change a limit to test the trade-offs.',
+      'Учебное сравнение кольца, камня поддержки и двух путей в дереве. Измени ограничения для пересчёта.')}</p>
+    <div className="limits">
+      {fields.map(([k,label,options])=><label key={k}>{label}
+        <select value={limits[k]} onChange={e=>set({...limits,[k]:Number(e.target.value)})}>
+          {options.map(n=><option key={n}>{n}</option>)}
+        </select></label>)}
+      <button onClick={()=>set(scenarios.length ? {chaos:0,points:0,gold:0,life:1600} : defaults)}>
+        {scenarios.length?t('Try strict limits','Жёсткие лимиты'):t('Reset limits','Сбросить лимиты')}</button>
+    </div>
+    {!scenarios.length && <p role="status">{t('Maximum sample life is 1,510. Reset limits or lower the minimum.',
+      'Максимум в примере — 1 510 здоровья. Сбрось ограничения или уменьши минимум.')}</p>}
+    <Frontier data={{...data,scenarios,frontier,rejected,feasible:scenarios.length}}/>
   </>
 }
 
@@ -124,9 +170,8 @@ export function Planner({sample,run}:{sample?:SearchResult;run:(q:unknown)=>Prom
     fail('');save(undefined);wait(true)
     try {save(await run(raw?JSON.parse(json):payload))}catch(err){fail(String(err))}finally{wait(false)}
   }
+  if(sample)return <div className="planner"><SamplePlan data={sample}/></div>
   return <div className="planner">
-    {sample ? <p>{t('Interactive example with synthetic stats. Start the lab with --personal for local PoB calculations.',
-      'Интерактивный пример с учебными данными. Для локальных расчётов PoB запусти лабораторию с --personal.')}</p> :
     <form onSubmit={submit} onChange={()=>{save(undefined);fail('')}}>
       <p>{t('Choose paths from the saved tree, then test every subset of up to six candidates. Prices come from your inputs.',
         'Подбери пути по сохранённому дереву и проверь все сочетания до шести вариантов. Цены указываешь ты.')}</p>
@@ -178,7 +223,7 @@ export function Planner({sample,run}:{sample?:SearchResult;run:(q:unknown)=>Prom
       {error&&<p role="alert">{error}</p>}
       <button className="primary" disabled={busy||(!raw&&!changes.length&&!count)}>
         {busy?t('Calculating in PoB…','Расчёт в PoB…'):t('Compare scenarios','Сравнить варианты')}</button>
-    </form>}
-    {(sample||result)&&<Frontier data={(sample||result)!}/>}
+    </form>
+    {result&&<Frontier data={result}/>}
   </div>
 }
