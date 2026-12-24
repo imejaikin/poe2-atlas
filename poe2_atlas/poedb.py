@@ -38,6 +38,9 @@ Frostfire Brittle_Armour Cold_Penetration Lightning_Exposure Coursing_Current St
 Shock_Conduction_II Electromagnetism Living_Lightning_I Innervate Lightning_Penetration
 Amplification Lasting_Shock Glorious_Anticipation Silent_Steps Torturers_Thrill
 Shuriken_ Lasting_Anguish Polcirkeln Herald Chill Shock Shatter""".split()
+# Fetch on sync, but keep older offline caches usable for reindex.
+OPTIONAL_DETAILS = """Ball_Lightning Grim_Bargain Blasphemy Contagion Convalescence
+Elemental_Weakness Gas_Arrow Lightning_Arrow Herald_of_Plague Poisonburst_Arrow""".split()
 DETAIL=list(dict.fromkeys(DETAIL))
 CLASSES="""Titan Warbringer Smith_of_Kitava Deadeye Pathfinder Amazon Spirit_Walker Ritualist Infernalist
 Blood_Mage Lich Abyssal_Lich Stormweaver Chronomancer Disciple_of_Varashta Master_at_Arms Knight
@@ -131,6 +134,11 @@ def refresh(force=False,expand=None,limit=30):
             results["pools"]=more
             if more:
                 break
+    if not any(results.values()):
+        available = {slug for _,slug,_ in gem_pages()}
+        pending = [s for s in OPTIONAL_DETAILS if s in available and (force or not filename("us",s).exists())]
+        if pending:
+            results["details"] = fetch(pending,"us",force)
     if not any(results.values()) and expand:
         pages=list(dict.fromkeys(slug for kind,slug,name in gem_pages() if kind==expand))
         pending=[slug for slug in pages if force or not filename("us",slug).exists()]

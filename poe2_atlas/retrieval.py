@@ -192,6 +192,11 @@ def scoped_terms(q, names):
         # Distinguish a general ailment from a support bearing the same name.
         if not re.search(r"\b(?:support|gem|tier)\b", q):
             titles.update({"poison","burning","bleeding","ignite","shock","freeze"} & set(q.split()))
+    if re.search(r"\b(?:separate|extra|another|second|additional|отдельн\w*|ещ[её] один) (?:\w+ )?(?:hit|удар\w*|попадани\w*)\b",q):
+        titles.add("hit damage")
+    if re.search(r"\b(?:weapon|оружи\w*)\b",q) and re.search(
+            r"\b(?:inactive|human|other set|shift\w*|on swap|втор\w*|смен\w*|неактив\w*|челов\w*)\b",q):
+        titles.add("weapon sets")
     return {names[t]["mechanic"] for t in titles if "mechanic" in names.get(t,{})}
 
 
@@ -259,6 +264,79 @@ def timestamp(value):
     return parsed if parsed.tzinfo else None
 
 
+def adjacent_text(db, row):
+    """Continue only across the overlap produced by knowledge.passages."""
+    suffix = ""
+    previous = row["body"]
+    for part in db.execute("""SELECT body FROM docs WHERE id BETWEEN ? AND ? AND page=?
+            AND slug=? AND kind=? AND name=? ORDER BY id""",
+            (row["id"]+1, row["id"]+2, row["page"], row["slug"], row["kind"], row["name"])):
+        text = part[0]
+        overlap = next((n for n in range(min(70,len(text)), 30, -1) if previous.endswith(text[:n])), 0)
+        if not overlap or len(suffix) + len(text) - overlap > 640:
+            break
+        suffix += text[overlap:]
+        previous = text
+    return suffix.strip()
+
+
+def detail_excerpt(db, row, question):
+    """Choose one same-skill tooltip section. Ignore unrelated popups on the same page."""
+    words = set(question.split()) - STOP - set(canonical(row["name"]).split())
+    signals = words | {word.rstrip("s") for word in words if len(word)>4}
+    parts = db.execute("""SELECT body FROM docs WHERE kind='detail' AND slug=? AND page=?
+                       AND name=? ORDER BY id LIMIT 16""", (row["slug"],row["slug"],row["name"]))
+    def weight(text):
+        tokens = set(canonical(text).split())
+        overlap = tokens & signals
+        score = len(overlap)
+        if re.search(r"\d[% ]", text) and overlap:
+            score += 1
+        if "chance" in signals and re.search(r"% (?:more |increased )?chance to", text, re.I):
+            score += 3
+        if "shade" in signals and "Shade Dash" in text:
+            score += 3
+        return score
+    return max((p[0] for p in parts), key=weight, default="")
+
+
+def recovery_sources(db, question, concepts):
+    """Find explicit resource caps, grants and ways to enter a state."""
+    result = set()
+    for resource in sorted(concepts & {"Life","Mana","Rage","Darkness","Spirit","Energy Shield"}):
+        match = re.search(rf"\b(?:{resource.lower()} (?:to |is |at )?(\d+|one)|(\d+|one) {resource.lower()})\b",question)
+        if match:
+            number = match[1] or match[2]
+            number = "1" if number=="one" else number
+            result.update(r[0] for r in db.execute("""SELECT d.id FROM words JOIN docs d ON d.id=words.rowid
+                WHERE words MATCH ? AND d.kind IN ('keystone','passive','unique') ORDER BY d.id LIMIT 4""",
+                (f'"maximum {resource} is {number}"',)))
+    if "Stealth" in concepts and re.search(r"вход|войти|получить|gain|enter|from stealth", question):
+        result.update(r[0] for r in db.execute("""SELECT d.id FROM words JOIN docs d ON d.id=words.rowid
+            WHERE words MATCH 'stealth' AND d.kind='skill' AND
+            (d.body LIKE '%counts as%from Stealth%' OR d.body LIKE '%enter Stealth%')
+            ORDER BY d.id LIMIT 6"""))
+    if not re.search(r"\b(?:gain\w*|generat\w*|regenerat\w*|refill\w*|sustain\w*|recover\w*|"
+                     r"набр\w*|накоп\w*|набира\w*|восстан\w*|реген\w*|пополн\w*)\b", question):
+        return result
+    for resource in sorted(concepts & {"Darkness","Rage","Glory","Spirit","Mana","Life"}):
+        rows = db.execute("""SELECT d.id,d.body,d.kind FROM words JOIN docs d ON d.id=words.rowid
+                          WHERE words MATCH ? AND d.kind IN ('skill','support','passive','ascendancy')
+                          ORDER BY bm25(words),d.id LIMIT 60""",
+                          (resource + " AND (gain* OR regenerat* OR grant* OR recover*)",))
+        found = set()
+        for doc, body, kind in rows:
+            if kind in found:
+                continue
+            if re.search(r"\b(?:gain|regenerate|grant|recover)s? (?:you )?(?:\d+(?:\.\d+)? )?"
+                         +resource+r"\b",body,re.I):
+                result.add(doc)
+                found.add(kind)
+                if kind == "skill" or len(found)>=2:
+                    break
+    return result
+
+
 def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=None):
     if mode not in MODES:
         raise ValueError("Invalid retrieval mode.")
@@ -278,8 +356,11 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         expanded = routing.expand(q) if guided else q
         entities = mentions(index, expanded, kind) if guided else set()
         normalized = reference_terms(expanded) if guided else q
+        if guided:
+            translated |= concepts(normalized)
         if normalized != expanded:
             entities.update(mentions(index, normalized, kind))
+            words.extend(w for w in normalized.split() if w not in words and w not in STOP)
         normalized_words = set(normalized.split())
         socket_count = routing.socket_count(q) if guided else None
         if socket_count:
@@ -325,7 +406,8 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         lexical = {} if mode == "dense" else lexical_ranks(db, words, kind)
         question = query+" / "+q+" "+expansion if expansion or q!=canonical(query) else query
         semantic = {} if mode in ("bm25", "lexical_guided") else vector_ranks(db, question, kind, index)
-        ids=set(semantic)|set(lexical)|entities|mechanics|related|variants|scoped|linked_terms
+        providers = recovery_sources(db, normalized, translated) if guided and not kind else set()
+        ids=providers|set(semantic)|set(lexical)|entities|mechanics|related|variants|scoped|linked_terms
         if socket_count and kind in (None, "currency"):
             ids.update(list(lexical_ranks(db, words, "currency"))[:30])
         # A soft kind preference cannot rescue a relevant document outside the
@@ -382,13 +464,26 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                     score += 0.5
                 if r["name"].startswith("[DNT"):
                     score -= 0.5
+            if i in providers:
+                score += .29
             hits.append((score,r))
         result=[]
         seen=set()
         excluded = 0
         tiers = set()
         pages = dict(db.execute("SELECT page,fetched FROM source WHERE lang='us'"))
+        definitions = {}
+        if guided and not kind and not re.search(r"\b(?:support\w*|gem\w*|сап\w*|кам\w*)\b",normalized):
+            for _,doc in hits:
+                if doc["kind"]=="mechanic" and (doc["id"] in entities or doc["id"] in mechanics):
+                    definitions[doc["slug"]] = doc
         for _,r in sorted(hits,key=lambda x:(-x[0],x[1]["id"])):
+            # Disambiguate a support without promoting its page over the named skill.
+            if r["kind"]=="support" and r["slug"] in definitions:
+                candidate = definitions[r["slug"]]
+                date = timestamp(pages.get(candidate["page"]))
+                if not cutoff or (date and date>=cutoff):
+                    r = candidate
             key=(r["name"],r["slug"]) if r["kind"]!="modifier" else (r["name"],r["body"])
             if key in seen:
                 continue
@@ -408,7 +503,17 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
             seen.add(key)
             entry=evidence(r)
             entry["catalogue"] = {"page": r["page"], "cached": fetched}
-            if r["kind"]=="detail":
+            if guided and r["kind"] in ("mechanic","detail","skill"):
+                extra = adjacent_text(db,r)
+                if r["kind"]=="skill" and not kind and not extra:
+                    stamp = pages.get(r["slug"])
+                    if stamp and (not cutoff or (timestamp(stamp) and timestamp(stamp)>=cutoff)):
+                        extra = detail_excerpt(db,r,normalized)
+                        if extra:
+                            entry["continuation_catalogue"] = {"page":r["slug"], "cached":stamp}
+                if extra:
+                    entry["continuation"]=extra
+            elif r["kind"]=="detail":
                 # Numeric effects are often placed after the flavour text in the second chunk.
                 other=db.execute("SELECT body FROM docs WHERE kind='detail' AND slug=? AND id=? AND page=?",
                                  (r["slug"],r["id"]+1,r["page"])).fetchone()
