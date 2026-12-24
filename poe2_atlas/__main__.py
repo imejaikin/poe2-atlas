@@ -26,6 +26,7 @@ def main():
     compare = sub.add_parser("changes", help="Compare two reference snapshots")
     compare.add_argument("before",type=Path)
     compare.add_argument("after",type=Path)
+    compare.add_argument("--xml",type=Path,help="Check impact on the supplied PoB save")
     compare.add_argument("--query",default="")
     compare.add_argument("--limit",type=int,default=30)
     bench = sub.add_parser("eval", help="Benchmark ranked references and first-action routing offline")
@@ -67,7 +68,10 @@ def main():
     sync.add_argument("--refresh",action="store_true",help="Refresh cached pages too")
     sync.add_argument("--expand",choices=["skill","support","unique"],help="Also cache extra detail pages")
     sync.add_argument("--limit",type=int,default=30)
-    sub.add_parser("reindex",help="Rebuild from the offline cache")
+    rebuild=sub.add_parser("reindex",help="Update from the offline cache")
+    sub.add_parser("rollback-index",help="Restore the last verified index")
+    for command in (sync,rebuild):
+        command.add_argument("--full",action="store_true",help="Ignore prior page facts and rebuild all documents")
     ask=sub.add_parser("rag")
     ask.add_argument("query")
     ideas=sub.add_parser("synergies")
@@ -94,6 +98,10 @@ def main():
     search.add_argument("--limit",type=int,default=3)
     args = parser.parse_args()
     try:
+        if args.action=="rollback-index":
+            from .updates import rollback
+            print(service.encode(rollback()))
+            return
         if args.action=="answers":
             from . import answers
             print(service.encode(answers.run(args)))
@@ -105,7 +113,8 @@ def main():
         if args.action in ("snapshot","changes"):
             from . import snapshots
             result = (snapshots.capture(args.destination) if args.action=="snapshot"
-                      else snapshots.compare(args.before,args.after,args.query,args.limit))
+                      else snapshots.compare(args.before,args.after,args.query,args.limit,
+                                             build=builds.read_build(args.xml) if args.xml else None))
             print(service.encode(result))
             return
         if args.action == "lab":
@@ -143,7 +152,7 @@ def main():
                 errors=poedb.refresh(args.refresh,args.expand,args.limit)
                 if any(errors.values()):
                     raise ValueError("Some pages could not be fetched. The current index is unchanged.")
-            knowledge.build()
+            print(service.encode(knowledge.build(full=args.full)))
             return
         if args.action in ("synergies","rag"):
             data=vars(args).copy()

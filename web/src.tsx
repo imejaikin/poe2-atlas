@@ -40,6 +40,9 @@ type Diff = {
   before: Snapshot
   after: Snapshot
   counts: Record<string, number>
+  impact?: {saved:string; total:number; same_index:boolean; hits:{
+    changed:string; target:string; slots:string[]; path:Edge[]; source:string; note?:{url:string; patch:string}
+  }[]}
   patch_matches: number
   changes: {
     note?: { patch: string; url: string; en: string; ru: string }
@@ -760,6 +763,21 @@ function Changes({ diff: d }: { diff?: Diff }) {
           {t('Changes matched to official notes', 'Совпадений с патчноутами')} · {d.patch_matches}
         </p>
       )}
+      {d.impact && <section>
+        <h3>{t('Potential impact on your build','Возможное влияние на билд')} · {d.impact.total}</h3>
+        <p>{d.impact.saved} · {t('Conditional links from the current graph. Damage was not recalculated.',
+          'Условные связи по текущему графу. Урон не пересчитывался.')}</p>
+        {!d.impact.same_index && <p className="notice">{t('Graph and snapshot timestamps differ.',
+          'Даты индекса графа и снимка различаются.')}</p>}
+        {d.impact.hits.map((hit,i)=><details key={i}>
+          <summary>{hit.target} ({hit.slots.join(', ')}) · {hit.path.length ?
+            [hit.path[0].from,...hit.path.map(e=>e.to)].join(' → ') : t('Direct match','Прямое совпадение')}</summary>
+          <a href={hit.source} target="_blank" rel="noreferrer">{hit.changed}</a> · {hit.note ?
+            <a href={hit.note.url} target="_blank" rel="noreferrer">{t('Patch','Патч')} {hit.note.patch}</a> :
+            t('Unconfirmed change','Нет подтверждения в патчноутах')}
+          {hit.path.map((e,j)=><p key={j}>{e.from} → {e.to} · {e.condition}</p>)}
+        </details>)}
+      </section>}
       {d.changes.map((c, i) => (
         <details key={i}>
           <summary>

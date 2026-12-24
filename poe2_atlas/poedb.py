@@ -250,79 +250,95 @@ def latest_version(links):
     return max(versions, key=versions.get, default="unknown")
 
 
-def extract():
-    # Keep one entry per distinct variant. Same URL can point to several skill parts.
-    docs={}
-    names={}
-    compatible=set()
-    named_supports={}
-    mods=set()
-    sources=[]
+def _parse_page(doc, lang, page, detail, docs, names, mods, compatible):
+    if lang=="us" and page=="home":
+        yield "version", latest_version(doc.xpath('//a[contains(@href,"Version_")]/@href'))
+    if lang=="us" and (detail):
+        # Only a complete list permits a negative compatibility answer.
+        for label in ("Supported By","Supported Gem"):
+            for heading in doc.xpath('//h5[starts-with(normalize-space(.),"%s")]'%label):
+                cards=heading.getparent().xpath('.//div[contains(@class,"flex-grow-1")]')
+                links=[c for c in map(card,cards) if c]
+                count=re.search(r"/\s*(\d+)",html_text(heading))
+                if count and len(links)==int(count[1]):
+                    yield "coverage",("skill" if label=="Supported By" else "support",page,len(links))
+                for slug,name,*_ in links:
+                    if label=="Supported By":
+                        compatible.add((page,slug,name))
+                    else:
+                        compatible.add((slug,page,None))
+        for a in doc.xpath('//h5[contains(.,"Recommended Support Gems")]/..//a[starts-with(@href,"/us/")]'):
+            yield "recommended",(page,a.get("href")[4:])
+        for popup in doc.xpath('//div[contains(@class,"newItemPopup")]'):
+            title=popup.xpath('.//div[contains(@class,"itemName")]')
+            if not title:
+                continue
+            label=html_text(title[0])
+            info=html_text(popup).removeprefix(label).strip()
+            if len(info)>30 and label:
+                docs[("detail",page,label,info)]=page
+        return
+    if lang=="us":
+        mods.update(modifiers(doc,page))
+        if page not in EN:
+            return
+    for heading in doc.xpath("//h5"):
+        section=html_text(heading)
+        for node in heading.getparent().xpath('.//div[contains(@class,"flex-grow-1")]'):
+            result=card(node)
+            if not result:
+                continue
+            key,name,body,css=result
+            kind=classify(page,css,section)
+            if not kind or not name:
+                continue
+            if lang=="ru":
+                names.setdefault((kind,key),name)
+            elif body:
+                if kind=="passive" and page not in ("Notable","Liquid_Emotions"):
+                    continue
+                docs.setdefault((kind,key,name,body),page)
+        if lang=="us" and (page in ("Desecrated_Modifiers","Modifiers","Passive_skill") or
+                           "Corrupted Enchantment" in section):
+            for row in heading.getparent().xpath(".//tbody/tr"):
+                text=html_text(row)
+                if len(text)>12:
+                    name=section.split(" /")[0]
+                    docs.setdefault(("table",page,page.replace("_"," ")+" · "+name,text),page)
+
+
+def page_rows(lang, page, detail):
+    docs, names, mods, compatible = {}, {}, set(), set()
+    rows = list(_parse_page(parse_file(filename(lang, page)), lang, page, detail,
+                            docs, names, mods, compatible))
+    return dict(rows=rows, docs=list(docs), names=[(*k,v) for k,v in names.items()],
+                mods=sorted(mods), links=sorted(compatible))
+
+
+def extract(cache=None):
+    """Reuse per-page facts, then resolve aliases and compatibility across pages."""
+    docs, names, named_supports = {}, {}, {}
+    compatible, mods, sources = set(), set(), []
     extra={slug for _,slug,_ in gem_pages() if filename("us",slug).exists()}
     for lang,keys in (("us",dict.fromkeys(EN+extra_pools()+sorted(extra))),("ru",RU)):
         for page in keys:
             f=filename(lang,page)
             if not f.exists():
                 continue
-            doc=parse_file(f)
-            sources.append((lang,page,datetime.fromtimestamp(f.stat().st_mtime).astimezone().isoformat(timespec="seconds"),
-                            hashlib.sha256(f.read_bytes()).hexdigest()))
-            if lang=="us" and page=="home":
-                yield "version", latest_version(doc.xpath('//a[contains(@href,"Version_")]/@href'))
-            if lang=="us" and (page in DETAIL or page in extra):
-                # Only a complete list permits a negative compatibility answer.
-                for label in ("Supported By","Supported Gem"):
-                    for heading in doc.xpath('//h5[starts-with(normalize-space(.),"%s")]'%label):
-                        cards=heading.getparent().xpath('.//div[contains(@class,"flex-grow-1")]')
-                        links=[c for c in map(card,cards) if c]
-                        count=re.search(r"/\s*(\d+)",html_text(heading))
-                        if count and len(links)==int(count[1]):
-                            yield "coverage",("skill" if label=="Supported By" else "support",page,len(links))
-                        for slug,name,*_ in links:
-                            if label=="Supported By":
-                                compatible.add((page,slug,name))
-                            else:
-                                compatible.add((slug,page,named_supports.get(page,page.replace("_"," "))))
-                for a in doc.xpath('//h5[contains(.,"Recommended Support Gems")]/..//a[starts-with(@href,"/us/")]'):
-                    yield "recommended",(page,a.get("href")[4:])
-                for popup in doc.xpath('//div[contains(@class,"newItemPopup")]'):
-                    title=popup.xpath('.//div[contains(@class,"itemName")]')
-                    if not title:
-                        continue
-                    label=html_text(title[0])
-                    info=html_text(popup).removeprefix(label).strip()
-                    if len(info)>30 and label:
-                        docs[("detail",page,label,info)]=page
-                continue
-            if lang=="us":
-                mods.update(modifiers(doc,page))
-                if page not in EN:
-                    continue
-            for heading in doc.xpath("//h5"):
-                section=html_text(heading)
-                for node in heading.getparent().xpath('.//div[contains(@class,"flex-grow-1")]'):
-                    result=card(node)
-                    if not result:
-                        continue
-                    key,name,body,css=result
-                    kind=classify(page,css,section)
-                    if not kind or not name:
-                        continue
-                    if lang=="ru":
-                        names.setdefault((kind,key),name)
-                    elif body:
-                        if kind=="support":
-                            named_supports[key]=name
-                        if kind=="passive" and page not in ("Notable","Liquid_Emotions"):
-                            continue
-                        docs.setdefault((kind,key,name,body),page)
-                if lang=="us" and (page in ("Desecrated_Modifiers","Modifiers","Passive_skill") or
-                                   "Corrupted Enchantment" in section):
-                    for row in heading.getparent().xpath(".//tbody/tr"):
-                        text=html_text(row)
-                        if len(text)>12:
-                            name=section.split(" /")[0]
-                            docs.setdefault(("table",page,page.replace("_"," ")+" · "+name,text),page)
+            digest=hashlib.sha256(f.read_bytes()).hexdigest()
+            sources.append((lang,page,datetime.fromtimestamp(f.stat().st_mtime).astimezone().isoformat(timespec="seconds"),digest))
+            detail=page in DETAIL or page in extra
+            data = (cache(lang,page,digest,detail) if cache else page_rows(lang,page,detail))
+            yield from data["rows"]
+            for row in data["docs"]:
+                docs.setdefault(tuple(row),page)
+                if row[0]=="support":
+                    named_supports[row[1]]=row[2]
+            for kind,key,value in data["names"]:
+                names.setdefault((kind,key),value)
+            mods.update(map(tuple,data["mods"]))
+            for skill,gem,name in data["links"]:
+                compatible.add((skill,gem,name or named_supports.get(gem,gem.replace("_"," "))))
     for (kind,key,name,body),page in docs.items():
         alias=names.get((kind,key),"")
         yield "doc",(kind,key,name,alias,body,page)

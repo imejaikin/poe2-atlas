@@ -71,7 +71,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
     changes = None
     if snapshots:
         from .snapshots import compare
-        changes = compare(*snapshots,limit=100)
+        changes = compare(*snapshots,limit=100,build=builds.read_build(build) if personal else None)
     if data.get("schema") != 1 or not data.get("summary"):
         raise ValueError("Provide report.json from the eval command.")
     recent = deque(maxlen=50)

@@ -82,13 +82,13 @@ def patch_match(key, old, new):
                 url="https://pathofexile2.com/ru/community/post/24252")
 
 
-def compare(before: Path, after: Path, query="", limit=30):
+def compare(before: Path, after: Path, query="", limit=30, *, build=None, index=knowledge.INDEX):
     if not 1 <= limit <= 100:
         raise ValueError("Use a limit of 1–100.")
     left,a = read(before)
     right,b = read(after)
     counts = dict(added=0,removed=0,changed=0)
-    matched, other = [], []
+    matched, other, affected = [], [], []
     for key in sorted(a.keys() | b.keys()):
         if query.casefold() not in " ".join(key).casefold():
             continue
@@ -99,6 +99,8 @@ def compare(before: Path, after: Path, query="", limit=30):
         status = "added" if not old else "removed" if not new else "changed"
         counts[status] += 1
         note = patch_match(key,old,new) if status == "changed" else None
+        if build is not None:
+            affected.append((*key,status,note))
         if note or len(other) < limit:
             kind,slug,name,page = key
             delta = [v for v in difflib.unified_diff(old,new,n=0,lineterm="") if v.startswith(("+","-"))][2:]
@@ -106,6 +108,10 @@ def compare(before: Path, after: Path, query="", limit=30):
                              source=retrieval.url(slug),old_cache=old_date,new_cache=new_date,
                              lines=delta[:6],truncated=len(delta)>6))
     rows = (matched + other)[:limit]
-    return dict(before=left,after=right,counts=counts,changes=rows,patch_matches=len(matched),
+    result = dict(before=left,after=right,counts=counts,changes=rows,patch_matches=len(matched),
                 truncated=sum(counts.values())>len(rows),
                 scope="Local text changes only. Coverage, wording and chunk boundaries can change without a game patch.")
+    if build is not None:
+        from .impact import attach
+        attach(result,affected,build,index,limit)
+    return result
