@@ -71,11 +71,17 @@ type Stats = {
     >
   }
 }
-type Edge = { from: string; to: string; condition: string; evidence: string; source: string; cached?: string }
+type Edge = { reference?: string; relation?: string; from: string; to: string; condition: string; evidence: string; source: string; cached?: string }
 type Result = {
   status?: string
   action?: string
   paths?: Edge[][]
+  topic?: string
+  counts?: {effect_edges:number; support_pairs:number; effect_nodes:number}
+  incoming?: Edge[]
+  modifiers?: Edge[]
+  conflicts?: Edge[]
+  compatible?: {skill:string; support:string; source:string; gem_source:string}[]
   frontier?: { changes: number[]; dps: number; life: number; chaos: number; points: number }[]
   trace?: { tool: string; ms: number }[]
   rejected?: { changes: number[]; reason: string; failed?: string[] }[]
@@ -146,7 +152,7 @@ function ErrorText({ message }: { message: string }) {
   )
 }
 function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }) {
-  const { t } = useText()
+  const { t, fmt } = useText()
   const [source, start] = useState("Winter's Bite"),
     [goal, end] = useState('Herald of Ice')
   const [paths, save] = useState<Edge[][]>(),
@@ -155,13 +161,18 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
   const [selected, select] = useState(-1),
     [which, pick] = useState(0)
   const path = paths?.[which]
-  async function run(a = source, b = goal) {
+  const [discovery, explore] = useState<Result>()
+  async function run(a = source, b = goal, discover = false) {
+    explore(undefined)
+    save(undefined)
     wait(true)
     fail('')
     select(-1)
     pick(0)
     try {
-      save((await call('connections', { topic: a, goal: b })).paths)
+      const data = await call('connections', discover ? {topic:a, discover:true} : {topic:a, goal:b})
+      if (discover) explore(data)
+      save(data.paths)
     } catch (e) {
       save(undefined)
       fail(String(e))
@@ -232,8 +243,29 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
         </button>
       </form>
       <ErrorText message={error} />
+      <div className="bar branch">
+        <button disabled={busy || !source.trim()} onClick={() => run(source, goal, true)}>
+          {t('Discover from', 'Найти связки от')} {source}
+        </button>
+        {discovery?.counts && <small>{fmt(discovery.counts.effect_edges)} {t('effect links', 'связей эффектов')} · {fmt(discovery.counts.support_pairs)} {t('support pairs', 'сочетаний камней')}</small>}
+      </div>
+      {discovery && <div className="findings">
+        {([['conflicts',t('Possible conflicts','Возможные конфликты')], ['incoming',t('Prerequisites and sources','Условия и источники')], ['modifiers',t('Modifiers','Модификаторы')]] as const).map(([field,title])=>{
+          const edges=discovery[field] || []
+          return edges.length ? <details key={field} open={field==='conflicts'}>
+            <summary>{title} · {edges.length}</summary>
+            {edges.map((edge,i)=><div className="linkFact" key={i}>
+              <b>{edge.from} → {edge.to}</b> {t(edge.condition, conditionRu(edge.condition))}
+              <div>{edge.evidence} · {personal ? <a href={edge.source} target="_blank" rel="noreferrer">{edge.reference}</a> : edge.reference}</div>
+            </div>)}
+          </details> : null
+        })}
+        {!!discovery.compatible?.length && <details><summary>{t('Compatible supports and skills · sample','Совместимые камни и умения · примеры')}</summary>
+          {discovery.compatible.map((c,i)=><div key={i}><a href={c.source} target="_blank" rel="noreferrer">{c.skill.replaceAll('_',' ')}</a> + <a href={c.gem_source} target="_blank" rel="noreferrer">{c.support}</a></div>)}
+        </details>}
+      </div>}
       {!!paths && paths.length > 1 && (
-        <div className="switch">
+        <div className="switch branch">
           {paths.map((_, i) => (
             <button
               key={i}
@@ -243,7 +275,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
                 select(-1)
               }}
             >
-              {t('Path', 'Путь')} {i + 1}
+              {discovery ? paths[i].at(-1)?.to : t('Path', 'Путь')+' '+(i+1)}
             </button>
           ))}
         </div>
@@ -295,7 +327,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
                   <blockquote lang="en">{e.evidence}</blockquote>
                   {personal ? (
                     <small>
-                      {e.source} {e.cached}
+                      <a href={e.source} target="_blank" rel="noreferrer">{e.reference || e.source}</a> · {e.cached}
                     </small>
                   ) : (
                     <small>
@@ -310,7 +342,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
             ))}
           </div>
         </>
-      ) : paths && !busy ? (
+      ) : paths && !busy && (!discovery || discovery.status === 'unknown') ? (
         <section className="empty">
           <Orbit />
           <h2>{t('No known path', 'Связь не найдена')}</h2>

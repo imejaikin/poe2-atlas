@@ -117,6 +117,20 @@ const conditions: Record<string, string> = {
     'Используй часть умения, которая накладывает прокол. У призрачной версии эффект может отличаться.',
   'Requires a supported attack hit and a remaining impale.':
     'Нужны удар усиленной атакой и хотя бы один оставшийся прокол.',
+  'Only for the supported skill.': 'Ограничение действует только на усиленное умение.',
+  'Full conversion can remove the damage input. Verify the final hit.': 'Полная конвертация может убрать исходный тип урона. Проверь итоговый удар.',
+  'The explosion must trigger and have surrounding targets.': 'Взрыв должен сработать рядом с другими целями.',
+  'While active, kill a shocked enemy with a non-Herald attack hit.': 'При активном эффекте убей врага под шоком ударом атаки, которая не является вестником.',
+  'After the qualifying kill, land subsequent attack hits.': 'После нужного убийства наноси следующие удары атакой.',
+  'Requires sufficient overkill from a non-Herald attack while active.': 'Нужен избыточный урон от атаки, которая не является вестником.',
+  'Requires the explosion and nearby enemies.': 'Нужны взрыв и враги вблизи.',
+  'Requires this buff and an enemy you ignite.': 'Нужны активный эффект и подожжённый тобой враг.',
+  'During this ignite, additional ignites are prevented.': 'До окончания этого поджога новый поджог невозможен.',
+  'Use the part of the skill that creates a shade.': 'Используй ту часть умения, которая создаёт тень.',
+  'Requires the dagger hit.': 'Требуется попадание кинжалом.',
+  'Requires allocating this passive. Check ascendancy and recovery restrictions.': 'Возьми пассивку. Проверь класс восхождения и ограничения восстановления.',
+  'Requires this ascendancy passive and a target you electrocute.': 'Нужны эта пассивка восхождения и электризация цели.',
+  'Apply the impale with this weapon.': 'Наложи прокол этим оружием.',
   'Hit with this base while the enemy has enough impales.':
     'Ударь этим оружием, пока на враге достаточно проколов.',
 }

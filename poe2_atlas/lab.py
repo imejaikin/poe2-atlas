@@ -12,24 +12,30 @@ from . import builds, evaluation, service
 WEB = Path(__file__).resolve().parent / "web-dist"
 
 
-def demo_trace(topic, goal, depth=4):
+def demo_trace(topic, goal=None, depth=4, discover=False):
     """Run the actual graph extractor on a disposable, synthetic corpus."""
     from . import mechanics
     examples = {
         "Winters_Bite": "Freezes targets with Opening Blows. Hits with this Weapon Impale Frozen Enemies 5 times",
         "Shatter": "Frozen enemies Shatter when killed.",
         "Polcirkeln": "Enemies Chilled by your Hits can be Shattered as though Frozen",
-        "Herald_of_Ice": "Shattering an enemy with a non-Herald Attack Hit activates the buff",
+        "Herald_of_Ice": "Shattering an enemy with a non-Herald Attack Hit will cause an icy explosion that deals Attack damage to surrounding enemies",
         "Whisper_of_the_Brotherhood": "100% of Cold Damage Converted to Lightning Damage",
     }
     with evaluation.corpus("sample") as index:
         with closing(sqlite3.connect(index)) as db:
             db.executemany("UPDATE docs SET body=? WHERE slug=?", [(v,k) for k,v in examples.items()])
+            db.execute("INSERT INTO docs(kind,slug,name,body,page) VALUES ('support','Elemental_Focus','Elemental Focus','Supported skills are unable to inflict Elemental Ailments','sample')")
             db.commit()
-        result = mechanics.trace(topic, goal, depth, index)
+        if discover == (goal is not None):
+            raise ValueError("Choose a goal or discovery.")
+        result = mechanics.discover(topic, depth, index) if discover else mechanics.trace(topic, goal, depth, index)
     result["scope"] = "Synthetic demonstration only. These conditions illustrate how to inspect a path."
     for path in result["paths"]:
         for edge in path:
+            edge["source"] = "Synthetic example"
+    for key in ("conflicts","incoming","modifiers"):
+        for edge in result.get(key, []):
             edge["source"] = "Synthetic example"
     return result
 

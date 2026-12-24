@@ -85,7 +85,7 @@ TOOLS = {t["name"]:t for t in (
           "points":{"type":"integer","minimum":1,"maximum":10,"description":"Limit passives to the PoB point budget. Set topic to a skill and select one weapon set."},
           "ambush":SCENARIO["ambush"],"replace_support":COMPARE["replace_support"],"limit":LIMIT}),
     tool("connections","Explore links between items, skills, your build, guides and observations.",
-         {"topic":text_arg("Skill or item"),"depth":{"type":"integer","minimum":1,"maximum":4},
+         {"topic":text_arg("Skill, passive, mechanic or item"),"discover":{"type":"boolean","description":"Find outgoing chains, prerequisites, conflicts, modifiers and support pairs without a goal."},"depth":{"type":"integer","minimum":1,"maximum":4},
           "goal":text_arg("Trace directed mechanics to this target through the local index, up to 4 edges. Returns conditions, not a proof of uptime.")},("topic",)),
     tool("craft","Check modifier levels and occupied groups for standard equipment in PoB.",
          {"item":text_arg("English advanced item text from Ctrl+Alt+C, including item level and affixes"),"target":text_arg("For example, Level of all Melee Skills")},("item","target")),
@@ -134,6 +134,12 @@ def call(name, args, path=builds.PERSONAL):
     if name=="synergies":
         return rag.candidates(path,**args)
     if name=="connections":
+        if args.get("discover"):
+            if "goal" in args:
+                raise ValueError("Choose a goal or discovery, not both.")
+            from .mechanics import discover
+            return discover(args["topic"],args.get("depth",4))
+        args = {k:v for k,v in args.items() if k != "discover"}
         if "goal" in args:
             from .mechanics import trace
             return trace(args["topic"], args["goal"], depth=args.get("depth", 4))
