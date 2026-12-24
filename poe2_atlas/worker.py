@@ -38,7 +38,9 @@ def run(jobs):
         results=[]
         for job in jobs:
             xml, depth = (job["xml"], job["depth"]) if isinstance(job,dict) else (job,0)
-            results.append(json.loads(execute(b"return atlas(...)",xml.encode("utf8"),str(depth).encode())))
+            probes = job.get("probes") if isinstance(job, dict) else None
+            extra = json.dumps(probes).encode() if probes is not None else b""
+            results.append(json.loads(execute(b"return atlas(...)", xml.encode("utf8"), str(depth).encode(), extra)))
         return results
     finally:
         lua.lua_close(L)

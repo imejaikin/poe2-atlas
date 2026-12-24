@@ -62,7 +62,27 @@ local function rankPaths(env, depth)
     end
     return {baseline=base.TotalDPS, candidates=list}
 end
-function atlas(xml, depth)
+-- Marginal probes are for shortlisting only. Reload the final trees from XML.
+local function probeTree(result, payload)
+    result.allocations = {}
+    for id,node in pairs(build.spec.allocNodes) do
+        result.allocations[tostring(id)] = node.allocMode or 0
+    end
+    local probes = assert(json.decode(payload))
+    if #probes == 0 then return end
+    local calc, base = build.calcsTab:GetMiscCalculator()
+    result.probeBase = base.TotalDPS
+    result.probes = {}
+    for _,change in ipairs(probes) do
+        local add, remove = {}, {}
+        for _,id in ipairs(change.add) do add[assert(build.spec.nodes[id])] = true end
+        for _,id in ipairs(change.drop) do remove[assert(build.spec.nodes[id])] = true end
+        local new = calc({addNodes=add, removeNodes=remove},false)
+        table.insert(result.probes, {dps=new.TotalDPS,combined=new.CombinedDPS,poison=new.TotalPoisonDPS or 0,life=new.Life,es=new.EnergyShield,evasion=new.Evasion})
+    end
+end
+
+function atlas(xml, depth, extra)
     if GlobalCache and GlobalCache.cachedData then wipeGlobalCache() end
     launch.main:SetMode("BUILD", false, "Atlas", xml)
     frame()
@@ -105,7 +125,7 @@ function atlas(xml, depth)
         local item = env.player.itemList["Weapon "..i]
         result.weapons[i] = item and (item.title ~= "" and item.title or item.baseName) or "-"
     end
-    for _, key in ipairs({"TotalDPS","CombinedDPS","AverageDamage","Speed","ManaCost","HitChance",
+    for _, key in ipairs({"TotalDPS","CombinedDPS","TotalDotDPS","TotalPoisonDPS","ImpaleDPS","AverageDamage","Speed","ManaCost","HitChance",
         "CritChance","Life","Mana","Spirit","SpiritUnreserved","EnergyShield","Evasion","Armour",
         "FireResist","ColdResist","LightningResist","ChaosResist","Str","Dex","Int","ReqStr","ReqDex","ReqInt"}) do
         result[key] = out[key]
@@ -117,5 +137,6 @@ function atlas(xml, depth)
         if out[key] == nil and out[key.."String"] == 0 then result[key] = 0 end
     end
     if tonumber(depth)>0 then result.tree=rankPaths(env,tonumber(depth)) end
+    if extra and extra ~= "" then probeTree(result,extra) end
     return json.encode(result)
 end

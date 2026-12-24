@@ -1,0 +1,35 @@
+.profileTabs{flex-wrap:wrap}
+.plans{display:grid;grid-template-columns:minmax(255px, .82fr) minmax(0,1.35fr);gap:clamp(18px,3vw,44px);align-items:start}
+.plans .tradeSlot{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;line-height:1.9}
+.tradeSlot>div:first-child{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.tradeSlot img{max-width:85px;height:85px;object-fit:contain}
+.tradeSlot strong{font-size:20px;color:var(--gold)}
+.plans form,.plans fieldset,.plans section{min-width:0;margin:0;padding:0;border:0}
+.plans h2{font-size:20px;margin:0 0 16px}
+.plans label,.plans small{display:block;color:#abc0d0;font-size:13px;line-height:1.55}
+.plans label,.plans button{margin:10px 0}
+.plans select,.plans input:not([type=checkbox]),.plans textarea{display:block;width:100%;margin:4px 0 0;padding:10px 12px;min-width:0;background:#0b141e;border:1px solid #394d5d;color:#eef6fa;border-radius:4px;font-size:14px}
+.plans .two,.baseline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plans .two label{margin:5px 0}
+.plans .flag{display:flex;align-items:center;gap:8px;cursor:pointer}
+.plans .flag input{width:16px;height:16px;accent-color:var(--gold);margin:0}
+.plans textarea{min-height:110px;resize:vertical}
+.plans .calculate,.plans a{display:flex;gap:10px;justify-content:center;align-items:center;background:var(--gold);color:#18202a;font-weight:650;width:100%;padding:12px;border-radius:4px;text-decoration:none}
+.plans .calculate{margin-top:20px}
+.plans p,.baseline{color:#abc0d0;font-size:14px;line-height:1.6;margin:10px 0}
+.plans section,.plans article{overflow-wrap:anywhere}
+.plans article,.plans .offer,.baseline{border-top:1px solid var(--line);margin-top:18px;padding:16px 0 0}
+.plans .verdict,.routePair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plans .verdict strong,.baseline strong{color:var(--gold)}
+.plans .verdict small{border:1px solid #625338;border-radius:4px;padding:3px 8px}
+.routePair{margin:13px 0;align-items:start}
+.routePair>div{flex:1;font-size:14px}
+.routePair>div:first-child strong,.plans .loss{color:#f29c86}
+.routePair>div:last-child strong,.plans .gain{color:#87d9b2}
+.routePair svg{margin-top:3px}
+.routePair small{margin:3px 0 8px}
+.pair{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(2,1fr);font-size:13px;padding:8px 13px;background:#142230;border-radius:5px;font-variant-numeric:tabular-nums}
+.pair>*{padding:5px 0}
+.pair b{text-align:right;font-weight:550}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+@media(max-width:600px){.profile .profileTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.plans .two{gap:7px}}

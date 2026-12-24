@@ -5,8 +5,9 @@ import {useText} from './locale'
 import {Icons,ArtControl} from './icons'
 import {PassiveMap, TreeNode} from './passives'
 import './character.css'
+import {Plans, type Run} from './plans'
 
-type Pane='gear'|'skills'|'tree'|'audit'
+type Pane='gear'|'skills'|'tree'|'audit'|'respec'|'trade'
 type Item={name:string;base:string;rarity:string;mods:string[];ranges?:boolean;requirements?:Record<string,number>}
 type Skill={name:string;level:number;source:string;sets:string[];supports:string[];icon?:string}
 type Finding={target:string;code:string;severity:string;action:[string,string];detail:string;tab:Pane;key:number|string|null}
@@ -145,7 +146,7 @@ function Findings({data,jump}:{data:Character;jump:(f:Finding)=>void}){
   </div>
 }
 
-export function Profile({load,update}:{load:()=>Promise<Character>;update:(v:Record<string,string>)=>void}){
+export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;update:(v:Record<string,string>)=>void}){
   const {t}=useText()
   const [data,save]=useState<Character>()
   const [pane,show]=useState<Pane>('gear')
@@ -161,7 +162,7 @@ export function Profile({load,update}:{load:()=>Promise<Character>;update:(v:Rec
   },[version])
   if(failed)return <p role="alert">{t('Could not read the XML or PoB data.','Не удалось прочитать XML или данные PoB.')} <button onClick={()=>refresh(version+1)}>{t('Retry','Повторить')}</button></p>
   if(!data)return <p role="status">{t('Reading character…','Читаю персонажа…')}</p>
-  const tabs:[Pane,string][]=[['gear',t('Gear','Вещи')],['skills',t('Skills','Умения')],['tree',t('Passives','Дерево')],['audit',t('Audit','Аудит')]]
+  const tabs:[Pane,string][]=[['gear',t('Gear','Вещи')],['skills',t('Skills','Умения')],['tree',t('Passives','Дерево')],['respec',t('Respec','Сброс')],['trade',t('Trade','Трейд')],['audit',t('Audit','Аудит')]]
   return <div className="profile">
     <div className="profileHead">
       <div><h2>{data.ascendancy} · {t('Level','Уровень')} {data.level}</h2>
@@ -178,6 +179,7 @@ export function Profile({load,update}:{load:()=>Promise<Character>;update:(v:Rec
     {pane==='gear'?<Slots data={data} initial={String(initial||'')} update={update}/>:
      pane==='skills'?<Groups data={data} initial={Number(initial)}/>:
      pane==='tree'?<PassiveMap data={data} initial={Number(initial)}/>:
+     pane==='respec'||pane==='trade'?<Plans key={pane} mode={pane} data={data} run={run}/>:
      <Findings data={data} jump={r=>{
        choose(r.key);show(r.tab==='audit'?'skills':r.tab)
        requestAnimationFrame(()=>{nav.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();nav.current?.scrollIntoView({block:'nearest'})})

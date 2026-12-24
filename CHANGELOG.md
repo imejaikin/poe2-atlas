@@ -1,3 +1,9 @@
+# PoE2 Atlas 2.4.0
+
+- **2.3 · Passive exchanges.** Move one or two points within the same pool. Check connectivity, refund order and cost. Verify the shortlist by reloading both sets in PoB and matching node IDs and allocation modes. Review hit and poison results separately.
+- **2.4 · Trade.** Generate a public trade search link locally. Compare up to six manually supplied offers across both sets, with a price timestamp, a single currency, gold fees and requirement checks.
+- [Usage and evaluation](docs/planning.md). Available in Character, CLI, HTTP and MCP as `respec`, `trade_search` and `compare_offers`.
+
 # PoE2 Atlas 2.2.0
 
 - **2.1 · Character.** Inspect gear, skill groups and both weapon sets. Explore allocated and adjacent nodes with search, pan, zoom and keyboard controls. The personal Lab reads local PoB2 textures. Optional `sync-icons` caches matching item images from PoE2DB.

@@ -18,17 +18,17 @@ from . import builds, catalog
 
 WORKER = Path(__file__).with_name("worker.py")
 SLOTS = ("Weapon 1","Weapon 2","Helmet","Body Armour","Gloves","Boots","Amulet","Ring 1","Ring 2","Belt")
-METRICS = ("TotalDPS","AverageDamage","ManaCost","Speed","HitChance","CritChance","Life","Mana",
+METRICS = ("TotalDPS","CombinedDPS","TotalDotDPS","TotalPoisonDPS","ImpaleDPS","AverageDamage","ManaCost","Speed","HitChance","CritChance","Life","Mana",
            "Spirit","SpiritUnreserved","EnergyShield","Evasion","Armour","FireResist","ColdResist",
            "LightningResist","ChaosResist","Str","Dex","Int","ReqStr","ReqDex","ReqInt")
 
 
-def calculate(roots, depth=0):
+def calculate(roots, depth=0, *, probes=None):
     if not 1 <= len(roots) <= 24:
         raise ValueError("Send 1–24 scenarios per request.")
     if sys.platform != "win32" or not (catalog.POB/"lua51.dll").is_file() or not GRAPHICS.is_file():
         raise ValueError("Simulation needs Windows, ATLAS_POB and ATLAS_GRAPHICS. See README.")
-    payload = json.dumps([dict(xml=ET.tostring(root, encoding="unicode"),depth=depth) for root in roots])
+    payload = json.dumps([dict(xml=ET.tostring(root, encoding="unicode"),depth=depth,probes=probes) for root in roots])
     try:
         proc = subprocess.run([sys.executable,"-I","-B","-X","utf8",str(WORKER)],
                               env={**os.environ,"ATLAS_POB":str(catalog.POB),"ATLAS_GRAPHICS":str(GRAPHICS)},
