@@ -59,7 +59,7 @@ type Stats = {
   example?: SearchResult
   personal: boolean
   changes?: Diff
-  recent: { tool: string; status: string; ms: number }[]
+  recent: { tool: string; status: string; ms: number; queue_ms?:number; run_ms?:number }[]
   report: {
     profile: string
     dataset_sha256: string
@@ -131,7 +131,7 @@ function useLabel() {
   return (k: string) => (actions[k] ? t(...actions[k]) : k.replaceAll('_', ' '))
 }
 async function call(tool: string, args: unknown) {
-  const req = await fetch('/api/run/' + tool, {
+  const req = await fetch('/api/v1/run/' + tool, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Atlas-Lab': '1' },
     body: JSON.stringify(args),
@@ -833,6 +833,9 @@ function Traces({ rows }: { rows: Stats['recent'] }) {
                 <td>{label(v.status)}</td>
                 <td>
                   {fmt(v.ms, 1)} {t('ms', 'мс')}
+                  {v.queue_ms !== undefined && <div>
+                    {t('Queue','Очередь')} {fmt(v.queue_ms,2)} · {t('Run','Расчёт')} {fmt(v.run_ms || 0,2)} {t('ms','мс')}
+                  </div>}
                 </td>
               </tr>
             ))}
@@ -871,7 +874,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
     traces: t('Recent calls', 'Последние вызовы'),
   }[tab]
   function refresh() {
-    fetch('/api/stats')
+    fetch('/api/v1/stats')
       .then((r) => {
         if (!r.ok) throw Error()
         return r.json()

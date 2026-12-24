@@ -1,0 +1,24 @@
+services:
+  demo:
+    build: .
+    ports: ["127.0.0.1:8765:8765"]
+    environment:
+      ATLAS_TRACING: "${ATLAS_TRACING:-0}"
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://collector:4318/v1/traces
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8765/api/v1/health',timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 12
+  collector:
+    profiles: ["tracing"]
+    image: otel/opentelemetry-collector:0.130.0
+    command: ["--config=/etc/atlas.yaml"]
+    volumes: ["./ops/collector.yaml:/etc/atlas.yaml:ro"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

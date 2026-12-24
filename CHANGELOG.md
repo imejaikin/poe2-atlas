@@ -1,3 +1,9 @@
+# PoE2 Atlas 1.9.0
+
+- **1.8 · Incremental indexing.** Reuse parsed pages and unchanged documents, verify a staged SQLite generation, and restore the previous index with `rollback-index`. Inspect direct build matches and conditional dependencies with `changes BEFORE AFTER --xml BUILD`.
+- **1.9 · Operations.** Start the synthetic demo with `docker compose up --build`. Explore the versioned FastAPI schema, opt into a local OpenTelemetry collector and inspect queue and execution times separately for native PoB requests.
+- **Measurements.** Five paired rebuilds on a local corpus, 6.63× median speedup on a 4.99% localisation edit. The warm graph p95 was 16.05 ms under concurrent lexical search. [Conditions and reproduction](docs/operations.md).
+
 # PoE2 Atlas 1.7.0
 
 This release includes both milestones.

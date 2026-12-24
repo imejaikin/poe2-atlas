@@ -1,0 +1,147 @@
+{
+  "cpu": "Ryzen 7 7700X",
+  "index_update": {
+    "baseline": "6ba16adf6107ab21c001a6c060e2e06d4382aa7304f1cb2a8a904854f19c4d04",
+    "checksums": {
+      "docs": "3cd2f08937a6a1a4cdcb0c10bba5405c13825715ae1d71e0d871c91dda190020",
+      "edges": "74dc47503a7b1406ac4f81638d0d29888d6560104cce03de52a808a024ed2eb5",
+      "pairs": "ee7bde423063146d7bb9f66ed42c426970149d646476d9e954748b67649d3af9"
+    },
+    "chunks": 20457,
+    "delta": {
+      "deleted": 0,
+      "mode": "incremental",
+      "parsed": 2,
+      "reused": 19436,
+      "written": 1021
+    },
+    "full": [
+      11.18,
+      11.7466,
+      9.8706,
+      8.5593,
+      8.4397
+    ],
+    "incremental": [
+      1.8197,
+      2.1827,
+      1.4899,
+      1.4818,
+      1.4554
+    ],
+    "input_bytes": 18293095,
+    "pages": 286,
+    "peak_process_mib": 143.25,
+    "speedup": 6.63,
+    "target": "513402d67b3fa4ad8b423d239ea55ef2d000c82eb98e9eacd85724bd9b1e53a1",
+    "unchanged": {
+      "deleted": 0,
+      "mode": "unchanged",
+      "parsed": 0,
+      "reused": 20457,
+      "written": 0
+    },
+    "version": "Version_1.0.1"
+  },
+  "k6": "1.4.2",
+  "local": {
+    "dropped_iterations": {
+      "count": 0,
+      "rate": 0
+    },
+    "first_graph_ms": {
+      "max": 474.6631,
+      "med": 474.6631,
+      "p(95)": 474.6631,
+      "p(99)": 474.6631
+    },
+    "first_search_ms": {
+      "max": 75.0001,
+      "med": 75.0001,
+      "p(95)": 75.0001,
+      "p(99)": 75.0001
+    },
+    "graph_ms": {
+      "max": 17.9146,
+      "med": 12.4814,
+      "p(95)": 16.0484,
+      "p(99)": 17.4257
+    },
+    "http_req_failed": {
+      "fails": 604,
+      "passes": 0,
+      "rate": 0
+    },
+    "http_reqs": {
+      "count": 604,
+      "rate": 19.756464159703512
+    },
+    "invalid_responses": {
+      "count": 0,
+      "rate": 0
+    },
+    "iterations": {
+      "count": 602,
+      "rate": 19.691045404207802
+    },
+    "search_ms": {
+      "max": 31.4582,
+      "med": 22.0052,
+      "p(95)": 27.4836,
+      "p(99)": 29.7658
+    },
+    "server_peak_mib": 67.18,
+    "startup_ms": 747.6
+  },
+  "os": "Windows",
+  "python": "3.13.14",
+  "sample": {
+    "dropped_iterations": {
+      "count": 0,
+      "rate": 0
+    },
+    "first_graph_ms": {
+      "max": 8.9886,
+      "med": 8.9886,
+      "p(95)": 8.9886,
+      "p(99)": 8.9886
+    },
+    "first_search_ms": {
+      "max": 4.8531,
+      "med": 4.8531,
+      "p(95)": 4.8531,
+      "p(99)": 4.8531
+    },
+    "graph_ms": {
+      "max": 4.7375,
+      "med": 2.8964999999999996,
+      "p(95)": 3.6057900000000003,
+      "p(99)": 3.7330019999999973
+    },
+    "http_req_failed": {
+      "fails": 603,
+      "passes": 0,
+      "rate": 0
+    },
+    "http_reqs": {
+      "count": 603,
+      "rate": 20.08766777899712
+    },
+    "invalid_responses": {
+      "count": 0,
+      "rate": 0
+    },
+    "iterations": {
+      "count": 601,
+      "rate": 20.02104201521935
+    },
+    "search_ms": {
+      "max": 6.8955,
+      "med": 4.4051,
+      "p(95)": 5.1936,
+      "p(99)": 5.6639
+    },
+    "server_peak_mib": 58.2,
+    "startup_ms": 826.2
+  }
+}

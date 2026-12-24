@@ -19,7 +19,23 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Watch the Build Lab walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm)** · [Retrieval and answer evaluation](docs/field-study.md) · [What's new in 1.7](CHANGELOG.md)
+**[Watch the Build Lab walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm)** · [Retrieval and answer evaluation](docs/field-study.md) · [What's new in 1.9](CHANGELOG.md)
+
+## Try the isolated demo
+
+```sh
+docker compose up --build
+```
+
+Open [the Lab](http://127.0.0.1:8765) or inspect the [OpenAPI document](http://127.0.0.1:8765/api/v1/openapi.json). The container uses synthetic examples. Personal PoB simulations run in the native Windows app.
+
+| Engineering check | Measured locally |
+|---|---|
+| Update 1,021 of 20,457 passages | **6.63×** faster by median over five pairs, with identical document, effect and compatibility digests |
+| k6, graph and lexical search at 10 requests/s each | **16.05 ms** graph p95, **27.48 ms** search p95 on the local index |
+| Data integrity | Staged SQLite publication, rollback and a zero-write repeat run |
+
+[Reproduce the measurements, inspect limitations and try the API](docs/operations.md) · [CI reports](https://github.com/imejaikin/poe2-atlas/actions/workflows/test.yml)
 
 ## From a mechanic to a build decision
 
@@ -66,7 +82,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, icons and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.7.0/poe2_atlas-1.7.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.9.0/poe2_atlas-1.9.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -224,7 +240,7 @@ Review the source providers’ terms before using this feature. The distribution
 & $py -X utf8 -m poe2_atlas synergies --topic Eclipse --goal "Glory gain on bosses"
 ```
 
-The index combines SQLite FTS5 and CPU ONNX embeddings. Run `reindex` to rebuild from local pages or `sync-db --refresh` to refresh primary sources. Additional detail pages can be requested with `sync-db --expand skill --limit 10`, also supporting `support` and `unique`. Coverage is selective. A missing compatibility list yields an unknown result. Check original sources, gem categories, requirements, weapon sets and effects marked unparsed before spending currency. Changes to upstream data or markup may require parser updates.
+The index combines SQLite FTS5 and CPU ONNX embeddings. Run `reindex` to update from local pages, `reindex --full` to bypass page reuse, `rollback-index` to restore the previous index or `sync-db --refresh` to refresh primary sources. Additional detail pages can be requested with `sync-db --expand skill --limit 10`, also supporting `support` and `unique`. Coverage is selective. A missing compatibility list yields an unknown result. Check original sources, gem categories, requirements, weapon sets and effects marked unparsed before spending currency. Changes to upstream data or markup may require parser updates.
 
 ## Trace a conditional interaction
 
