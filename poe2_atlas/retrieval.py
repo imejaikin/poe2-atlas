@@ -174,6 +174,42 @@ def mentions(index, normalized, kind):
     return result
 
 
+def mechanic_matches(names, query, translated):
+    """Resolve inflections only against actual keyword titles, never passive stats."""
+    titles = set()
+    for word in query.split():
+        if len(word) >= 4 and word not in STOP:
+            titles.add(word + "s")
+            if word.endswith("s"):
+                titles.add(word[:-1])
+            if word.endswith("ing") and len(word) > 5:
+                root = word[:-3]
+                titles.update((root, root+"ed", root+"e"))
+    if re.search(r"\b(?:leech\w*|лич\w*)\b",query):
+        for resource in ("Life", "Mana"):
+            if resource in translated:
+                titles.add(resource.lower()+" leech")
+    for source, target in (("Resistance","Resistances"), ("Critical","Critical Hits"),
+                           ("Withered","Withered"), ("Penetrate","Resistance Penetration")):
+        if source in translated:
+            titles.add(target.lower())
+    for pattern, title in (
+        (r"resistances? cap|max(?:imum)? (?:elemental )?resistances?|кап\w* резист\w*", "maximum resistances"),
+        (r"conversions?|convert\w*|конвертац\w*", "damage conversion"),
+        (r"(?:attack|cast|warcry) speed|скорост\w* (?:атак|сотворен)\w*", "skill speed"),
+        (r"(?:es|energy shield) recharge|перезарядк\w* энергетическ\w*", "energy shield recharge"),
+        (r"armou?r|брон\w*", "armour"),
+        (r"skeletons?|skeletal|скелет\w*", "minions"),
+        (r"grenades?|гранат\w*", "grenade skills"),
+        (r"miss(?:es|ing)?|промах\w*", "accuracy"),
+        (r"sanctif\w*|освящ\w*", "sanctified items"),
+        (r"corrupt\w*|оскверн\w*", "corrupted items"),
+    ):
+        if re.search(r"\b(?:"+pattern+r")\b",query):
+            titles.add(title)
+    return {names[t]["mechanic"] for t in titles if "mechanic" in names.get(t,{})}
+
+
 def timestamp(value):
     try:
         parsed = datetime.fromisoformat(value)
@@ -203,21 +239,28 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         if socket_count:
             words = ["support", "gem", "sockets", *words]
         # A translated mechanic may not appear in either top-120 pool.
-        mechanics, related = set(), set()
+        mechanics, related, variants = set(), set(), set()
         if guided and kind in (None, "mechanic"):
             names = entity_index(index, index.stat().st_mtime_ns)
+            variants = mechanic_matches(names, q, translated)
             for term in translated:
                 title = {"Dagger": "Daggers", "Extract": "Extraction"}.get(term,term)
                 doc = names.get(canonical(title), {}).get("mechanic")
                 if doc is not None:
                     mechanics.add(doc)
-            # One hop from named skills to mechanics in their activation text.
+            # One hop into definition text, including resources used by named mechanics.
             # Do not recursively expand, or bypass a requested document type.
-            if entities and kind is None:
-                placeholders = ",".join("?" * len(entities))
+            # Avoid expanding a second time from inferred spelling variants.
+            seeds = entities
+            if seeds and kind is None:
+                placeholders = ",".join("?" * len(seeds))
                 for body, in db.execute(
-                        f"SELECT body FROM docs WHERE kind='skill' AND id IN ({placeholders})",
-                        tuple(entities)):
+                        f"SELECT body FROM docs WHERE kind IN ('skill','support','unique','currency','keystone','mechanic') AND id IN ({placeholders})",
+                        tuple(seeds)):
+                    for term, title in (("Accuracy","accuracy"), ("Trigger","triggered skills"),
+                                        ("Corrupt","corrupted items"), ("Wither","withered")):
+                        if term in body[:260] and "mechanic" in names.get(title,{}):
+                            related.add(names[title]["mechanic"])
                     for term in concepts(body[:260]) - translated:
                         doc = names.get(canonical(term), {}).get("mechanic")
                         if doc is not None:
@@ -227,7 +270,7 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         lexical = {} if mode == "dense" else lexical_ranks(db, words, kind)
         question = query+" / "+q+" "+expansion if expansion or q!=canonical(query) else query
         semantic = {} if mode in ("bm25", "lexical_guided") else vector_ranks(db, question, kind, index)
-        ids=set(semantic)|set(lexical)|entities|mechanics|related
+        ids=set(semantic)|set(lexical)|entities|mechanics|related|variants
         if socket_count and kind in (None, "currency"):
             ids.update(list(lexical_ranks(db, words, "currency"))[:30])
         # A soft kind preference cannot rescue a relevant document outside the
@@ -264,11 +307,17 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                 if i in entities and (not hints[0] or hints[0] == r["kind"] or r["kind"] in ("augment","unique")):
                     # A named item/skill takes precedence over its generic mechanic.
                     score += 0.34 if r["kind"] in ("augment","skill","unique","currency","support") else 0.21
+                    if phrase and (en.count(" ") >= 1 or (ru and " "+ru+" " in " "+q+" " and " " in ru)):
+                        score += .095
+                        if r["kind"] == "keystone":
+                            score += .09
+                if i in variants and i not in entities and not hints[0]:
+                    score += .175 if en not in {word+"s" for word in words} else .095
                 # Do not reward the same mechanical term twice (exact and translated).
                 if i in mechanics and i not in entities and not hints[0]:
                     score += 0.11
-                if i in related:
-                    score += 0.085
+                if i in related and i not in entities:
+                    score += .16 if r["name"] in ("Spirit","Accuracy") else .10
                 if socket_count and r["kind"]=="currency" and re.search(
                         rf"\b{socket_count} support gem sockets?\b", r["body"], re.I):
                     score += 0.5
