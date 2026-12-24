@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Locale, Language, useText, questionText, conditionRu, fieldText } from './locale'
 import { Compass, Seal, panorama } from './art'
+import { Planner, SearchResult } from './optimizer'
 import './theme.css'
 
 type Run = { hit1: number; recall5: number; mrr10: number; top: string[]; p50_ms: number }
@@ -52,6 +53,7 @@ type Diff = {
   truncated: boolean
 }
 type Stats = {
+  example?: SearchResult
   personal: boolean
   changes?: Diff
   recent: { tool: string; status: string; ms: number }[]
@@ -547,30 +549,13 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
     </>
   )
 }
-const example = {
-  skill: 'Blade of Night',
-  weapon_set: 1,
-  ambush: true,
-  budget: 3,
-  gold: 0,
-  min_life: 1000,
-  min_resist: 50,
-  changes: [{ replace_support: 'Momentum', with_support: 'Elemental Armament II', chaos: 0, gold: 0 }],
-}
-
-function Workbench({
-  optimize,
-  personal,
-  refresh,
-}: {
-  optimize: boolean
+function Workbench({personal, refresh}: {
   personal: boolean
   refresh: () => void
 }) {
   const { t, fmt } = useText(),
     label = useLabel()
-  const [question, ask] = useState<string>(),
-    [scenario, setScenario] = useState(JSON.stringify(example, null, 2))
+  const [question, ask] = useState<string>()
   const [skill, setSkill] = useState(''),
     [setNo, setNumber] = useState('1'),
     [result, save] = useState<Result>(),
@@ -586,9 +571,7 @@ function Workbench({
     fail('')
     save(undefined)
     try {
-      const payload = optimize
-        ? JSON.parse(scenario)
-        : {
+      const payload = {
             question: input,
             ...(since
               ? { since: new Date(since).toISOString() }
@@ -601,7 +584,7 @@ function Workbench({
                   }
                 : {}),
           }
-      save(await call(optimize ? 'optimize' : 'advise', payload))
+      save(await call('advise', payload))
     } catch (e) {
       fail(String(e))
     } finally {
@@ -618,32 +601,7 @@ function Workbench({
           void run()
         }}
       >
-        {optimize ? (
-          <>
-            <p>
-              {t(
-                'Compare up to four changes to gear, supports and shared passives in Path of Building.',
-                'Сравни до четырёх замен предметов, камней и общих пассивок в Path of Building.',
-              )}
-            </p>
-            {!personal && (
-              <p>
-                {t(
-                  'To run comparisons, configure PoB and restart the lab with',
-                  'Для расчёта настрой PoB и перезапусти лабораторию с параметром',
-                )}{' '}
-                <code>--personal</code>.
-              </p>
-            )}
-            <textarea
-              aria-label={t('Optimization inputs', 'Параметры оптимизации')}
-              rows={17}
-              value={scenario}
-              onChange={(e) => setScenario(e.target.value)}
-            />
-          </>
-        ) : (
-          <>
+        <>
             <p>
               {personal
                 ? t(
@@ -699,14 +657,9 @@ function Workbench({
                 )}
               </>
             )}
-          </>
-        )}
-        <button className="primary" disabled={busy || (optimize && !personal)}>
-          {busy
-            ? t('Checking…', 'Проверяем…')
-            : optimize
-              ? t('Compare scenarios', 'Сравнить варианты')
-              : t('Check question', 'Проверить вопрос')}
+        </>
+        <button className="primary" disabled={busy}>
+          {busy ? t('Checking…', 'Проверяем…') : t('Check question', 'Проверить вопрос')}
         </button>
         <ErrorText message={error} />
       </form>
@@ -746,18 +699,6 @@ function Workbench({
               ({result.warnings.length})
             </p>
           )}
-          {result.rejected?.map((x) => (
-            <p key={x.changes.join()}>
-              {x.changes.join(' + ') || t('Current', 'Сейчас')} · {t('excluded', 'исключено')} ·{' '}
-              {x.failed?.join(', ') || label(x.reason)}
-            </p>
-          ))}
-          {result.frontier?.map((x) => (
-            <p key={x.changes.join()}>
-              {x.changes.join(' + ') || t('Current', 'Сейчас')} · {fmt(x.dps, 1)} DPS · {x.life}{' '}
-              {t('life', 'здоровья')} · {x.chaos} {t('chaos', 'хаоса')} · {t('Points', 'Очки')} {x.points}
-            </p>
-          ))}
           {result.trace?.map((v, i) => (
             <p key={i}>
               {v.tool} · {fmt(v.ms, 1)} {t('ms', 'мс')}
@@ -1021,7 +962,9 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
         ) : tab === 'traces' ? (
           <Traces rows={data.recent} />
         ) : (
-          <Workbench key={tab} optimize={tab === 'optimizer'} personal={data.personal} refresh={refresh} />
+          tab === 'optimizer' ? <Planner sample={data.example} run={async q=>{
+            try { return await call('optimize', q) as SearchResult } finally {refresh()}
+          }}/> : <Workbench personal={data.personal} refresh={refresh} />
         )}
       </main>
     </>

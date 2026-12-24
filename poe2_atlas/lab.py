@@ -40,6 +40,25 @@ def demo_trace(topic, goal=None, depth=4, discover=False):
     return result
 
 
+def demo_frontier():
+    """Illustrative trade-offs, computed without a real build or PoB."""
+    from .optimizer import frontier
+    # id mask, damage, life, energy shield, evasion
+    samples = [(0,3200,1340,245,1020), (1,3620,1240,210,980), (2,3150,1290,240,1000),
+               (3,3890,1220,205,970), (4,3980,1340,245,1020), (5,4470,1240,210,980),
+               (6,3900,1290,240,1000), (8,3240,1510,245,1020), (9,3660,1410,210,980),
+               (10,3500,1460,240,1000), (11,3910,1390,205,970), (7,4710,1220,205,970)]
+    rows = []
+    for mask,dps,life,es,evasion in samples:
+        rows.append(dict(changes=[i+1 for i in range(4) if mask & (1<<i)],
+                         dps=dps,life=life,es=es,evasion=evasion,mana=10,
+                         points=3 if mask & 12 else 0, path=[],
+                         chaos=2 if mask & 1 else 0, gold=200 if mask & 1 else 0))
+    return dict(demo=True,base_dps=3200,scenarios=rows,frontier=frontier(rows),
+                scanned=0,checked=len(rows),combinations=16,feasible=len(rows),
+                labels=["Ring","Support","Damage path","Life path"],auto=[])
+
+
 def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None):
     from fastapi import FastAPI, HTTPException
     from fastapi.responses import FileResponse, HTMLResponse, Response
@@ -56,7 +75,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
     if data.get("schema") != 1 or not data.get("summary"):
         raise ValueError("Provide report.json from the eval command.")
     recent = deque(maxlen=50)
-    gate = Lock()
+    scenario_gate, graph_gate = Lock(), Lock()
     provider = None
     if telemetry:
         from opentelemetry.sdk.trace import TracerProvider
@@ -109,7 +128,8 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
 
     @app.get("/api/stats")
     def stats():
-        return {"personal":personal,"report":data,"recent":list(recent),"changes":changes}
+        return {"personal":personal,"report":data,"recent":list(recent),"changes":changes,
+                "example":None if personal else demo_frontier()}
 
     def dispatch(tool, args):
         if tool == "route" or (not personal and tool == "advise"):
@@ -128,6 +148,8 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
     async def run(tool: str, args: dict):
         if tool not in ("advise","optimize","simulate","brief","rag","route","connections"):
             raise HTTPException(404)
+        # Initial read-only graph hydration must not block a PoB submission.
+        gate = graph_gate if tool == "connections" else scenario_gate
         if not gate.acquire(blocking=False):
             raise HTTPException(429, "Another scenario is running.")
         start = perf_counter()

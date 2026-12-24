@@ -19,9 +19,19 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Watch the Build Lab walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm)** · [Retrieval and answer evaluation](docs/field-study.md) · [What's new in 1.3](CHANGELOG.md)
+**[Watch the Build Lab walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v1.0.1/walkthrough.webm)** · [Retrieval and answer evaluation](docs/field-study.md) · [What's new in 1.7](CHANGELOG.md)
 
-![Skill interactions from Winter's Bite to Herald of Ice in Build Lab](docs/images/lab.png)
+## From a mechanic to a build decision
+
+**1.6 · Discover interactions.** Pick one item or skill. Follow its effects, inspect conditions and check possible blockers. The local 1.0.1 index yielded **329 directed effect links** across 325 nodes. Atlas keeps **18,510 skill–support pairs** separate because compatibility alone cannot establish synergy.
+
+![Discovery from Winter's Bite, with an Elemental Focus warning](docs/images/discovery.png)
+
+**1.7 · Compare trade-offs.** Shortlist passive paths in Path of Building 2, add a gear or support swap, and test up to **64 combinations** against your constraints. The chart lets you inspect DPS, defences and cost. Try it without PoB using the synthetic demo below.
+
+![Interactive Pareto frontier with synthetic data](docs/images/frontier.png)
+
+[Run the planner and reproduce the benchmark](docs/planner.md) · On a local paired benchmark, caching the skill dictionary reduced warm p95 from **60.54 to 12.60 ms**. All 40 paired responses matched.
 
 ## Reproduce the ranking experiment
 
@@ -56,7 +66,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, icons and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.5.0/poe2_atlas-1.5.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.7.0/poe2_atlas-1.7.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -235,7 +245,7 @@ The MCP client can supply a scenario to `advise`. A bounded policy checks the ac
 echo '{"question":"Compare these supports","skill":"Blade of Night","weapon_set":1,"replace_support":"Momentum","support":"Elemental Armament II","ambush":true}' | python -m poe2_atlas call advise
 ```
 
-The `optimize` tool accepts one skill, a weapon set, a Chaos Orb budget, a gold limit and up to four changes. Each change includes costs and either an item with its destination slot or two support names. The solver tests every eligible combination in one PoB batch, up to 16 scenarios. It reports a Pareto frontier over DPS, life, energy shield, mana cost, Chaos Orbs and gold. Minimum elemental resistances, life, attributes and unreserved Spirit are feasibility checks. An empty change list in the results refers to the current setup. Indices start at one.
+The `optimize` tool accepts up to four manual changes and four automatic passive paths, with six candidates total. It checks eligible subsets in PoB batches of up to 12. The Pareto frontier compares DPS, life, energy shield, evasion, mana cost, points, Chaos Orbs and gold. Minimum elemental resistances, life, attributes and unreserved Spirit are feasibility checks. An empty change list in the results refers to the current setup. Indices start at one.
 
 ```json
 {
@@ -248,7 +258,7 @@ The `optimize` tool accepts one skill, a weapon set, a Chaos Orb budget, a gold 
 }
 ```
 
-Use the example as input to `python -m poe2_atlas call optimize` with a matching save. Prices are illustrative. To include a passive, set `"points": 2` at the top level and add a change such as `{"passive_node":630,"chaos":0,"gold":0}` using an ID returned by `paths` for that build. The optimizer verifies reachability in a separate PoB call. It supports one shared path per combination, counts points as a cost, and recalculates the combination with gear and supports. The synthetic [two-set fixture](tests/dual.xml) and [native tests](tests/test_dual.py) exercise this flow. Known support category conflicts are rejected. Inspect `unknown_categories` and PoB warnings before acting.
+Use the example as input to `python -m poe2_atlas call optimize` with a matching save. Prices are illustrative. To include a passive, set `"points": 2` at the top level and add a change such as `{"passive_node":630,"chaos":0,"gold":0}` using an ID returned by `paths` for that build. The optimizer verifies reachability in a separate PoB call. Set `auto_paths` to request automatic candidates. Overlapping travel nodes count once. PoB must confirm the combined allocation. The synthetic [two-set fixture](tests/dual.xml) and [native tests](tests/test_dual.py) exercise this flow. Known support category conflicts are rejected. Inspect `unknown_categories` and PoB warnings before acting.
 
 Greedy and width-two beam results replay feasible subsets, while exhaustive search can find a pair even if each change alone fails a requirement. The replay compares solution quality only.
 

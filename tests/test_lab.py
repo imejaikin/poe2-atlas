@@ -30,6 +30,27 @@ class Lab(unittest.TestCase):
         for row in data["recent"]:
             self.assertEqual(set(row), {"tool","status","ms"})
 
+    def test_graph_loading_and_simulation_have_separate_capacity(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        entered, finish = Event(), Event()
+
+        def slow_graph(**kw):
+            entered.set()
+            finish.wait(5)
+            return {}
+
+        with patch.object(lab, "demo_trace", side_effect=slow_graph), ThreadPoolExecutor(1) as pool:
+            request = pool.submit(self.send, "connections", {"topic":"Freeze", "discover":True})
+            try:
+                self.assertTrue(entered.wait(3))
+                self.assertEqual(self.send("connections", {"topic":"Freeze"}).status_code, 429)
+                self.assertEqual(self.send("route", {"question":"Price check"}).status_code, 200)
+                self.assertEqual(self.send("optimize", {}).status_code, 422)
+            finally:
+                finish.set()
+            self.assertEqual(request.result().status_code, 200)
+
     def test_synthetic_path(self):
         r = self.send("connections", {"topic":"Winter's Bite","goal":"Herald of Ice"})
         self.assertEqual(r.json()["version"], "synthetic")

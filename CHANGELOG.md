@@ -1,3 +1,11 @@
+# PoE2 Atlas 1.7.0
+
+This release includes both milestones.
+
+- **1.6 · Knowledge graph.** Explore from one topic, inspect conditions and flag possible conflicts. Skill–support compatibility stays separate from effect chains.
+- **1.7 · Build optimizer.** Combine automatic passive routes with gear and support changes in up to 64 subsets. Count overlapping travel once and check what PoB actually applied. Explore trade-offs or inspect failed constraints in English and Russian.
+- **Reproducibility.** Run `python -m poe2_atlas.benchmark` against a local index. See the [method, results and limits](docs/planner.md). The default Lab demo uses synthetic scenarios.
+
 # PoE2 Atlas 1.5.0
 
 - Guided search joins overlapping descriptions, selects skill details and retrieves resource sources. AI review found sufficient evidence for 38 of the previous 40 questions, up from 32.

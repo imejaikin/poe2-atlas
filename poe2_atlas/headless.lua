@@ -78,6 +78,13 @@ function atlas(xml, depth)
     for i, effect in ipairs(env.player.mainSkill.effectList) do
         if i>1 then table.insert(result.supports, effect.grantedEffect.name) end
     end
+    result.sharedNodes = {}
+    for id,node in pairs(build.spec.nodes) do
+        if node.alloc and (node.allocMode or 0)==0 and not node.ascendancyName then
+            table.insert(result.sharedNodes,id)
+        end
+    end
+    table.sort(result.sharedNodes)
     result.weapons = {}
     result.equipment = {}
     result.unparsed = {}
