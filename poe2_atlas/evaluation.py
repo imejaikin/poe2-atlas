@@ -17,7 +17,7 @@ from . import knowledge, retrieval, routing, service
 QUESTIONS = Path(__file__).with_name("questions.tsv")
 SAMPLE = QUESTIONS.with_name("sample.tsv")
 FIELD = QUESTIONS.with_name("field.tsv")
-FIELD_SPLITS = ("chat", "reddit", "holdout", "fresh")
+FIELD_SPLITS = ("chat", "reddit", "holdout", "fresh", "unseen")
 SPLITS = ("dev", "test", "diagnostic")
 MODES = {
     "sample": ("bm25", "lexical_guided"),
@@ -78,7 +78,7 @@ def field_cases(path=FIELD):
         if row["route"] not in {*service.TOOLS, "external", "clarify"}:
             raise ValueError("Invalid field route")
         link = row["source"]
-        if row["split"] in ("reddit", "holdout", "fresh"):
+        if row["split"] in FIELD_SPLITS[1:]:
             if row["origin"] != "paraphrase" or link in links or not re.fullmatch(
                     r"https://www\.reddit\.com/r/(?:pathofexile2|pathofexile2builds)/comments/[a-z0-9]+", link, re.I):
                 raise ValueError("Invalid or repeated discussion link")
@@ -91,7 +91,7 @@ def field_cases(path=FIELD):
             raise ValueError("Invalid field labels")
     if not rows:
         raise ValueError("Empty field corpus")
-    for split in ("holdout","fresh"):
+    for split in FIELD_SPLITS[2:]:
         held = {r["family"] for r in rows if r["split"] == split}
         if any(r["family"] in held and r["split"] != split for r in rows):
             raise ValueError("Holdout family appears in another cohort")
@@ -135,6 +135,32 @@ def score(targets, ranking):
     }
 
 
+def passage_digest(question, passages):
+    payload = json.dumps([question, passages], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def attach_review(report, path):
+    """Only attach judgements to the exact question and ordered excerpts reviewed."""
+    records = read_table(path)
+    by_id = {r["id"]:r for r in report["cases"]}
+    if not records or len({r.get("id") for r in records}) != len(records):
+        raise ValueError("Empty or duplicate passage review")
+    for record in records:
+        if set(record) != {"id","sha256","reviewer","coverage","en","ru"} or not all(
+                (v or "").strip() for v in record.values()) or record["coverage"] not in ("full","partial","none"):
+            raise ValueError("Invalid passage review")
+        row = by_id.get(record["id"])
+        if not row or record["sha256"] != row.get("passage_sha256"):
+            raise ValueError("Missing or stale passage review for " + record["id"])
+        row["review"] = {k:record[k] for k in ("coverage","reviewer","en","ru")}
+    for group, stats in report["summary"].items():
+        reviewed = [r["review"] for r in report["cases"] if r["split"] == group and "review" in r]
+        if reviewed:
+            stats["reviewed"] = len(reviewed)
+            stats["sufficient"] = sum(r["coverage"] == "full" for r in reviewed)
+
+
 def lookup(question, index, mode):
     start = perf_counter()
     method = "guided" if mode == "cross_encoder" else mode
@@ -143,7 +169,10 @@ def lookup(question, index, mode):
         from . import rerank
         hits = rerank.reorder(question, hits)
     pages = list(dict.fromkeys(hit["source"].rsplit("/", 1)[-1] for hit in hits))
-    return pages, round((perf_counter() - start) * 1000, 3)
+    ms = round((perf_counter() - start) * 1000, 3)
+    visible = [dict(page=h["source"].rsplit("/",1)[-1],
+                    text=h["evidence"] + " " + h.get("continuation","")) for h in hits[:5]]
+    return pages, ms, visible
 
 
 def summary(rows, modes):
@@ -201,7 +230,9 @@ def evaluate(profile="sample", split="all", cross_encoder=False, suite="original
             row["runs"] = {}
             if row["targets"]:
                 for mode in modes:
-                    ranking, ms = lookup(row["question"], index, mode)
+                    ranking, ms, visible = lookup(row["question"], index, mode)
+                    if mode == MODES[profile][-1]:
+                        row["passage_sha256"] = passage_digest(row["question"], visible)
                     row["runs"][mode] = dict(top=ranking, ms=ms, **score(row["targets"], ranking))
         with closing(knowledge.open_db(index)) as db:
             if knowledge.metadata(db) != meta:
@@ -278,6 +309,22 @@ def paired(before, after, *, compare_indexes=False):
                 previous_missing=before["missing"], previous_summary=before["summary"])
 
 
+def check_recall(report, minimum):
+    """Gate every selected cohort separately using unrounded per-question scores."""
+    from math import fsum
+    if not 0 <= minimum <= 1:
+        raise ValueError("--min-recall5 must be between 0 and 1.")
+    method = MODES[report["profile"]][-1]
+    for group in report["summary"]:
+        scores = [row["runs"][method]["recall5"] for row in report["cases"]
+                  if row["split"] == group and row["targets"]]
+        if not scores:
+            raise ValueError("No ranked questions in " + group)
+        actual = fsum(scores) / len(scores)
+        if actual < minimum:
+            raise ValueError(f"{group} {method} Recall@5 {actual:.6f} below {minimum:g}")
+
+
 def run(args):
     params = (args.profile, args.split, args.cross_encoder, args.suite)
     previous = evaluate(*params, args.previous_index) if args.previous_index else None
@@ -286,11 +333,15 @@ def run(args):
         report["comparison"] = paired(previous, report, compare_indexes=True)
     if args.baseline:
         report["comparison"] = paired(json.loads(args.baseline.read_text("utf8")), report)
+    if args.passage_review:
+        attach_review(report, args.passage_review)
     if args.out:
         if previous:
             save(previous, args.out / "previous")
         save(report, args.out)
     print(json.dumps({k: v for k, v in report.items() if k != "cases"}, indent=2, ensure_ascii=False))
+    if args.min_recall5 is not None:
+        check_recall(report, args.min_recall5)
     if args.check:
         if report["missing"]:
             raise ValueError("Missing benchmark references.")

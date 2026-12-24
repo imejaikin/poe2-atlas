@@ -25,6 +25,10 @@
 
 ## Reproduce the ranking experiment
 
+**Version 1.4** retrieved every labelled page in the top five for 40 new Reddit questions. Version 1.3 tied that score. Only 32 of 40 sets of excerpts contained enough evidence for a complete answer in our AI review. [Inspect the eight gaps and model tests](docs/quality.md) or [download the offline report](https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/field.html).
+
+Check a citation against the actual search results with `python -m poe2_atlas rag Blackheart --page Blackheart --quote "chance to Intimidate"`. A match verifies the excerpt. Review the item's conditions and the wording of the claim separately.
+
 **Version 1.3** found a relevant page first for 33 of 36 fresh Reddit questions, up from 29. [Compare rankers and snapshots](docs/patch-study.md) or [download the offline report](https://github.com/imejaikin/poe2-atlas/releases/download/v1.3.0/field.html). The Changes tab highlights four verified transitions from patch 1.0.1.
 
 **Version 1.2** added 36 chat questions and 110 questions adapted from Reddit. Recall@5 improved on both development sets and stayed at 82.5% on 20 unseen topics. [Download the offline report](https://github.com/imejaikin/poe2-atlas/releases/download/v1.2.0/field.html) or [compare the two releases and review model answers](docs/field-study.md). The new `answers` command checks quotations and collects a separate human judgement for each claim.
@@ -50,7 +54,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, icons and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.3.0/poe2_atlas-1.3.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/poe2_atlas-1.4.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

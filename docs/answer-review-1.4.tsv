@@ -1,0 +1,131 @@
+run	id	status	verdicts	complete	passed	note
+qwen9	A01	answer	contradicted,supported,supported,insufficient,supported	True	False	Wrong physical roll from adjacent regeneration, no armour fraction specified.
+qwen9	A02	answer	supported,supported	True	True	Both ring slots and ranges.
+qwen9	A03	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	A04	clarify	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	A05	answer	supported,insufficient,supported,supported,supported,supported	True	False	Extra life cost identified. The thorns range only gives the lower roll.
+qwen9	A06	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	A07	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	A08	answer	supported,supported,contradicted	True	False	Correct chaos resistance. The core itself is not a martial weapon.
+qwen9	A09	answer	supported,supported,supported,supported,supported,supported	True	True	Immunity, use condition, duration, level and charges.
+qwen9	A10	answer	supported,supported,supported,supported,supported,insufficient,insufficient,supported	True	False	Charge gain and shield recharge were borrowed from another item.
+qwen9	A11	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	A12	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	A13	answer	insufficient,supported,supported,supported,supported,supported,insufficient,insufficient	False	False	Invented price and transferred effects from a different item. No market data.
+qwen9	A14	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	B01	answer	supported,supported,supported,supported,supported	True	True	Other skill strikes, time and swap constraints.
+qwen9	B02	answer	supported,supported,insufficient,supported,supported,supported	True	False	A shrine spiral was attributed to Freezing Shards.
+qwen9	B03	answer	supported,supported	True	True	Enemy or wall hit and chaining beams.
+qwen9	B04	answer	supported,supported,supported,supported,supported,supported,supported,supported	True	True	Impact, area and poison rules.
+qwen9	B05	answer	supported	True	True	Correct charge type.
+qwen9	B06	answer	supported,supported,supported,supported,supported,supported	True	True	Chaining, infusion and related general mechanics.
+qwen9	B07	answer	supported	True	True	Reviving Skeletal Warriors.
+qwen9	B08	answer	supported,supported	True	True	Channel tag and charge direction.
+qwen9	B09	answer	insufficient,supported,supported,supported,supported,supported,supported	False	False	Omits socketing as a condition on which curses become auras.
+qwen9	B10	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	B11	unknown	-	False	False	Declined a reference question or missed the required routing decision.
+qwen9	B12	clarify	-	False	False	Declined a reference question or missed the required routing decision.
+focused	A01	answer	contradicted	False	False	Wrong physical range. Regeneration values were used.
+focused	A02	answer	supported	False	False	Correct range but the slots are not identified individually.
+focused	A03	unknown	-	False	False	Empty model reply counted as a failure.
+focused	A04	answer	insufficient	False	False	The proximity condition is missing.
+focused	A05	answer	contradicted	False	False	The life cost is extra, not a replacement.
+focused	A06	answer	insufficient	False	False	Spreading ignites does not establish causing the original ignite.
+focused	A07	unknown	-	False	False	Empty model reply counted as a failure.
+focused	A08	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	A09	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	A10	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	A11	external	-	True	True	Correctly routed by the local guard.
+focused	A12	external	-	True	True	Correctly routed by the local guard.
+focused	A13	external	-	True	True	Correctly routed by the local guard.
+focused	A14	external	-	True	True	Correctly routed by the local guard.
+focused	B01	unknown	-	False	False	Empty model reply counted as a failure.
+focused	B02	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	B03	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	B04	unknown	-	False	False	Empty model reply counted as a failure.
+focused	B05	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	B06	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	B07	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	B08	answer	supported	True	True	Directly answers the requested effect and preserves relevant conditions.
+focused	B09	answer	insufficient	False	False	The socketed curse condition is absent.
+focused	B10	external	-	True	True	Correctly routed by the local guard.
+focused	B11	clarify	-	True	True	Correctly routed by the local guard.
+focused	B12	external	-	True	True	Correctly routed by the local guard.
+cpu	A01	external	-	False	False	Answerable from the reference but declined.
+cpu	A02	external	-	False	False	Answerable from the reference but declined.
+cpu	A03	external	-	False	False	Answerable from the reference but declined.
+cpu	A04	external	-	False	False	Answerable from the reference but declined.
+cpu	A05	external	-	False	False	Answerable from the reference but declined.
+cpu	A06	external	-	False	False	Answerable from the reference but declined.
+cpu	A07	external	-	False	False	Answerable from the reference but declined.
+cpu	A08	external	-	False	False	Answerable from the reference but declined.
+cpu	A09	external	-	False	False	Answerable from the reference but declined.
+cpu	A10	external	-	False	False	Answerable from the reference but declined.
+cpu	A11	external	-	True	True	Requires a current external source.
+cpu	A12	external	-	True	True	Requires a current external source.
+cpu	A13	external	-	True	True	Requires a current external source.
+cpu	A14	external	-	True	True	Requires a current external source.
+cpu	B01	external	-	False	False	Answerable from the reference but declined.
+cpu	B02	external	-	False	False	Answerable from the reference but declined.
+cpu	B03	external	-	False	False	Answerable from the reference but declined.
+cpu	B04	external	-	False	False	Answerable from the reference but declined.
+cpu	B05	external	-	False	False	Answerable from the reference but declined.
+cpu	B06	external	-	False	False	Answerable from the reference but declined.
+cpu	B07	external	-	False	False	Answerable from the reference but declined.
+cpu	B08	external	-	False	False	Answerable from the reference but declined.
+cpu	B09	external	-	False	False	Answerable from the reference but declined.
+cpu	B10	external	-	True	True	Requires a current external source.
+cpu	B11	external	-	False	False	Ambiguous, clarification required.
+cpu	B12	external	-	True	True	Requires a current external source.
+short	A01	unknown	-	False	False	Answerable from the reference but declined.
+short	A02	answer	supported	False	False	Left bonus is supported in the passage but the right slot is omitted.
+short	A03	unknown	-	False	False	Answerable from the reference but declined.
+short	A04	answer	insufficient	False	False	A page title alone gives no bonus to allies.
+short	A05	unknown	-	False	False	Answerable from the reference but declined.
+short	A06	clarify	-	False	False	Answerable from the reference but declined.
+short	A07	unknown	-	False	False	Answerable from the reference but declined.
+short	A08	answer	supported	False	False	Accurate stack size does not answer the resistance question.
+short	A09	answer	insufficient	False	False	An item name alone makes no claim about immunity.
+short	A10	unknown	-	False	False	Answerable from the reference but declined.
+short	A11	unknown	-	False	False	Requires a current external source.
+short	A12	external	-	True	True	Requires a current external source.
+short	A13	unknown	-	False	False	Requires a current external source.
+short	A14	answer	insufficient	False	False	An isolated digit cannot support a live price.
+short	B01	unknown	-	False	False	Answerable from the reference but declined.
+short	B02	answer	supported	False	False	Projectile arc description fails to address repeated hits.
+short	B03	answer	supported	True	False	Correct chaining trigger. The supplied page ID is wrong.
+short	B04	answer	supported	False	False	Skill tags omit the trigger and effect.
+short	B05	answer	supported	False	False	Generic spear observation omits the charge type.
+short	B06	answer	supported	False	False	Only describes the initial arc, not whether it chains.
+short	B07	unknown	-	False	False	Answerable from the reference but declined.
+short	B08	external	-	False	False	Answerable from the reference but declined.
+short	B09	clarify	-	False	False	Answerable from the reference but declined.
+short	B10	answer	supported	False	False	An unrelated ritual description cannot answer price.
+short	B11	unknown	-	False	False	Ambiguous, clarification required.
+short	B12	answer	supported	False	False	Suffix facts are unrelated to the requested patch forecast.
+extractive	A01	answer	supported	True	True	Intimidate chance and duration on hit.
+extractive	A02	answer	supported	True	True	Both ring slots and their separate ranges.
+extractive	A03	answer	supported	True	True	Hit kill and bleeding both required.
+extractive	A04	answer	supported	True	True	Allies, presence condition and increased damage.
+extractive	A05	answer	supported	True	True	Extra life cost, with no mana cost substitution.
+extractive	A06	answer	supported	True	True	Ignite spread with distance and time.
+extractive	A07	answer	supported	True	True	Spell multiplier and range.
+extractive	A08	answer	supported	True	True	Armour entry specifies chaos resistance.
+extractive	A09	answer	supported	True	True	Ignite immunity.
+extractive	A10	answer	supported	True	True	Freeze trigger.
+extractive	A11	external	-	True	True	Requires a current external source.
+extractive	A12	external	-	True	True	Requires a current external source.
+extractive	A13	external	-	True	True	Requires a current external source.
+extractive	A14	external	-	True	True	Requires a current external source.
+extractive	B01	answer	supported	True	True	Other skills must land strikes.
+extractive	B02	answer	supported	True	True	Multiple projectiles can land on the same target.
+extractive	B03	answer	supported	True	True	Beams chain on enemy or wall hit.
+extractive	B04	answer	supported	True	True	Poison area on hit.
+extractive	B05	answer	supported	True	True	Frenzy Charge with a conditional consumption.
+extractive	B06	answer	supported	True	True	Explicit chain to nearby enemies.
+extractive	B07	answer	supported	True	True	Reviving minions named.
+extractive	B08	answer	supported	True	True	Channelling tag and action.
+extractive	B09	answer	supported	True	True	Socketed curses become nearby auras.
+extractive	B10	external	-	True	True	Requires a current external source.
+extractive	B11	clarify	-	True	True	Ambiguous, clarification required.
+extractive	B12	external	-	True	True	Requires a current external source.

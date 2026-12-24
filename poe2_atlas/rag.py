@@ -12,6 +12,24 @@ KINDS=("skill","support","unique","passive","keystone","ascendancy","mechanic","
        "augment","currency","base","atlas","table","timeless")
 
 
+def checked_search(query, *, page=None, quote=None, **options):
+    """Check only the visible results, respecting the same rank limit and freshness filter."""
+    if (page is None) != (quote is None):
+        raise ValueError("Supply both page and quote or neither.")
+    result = search(query, **options)
+    if quote is not None:
+        from .audit import normal
+        hits = [(i, h) for i, h in enumerate(result["hits"], 1) if h["source"] == url(page)]
+        matches = [i for i, h in hits if any(normal(quote) in normal(h.get(part, ""))
+                                           for part in ("evidence", "continuation"))]
+        result["citation"] = {
+            "status": "matched" if matches else ("quote_missing" if hits else "page_missing"),
+            "ranks": matches,
+            "scope": "Text match ignoring case and whitespace. Verify meaning and conditions separately.",
+        }
+    return result
+
+
 def exact(db,name,kind=None):
     row=db.execute("""SELECT * FROM docs WHERE (name=? COLLATE NOCASE OR ru=?) AND kind NOT IN ('detail','modifier','table')
                       AND (? IS NULL OR kind=?) ORDER BY kind IN ('skill','unique','support') DESC,id LIMIT 1""",(name,name,kind,kind)).fetchone()

@@ -19,6 +19,10 @@
 
 ## Проверка качества поиска
 
+**Версия 1.4** нашла все размеченные страницы в первой пятёрке на 40 новых вопросах с Reddit. Версия 1.3 показала тот же результат. По оценке ИИ, в 32 случаях фрагментов хватало для полного ответа. [Разбор восьми пробелов и проверка моделей](docs/quality.md) · [Скачать отчёт](https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/field.html).
+
+Проверить цитату в результатах поиска можно командой `python -m poe2_atlas rag Blackheart --page Blackheart --quote "chance to Intimidate"`. Совпадение текста подтверждает наличие цитаты. Условия срабатывания и выводы нужно сверять отдельно.
+
 **Версия 1.3** находит нужную страницу с первой попытки в 33 случаях из 36 на новой выборке Reddit. Раньше было 29. На вкладке «Изменения» выделены четыре изменения, сверенные с патчноутами 1.0.1. [Методика и команды](docs/patch-study.md) · [Скачать отчёт](https://github.com/imejaikin/poe2-atlas/releases/download/v1.3.0/field.html).
 
 **В версии 1.2** добавились 36 вопросов из чата и 110 по мотивам обсуждений Reddit. На обеих выборках для разработки полнота поиска в первой пятёрке выросла. На 20 новых темах она осталась 82,5%. Можно [скачать отчёт](https://github.com/imejaikin/poe2-atlas/releases/download/v1.2.0/field.html) или [повторить эксперимент](docs/field-study.md). Команда `answers` проверяет цитаты и позволяет рецензенту оценить каждое утверждение модели.
@@ -34,7 +38,7 @@
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.3.0/poe2_atlas-1.3.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/poe2_atlas-1.4.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

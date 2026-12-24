@@ -57,12 +57,22 @@ def generate(model, packet, destination):
     for key, prompt in packet["questions"].items():
         if key in run["answers"]:
             continue
-        reply = request("generate", dict(model=model, stream=False, format=SCHEMA, think=False,
-                        system=packet["instructions"], prompt=json.dumps(prompt,ensure_ascii=False),
-                        options={"temperature":0, "seed":42, "num_predict":1024}))
-        if not reply.get("done") or reply.get("done_reason") == "length":
-            raise ValueError("Incomplete model response for " + key)
-        answer = json.loads(reply["response"])
+        if key in packet.get("guards", {}):
+            answer = dict(status=packet["guards"][key], claims=[])
+        else:
+            reply = request("generate", dict(model=model, stream=False, format=SCHEMA, think=False,
+                            system=packet["instructions"], prompt=json.dumps(prompt,ensure_ascii=False),
+                            options={"temperature":0, "seed":42, "num_predict":1024}))
+            if not reply.get("done") or reply.get("done_reason") == "length":
+                raise ValueError("Incomplete model response for " + key)
+            answer = json.loads(reply["response"])
+            if "guards" in packet and answer == {"status":"answer","claims":[]}:
+                # A blank answer never earns credit. Keep its original payload for inspection.
+                rejected = destination.with_suffix(".rejected.json")
+                failures = answers.read(rejected) if rejected.exists() else {}
+                failures[key] = answer
+                answers.write(rejected, failures)
+                answer = dict(status="unknown",claims=[])
         answers.validate_answer(answer)
         run["answers"][key] = answer
         temp = destination.with_suffix(".tmp")

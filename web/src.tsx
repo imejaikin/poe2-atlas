@@ -24,6 +24,7 @@ import './theme.css'
 
 type Run = { hit1: number; recall5: number; mrr10: number; top: string[]; p50_ms: number }
 type Case = {
+  review?: { reviewer: string; coverage: 'full' | 'partial' | 'none'; en: string; ru: string }
   source?: string
   id: string
   question: string
@@ -65,7 +66,8 @@ type Stats = {
     cases: Case[]
     summary: Record<
       string,
-      { questions: number; ranked: number; route_accuracy: number; methods: Record<string, Run> }
+      { questions: number; ranked: number; route_accuracy: number; methods: Record<string, Run>
+        reviewed?: number; sufficient?: number }
     >
   }
 }
@@ -334,7 +336,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
 function Evaluation({ report: r }: { report: Stats['report'] }) {
   const { t, fmt, language } = useText(),
     label = useLabel()
-  const [split, pick] = useState(r.summary.test ? 'test' : Object.keys(r.summary)[0])
+  const [split, pick] = useState(r.summary.unseen ? 'unseen' : r.summary.test ? 'test' : Object.keys(r.summary)[0])
   const [query, filter] = useState(''),
     [misses, toggle] = useState(false)
   const s = r.summary[split],
@@ -343,6 +345,7 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
   const field = [
     '1a8b4c9bd18a565d3229402775cb4d15feece2c2a74efbf50d4f4c83c2c7494a',
     '71d79641e6144b0a7a9e1a455c3be01e63c4b5e6c34688743dc053735f896d9d',
+    'ed45b772647c3faacfc4d750fff3e42a167f7c62cd5fd1b72a316535aeb8e4d0',
   ].includes(r.dataset_sha256)
   const delta = r.comparison?.groups[split]?.recall5
   const en = (c: Case) =>
@@ -350,7 +353,7 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
   const visible = r.cases.filter(
     (c) =>
       c.split === split &&
-      (!misses || c.predicted !== c.route || c.runs[key]?.recall5 < 1) &&
+      (!misses || c.predicted !== c.route || c.runs[key]?.recall5 < 1 || (c.review && c.review.coverage !== 'full')) &&
       [c.id, c.question, en(c), c.route, ...c.targets, ...c.targets.map((v) => v.replaceAll('_', ' '))]
         .join(' ')
         .toLowerCase()
@@ -371,7 +374,8 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
     chat: t('Chat', 'Чат'),
     reddit: 'Reddit',
     holdout: t('Holdout', 'Контроль'),
-    fresh: t('Fresh', 'Новые'),
+    fresh: 'Reddit 1.3',
+    unseen: 'Reddit 1.4',
   }
   const pct = (n: number) => fmt(n * 100, 1) + '%'
   return (
@@ -436,6 +440,11 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
             <br />
           </>
         )}
+        {s.reviewed && <>
+          {t('Enough evidence in five excerpts', 'Достаточно данных в пяти фрагментах')}{' '}
+          <b>{s.sufficient} / {s.reviewed}</b> · {t('Reviewed cases', 'Проверенные вопросы')}
+          <br />
+        </>}
         {t('Correct first action', 'Правильно выбрано первое действие')} <b>{pct(s.route_accuracy)}</b> ·{' '}
         {t('Cases scored using', 'Метод для примеров')} {names[key]}
       </p>
@@ -479,6 +488,12 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
             {t('First action', 'Первое действие')} — {label(c.predicted)}. {t('Expected', 'Ожидалось')} —{' '}
             {label(c.route)}.
           </p>
+          {c.review && (
+            <p>
+              <b>{c.review.coverage === 'full' ? t('Sufficient', 'Достаточно') : t('Evidence gap', 'Не хватает данных')}</b>
+              {' · '}{c.review.reviewer} — {language === 'en' ? c.review.en : c.review.ru}
+            </p>
+          )}
           {c.targets.length > 0 && <b>{c.targets.join(' + ')}</b>}
           {Object.entries(c.runs).map(([name, v]) => (
             <p key={name}>

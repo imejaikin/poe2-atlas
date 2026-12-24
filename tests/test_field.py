@@ -11,10 +11,13 @@ from poe2_atlas import evaluation as ev, retrieval, routing
 class Field(unittest.TestCase):
     def test_cohorts_and_privacy(self):
         rows = ev.field_cases()
-        self.assertEqual(len(rows),192)
+        self.assertEqual(len(rows),232)
         self.assertEqual(sum(r["split"]=="holdout" for r in rows),20)
         self.assertEqual(sum(r["split"]=="reddit" for r in rows),100)
         self.assertEqual(sum(r["split"]=="fresh" for r in rows),36)
+        new = [r for r in rows if r["split"]=="unseen"]
+        self.assertEqual(len(new),40)
+        self.assertTrue(all(r["targets"] for r in new))
         for row in rows:
             self.assertNotRegex(row["question"], r"https?://|@|[\\/]|#\d{4}|(?i:steam|account|password)")
         with self.assertRaisesRegex(ValueError,"profile local"):
@@ -26,6 +29,44 @@ class Field(unittest.TestCase):
             p.write_text(ev.FIELD.read_text("utf8").replace("www.reddit.com","example.org",1),"utf8")
             with self.assertRaisesRegex(ValueError,"discussion"):
                 ev.field_cases(p)
+
+    def test_unrounded_gate(self):
+        report = {"profile":"local", "summary":{"unseen":{}}, "cases":[
+            dict(split="unseen", targets=["t"], runs={"guided":{"recall5":0.94999}})]}
+        for minimum in (0.95, float('nan'), 1.1, -0.01):
+            with self.assertRaises(ValueError):
+                ev.check_recall(report, minimum)
+        ev.check_recall(report, 0.94)
+        report["summary"]["empty"] = {}
+        with self.assertRaisesRegex(ValueError, "No ranked"):
+            ev.check_recall(report, 0.5)
+
+    def test_passage_reviews_are_bound_to_actual_excerpts(self):
+        row = dict(id="N001",split="unseen",passage_sha256=ev.passage_digest("ask",["a","b"]))
+        report = {"summary":{"unseen":{}}, "cases":[row]}
+        with tempfile.TemporaryDirectory() as tmp:
+            tsv = Path(tmp)/"review.tsv"
+            line = "N001\t" + row["passage_sha256"] + "\tAI\tpartial\tGap\tПробел\n"
+            head = "id\tsha256\treviewer\tcoverage\ten\tru\n"
+            tsv.write_text(head + line, "utf8")
+            ev.attach_review(report, tsv)
+            self.assertEqual(report["summary"]["unseen"],dict(reviewed=1,sufficient=0))
+            row["passage_sha256"] = ev.passage_digest("ask",["b","a"])
+            with self.assertRaisesRegex(ValueError,"stale"):
+                ev.attach_review(report, tsv)
+            tsv.write_text(head + line*2,"utf8")
+            with self.assertRaisesRegex(ValueError,"duplicate"):
+                ev.attach_review(report, tsv)
+
+    def test_scoped_glossary(self):
+        terms = ["enemy stun threshold","player stun threshold","energy shield recharge",
+                 "socket bound augments","pierce"]
+        names = {name:{"mechanic":i} for i,name in enumerate(terms)}
+        for query, expected in (("enemy stun threshold",{0}),("my stun threshold",{1}),
+                                ("stun threshold",{0,1}),("порог оглушения босса",{0}),
+                                ("can i remove a rune",{3}),("why does es recharge stop",{2}),
+                                ("arrows go through monsters",{4})):
+            self.assertEqual(retrieval.scoped_terms(retrieval.reference_terms(query),names), expected)
 
     def test_paired_runs(self):
         a = ev.evaluate(split="diagnostic")

@@ -1,3 +1,10 @@
+# PoE2 Atlas 1.4.0
+
+- Search distinguishes player and enemy thresholds, handles shorthand and linked mechanics, and limits repeated support tiers. Recall@5 on the previous 36 questions rose from 88.89% to 100%.
+- Both rankers found all labelled pages on 40 new Reddit questions. AI review found enough evidence in 32 of 40 cases. Download field.html to inspect all eight gaps offline.
+- Use `eval --suite field --profile local --split unseen --min-recall5 0.95` to enforce the target. Passage reviews are bound to the exact excerpts.
+- Verify citations with `rag --page ... --quote ...`. Compare model responses with direct excerpts using the answers command. Local routing raised the focused 9B audit from 9 to 16 passes out of 26. Both runs passed 9 of 19 factual tasks.
+
 # PoE2 Atlas 1.3.0
 
 - Compare two local reference indexes with `eval --profile local --suite field --previous-index before.sqlite --out build/comparison`. The two runs share the ranker and question set.

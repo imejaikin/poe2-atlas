@@ -55,6 +55,33 @@ class Answers(unittest.TestCase):
         self.claim["quote"]="Costs thirty mana."
         self.assertEqual(self.score()[0]["counts"]["missing_in_index"],1)
 
+    def test_semantics_and_provenance_are_separate(self):
+        self.claim["page"] = "Bad_link"
+        self.review["run_sha256"] = self.score()[1]["run_sha256"]
+        result = self.score(self.review)[0]
+        self.assertEqual(result["accuracy"],0.5)
+        self.assertEqual(result["semantic_accuracy"],1.0)
+        self.assertEqual(result["claim_precision"],1.0)
+        self.assertIsNone(self.score()[0]["claim_precision"])
+        self.review["reviews"]["one"].update(verdicts=["insufficient"])
+        self.assertEqual(self.score(self.review)[0]["claim_precision"],0)
+
+    def test_citation_is_scoped_to_returned_hits(self):
+        from poe2_atlas import service
+        def search(**kwargs):
+            return service.call("rag", {"query":"cost",**kwargs})["citation"]
+        with patch("poe2_atlas.rag.search", return_value={"hits":[{
+                "source":"https://poe2db.tw/us/Test", "evidence":"Cost is ten.",
+                "continuation":"Plus one charge."}]}) as fetch:
+            with self.assertRaises(ValueError):
+                search(page="Test")
+            fetch.assert_not_called()
+            self.assertEqual(search(page="Test", quote="PLUS  one charge.")["ranks"], [1])
+            self.assertEqual(search(page="Test", quote="Cost is zero.")["status"], "quote_missing")
+            self.assertEqual(search(page="Other", quote="Cost is ten.")["status"], "page_missing")
+            with self.assertRaises(ValueError):
+                search(page="Test", quote="x"*501)
+
     def test_incomplete_or_unreviewed_claims(self):
         item=self.review["reviews"]["one"]
         item["complete"]=False
@@ -78,6 +105,33 @@ class Answers(unittest.TestCase):
             p.write_text('{"one":1,"one":2}')
             with self.assertRaisesRegex(ValueError,"Duplicate"):
                 a.read(p)
+
+    def test_focused_adapter_routes_outside_model_and_checkpoints_guard(self):
+        calls = []
+        def fake(path,payload=None):
+            if path=="tags":
+                return dict(models=[dict(name="small:1",digest="abc",size=5000)])
+            if path=="show":
+                return dict(model_info={"family":"small"})
+            calls.append(payload["prompt"])
+            return dict(done=True,response=json.dumps(self.run_data["answers"]["one"]))
+        rows = [dict(id="one",question="Cost?"),dict(id="two",question="Current price?")]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(local, "request",side_effect=fake):
+            file = Path(tmp)/"focused.json"
+            with patch.object(a.routing, "route", side_effect=["rag","external"]), patch.object(
+                    a.retrieval, "search", return_value={"hits":[]}) as search:
+                packet = a.prepare(rows, Path(tmp), "guided", focused=True)
+                self.assertEqual(search.call_count,1)
+                self.assertEqual(search.call_args.kwargs["limit"],1)
+            local.generate("small:1",packet,file)
+            self.assertEqual(len(calls),1)
+            self.assertNotIn("guards",calls[0])
+            self.assertEqual(a.read(file)["answers"]["two"],dict(status="external",claims=[]))
+            self.run_data["answers"]["one"]["claims"] = []
+            rejected = Path(tmp)/"blank.json"
+            local.generate("small:1",packet,rejected)
+            self.assertEqual(a.read(rejected)["answers"]["one"]["status"],"unknown")
+            self.assertEqual(a.read(rejected.with_suffix(".rejected.json"))["one"]["status"],"answer")
 
     def test_local_adapter_resumes_without_exposing_labels(self):
         calls=[]

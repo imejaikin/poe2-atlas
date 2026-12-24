@@ -29,7 +29,7 @@ summary span{margin-left:8px}summary small{float:right}pre{white-space:pre-wrap;
 <h2>Case explorer</h2>
 <div class="filters"><input id="filter" type="search" aria-label="Search cases" placeholder="Search a question, action or reference…">
 <select id="method" aria-label="Method to inspect"></select>
-<select id="type" aria-label="Filter outcomes"><option value="all">All cases</option><option value="miss">Missing reference in top 5</option><option value="route">Wrong action</option><option value="changes">Changed first hit</option><option value="loss">Lower reciprocal rank</option></select>
+<select id="type" aria-label="Filter outcomes"><option value="all">All cases</option><option value="miss">Missing reference in top 5</option><option value="gap">Evidence gaps in reviewed cases</option><option value="route">Wrong action</option><option value="changes">Changed first hit</option><option value="loss">Lower reciprocal rank</option></select>
 <span id="count"></span></div>
 <div id="cases"></div>
 <footer>Page labels measure retrieval. First actions are rule-based suggestions. Neither score measures answer correctness or in-game DPS.
@@ -41,7 +41,7 @@ function add(parent,tag,text="",cls=""){const el=document.createElement(tag);el.
 const pct=n=>(100*n).toFixed(1)+"%", methods=Object.keys(data.warmup_ms);
 for(const name of methods)add($("method"),"option",name);
 $("method").value=methods.at(-1);
-let split=data.summary.test?"test":Object.keys(data.summary)[0];
+let split=data.summary.unseen?"unseen":data.summary.test?"test":Object.keys(data.summary)[0];
 $("profile").textContent=data.profile==="sample"?"SYNTHETIC CORPUS":"LOCAL INDEX";
 $("meta").textContent=data.index.site_version+"  /  "+data.index.chunks.toLocaleString("en")+" chunks  /  "+data.cases.length+" questions";
 const {cases,summary,...metadata}=data;$("metadata").textContent=JSON.stringify(metadata,null,2);
@@ -62,6 +62,7 @@ function render(){
  $("info").textContent+=" · "+label+" ("+paired.method+") · Hit@1 "+pct(previous.hit1)+" → "+pct(now.hit1)+" · Recall@5 "+pct(previous.recall5)+" → "+pct(now.recall5);
  }
  $("routes").textContent="First action accuracy "+pct(group.route_accuracy)+" across "+group.questions+" questions · "+group.unsafe_routes+" of "+group.guarded+" guard cases routed to a local answer";
+ if(group.reviewed)$("routes").textContent+=" · Sufficient evidence in five excerpts ("+(group.methods.guided?"guided":"lexical_guided")+") "+group.sufficient+"/"+group.reviewed+" reviewed";
  showCases()
 }
 function showCases(){
@@ -72,6 +73,7 @@ function showCases(){
  for(const x of cases){
  if(x.split!==split||![x.id,x.question,x.route,x.predicted,...x.targets].join(" ").toLowerCase().includes(q))continue;
  const m=x.runs[current], b=x.runs[baseline], wrong=x.predicted!==x.route;
+ if(type==="gap"&&(!x.review||x.review.coverage==="full"))continue;
  if(type==="route"&&!wrong||type==="miss"&&(!m||m.recall5===1)||type==="changes"&&m?.top[0]===b?.top[0]||type==="loss"&&(!m||m.mrr10>=b.mrr10))continue;
  const card=add(list,"details"), head=add(card,"summary");
  add(head,"small",m?"Recall@5  "+pct(m.recall5):"Action only",m&&m.recall5<1?"bad":"muted");
@@ -80,6 +82,7 @@ function showCases(){
  if(/^https:\/\/www\.reddit\.com\/r\/(?:pathofexile2|pathofexile2builds)\/comments\/[a-z0-9]+$/i.test(x.source||"")){
  const a=add(card,"a","Original discussion","ok");a.href=x.source;a.rel="noreferrer";a.target="_blank";
  }
+ if(x.review)add(card,"p",x.review.reviewer+" · "+(x.runs.guided?"guided":"lexical_guided")+" · "+x.review.coverage+" — "+x.review.en,x.review.coverage==="full"?"ok":"bad");
  if(m)add(card,"p","Expected pages · "+x.targets.join(" / "));
  for(const [name,v] of Object.entries(x.runs)){
  const p=add(card,"p");add(p,"b",name+" · ");

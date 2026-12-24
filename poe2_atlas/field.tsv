@@ -191,3 +191,43 @@ F033	fresh	fireflower-hit	paraphrase	rag	Fireflower Ignite	When playing a lich, 
 F034	fresh	poison-base	paraphrase	rag	Poison	Which parts of a physical and chaos hit determine the initial magnitude of poison?	https://www.reddit.com/r/pathofexile2builds/comments/1ys2qva
 F035	fresh	drill-hits	paraphrase	rag	Perforate	How often does the Final Drill part of Perforate hit?	https://www.reddit.com/r/pathofexile2builds/comments/1ymxoqh
 F036	fresh	mana-self	paraphrase	rag	Mind_Over_Matter	Can my own fire damage still kill me with Mind Over Matter?	https://www.reddit.com/r/PathOfExile2/comments/1yo40jb
+N001	unseen	gas-clouds	paraphrase	rag	Gas_Arrow Poison	Do overlapping Gas Arrow clouds apply poison separately?	https://www.reddit.com/r/pathofexile2builds/comments/1yrhdfg
+N002	unseen	final-attack	paraphrase	rag	Crescendo_I Rapid_Assault	What sort of final strike does Crescendo I require, and what kind of attack is Rapid Assault?	https://www.reddit.com/r/PathOfExile2/comments/1yrqeug
+N003	unseen	feral-amulet	paraphrase	rag	Nighthowl Feral	What does the Feral effect on Nighthowl allow me to wield while shifted?	https://www.reddit.com/r/PathOfExile2/comments/1ys69zb
+N004	unseen	stored-blood	paraphrase	rag	Blood_Reservoir Leech	How does Blood Reservoir store life recovered by leech?	https://www.reddit.com/r/pathofexile2builds/comments/1yok23s
+N005	unseen	herald-pops	paraphrase	rag	Herald_of_Ice Shatter	What needs to shatter for Herald of Ice to set off an explosion?	https://www.reddit.com/r/pathofexile2builds/comments/1ys0srs
+N006	unseen	electrocute-build	paraphrase	rag	Electrocution	What damage builds up electrocution and how long is a mob disabled?	https://www.reddit.com/r/pathofexile2builds/comments/1yp6ym1
+N007	unseen	rolling-miss	paraphrase	rag	Rolling_Slam	How are the two attacks of Rolling Slam supposed to hit a stationary boss?	https://www.reddit.com/r/PathOfExile2/comments/1ys7hpx
+N008	unseen	ice-arrow-cone	paraphrase	rag	Ice_Shot	What happens to the arrow from Ice Shot when it lands?	https://www.reddit.com/r/PathOfExile2/comments/1yr2q4x
+N009	unseen	spiral-pack	paraphrase	rag	Spiral_Volley	How does Spiral Volley cover a whole pack with arrows?	https://www.reddit.com/r/pathofexile2builds/comments/1ynikzl
+N010	unseen	magus-links	paraphrase	rag	Demon_Magus	What am I supposed to socket into Demon Magus so it actually does something?	https://www.reddit.com/r/pathofexile2builds/comments/1yqn50o
+N011	unseen	spectre-fodder	paraphrase	rag	Unearth Sacrifice	What does Unearth consume and what lets Sacrifice offer minions instead?	https://www.reddit.com/r/PathOfExile2/comments/1ynx21y
+N012	unseen	dagger-boss	paraphrase	rag	Winters_Bite Blade_of_Night	Which hits with Winter's Bite can impale a boss when using Blade of Night?	https://www.reddit.com/r/pathofexile2builds/comments/1yrcip5
+N013	unseen	shade-dash	paraphrase	rag	Shadow_Assault Impale	How do the shade attacks of Shadow Assault interact with impale extraction?	https://www.reddit.com/r/pathofexile2builds/comments/1ymvhhk
+N014	unseen	shard-coating	paraphrase	rag	Jagged_Edge	Where does Jagged Edge get its shards if I have no impales to pull out?	https://www.reddit.com/r/PathOfExile2/comments/1yrpcvb
+N015	unseen	extract-hit	paraphrase	rag	Impale Poison	If a poisoned enemy has an impale extracted, is that a separate hit for poison?	https://www.reddit.com/r/pathofexile2builds/comments/1yrq4nl
+N016	unseen	eclipse-refill	paraphrase	rag	Eclipse Darkness	What resource does Eclipse drain and how can I generate darkness again between packs?	https://www.reddit.com/r/pathofexile2builds/comments/1yolimw
+N017	unseen	reserve-helmet	paraphrase	rag	Spirit	What determines how much spirit I can reserve for persistent skills across weapon sets?	https://www.reddit.com/r/PathOfExile2/comments/1ys76pt
+N018	unseen	ice-ambush	paraphrase	rag	Blade_of_Night	What changes on Blade of Night when I open on a pack from stealth?	https://www.reddit.com/r/pathofexile2builds/comments/1ys4fwj
+N019	unseen	mark-burst	paraphrase	rag	Freezing_Mark	When is Freezing Mark supposed to activate on a boss?	https://www.reddit.com/r/PathOfExile2/comments/1ys3af7
+N020	unseen	embitter-hits	paraphrase	rag	Embitter	Does Embitter turn my whole hit cold or only the damage gained as extra?	https://www.reddit.com/r/pathofexile2builds/comments/1yqhpf7
+N021	unseen	shift-weapon	paraphrase	rag	Shapeshifting Talismans	How does shapeshifting work with talismans and the weapon I used in human form?	https://www.reddit.com/r/PathOfExile2/comments/1yn995r
+N022	unseen	totem-spells	paraphrase	rag	Spell_Totem	What can I socket in a spell totem for it to cast?	https://www.reddit.com/r/PathOfExile2/comments/1yonmm7
+N023	unseen	totem-retaliation	paraphrase	rag	Torchoak_Step Thorns	How does the thorns effect on Torchoak Step work for totems?	https://www.reddit.com/r/pathofexile2builds/comments/1yqfadf
+N024	unseen	discharge-sockets	paraphrase	rag	Elemental_Discharge	How is Elemental Discharge triggered by the skill it supports?	https://www.reddit.com/r/pathofexile2builds/comments/1yotx0g
+N025	unseen	crater-bear	paraphrase	rag	Crater Rampage	What does Crater spend on a slam and is Rampage a slam?	https://www.reddit.com/r/PathOfExile2/comments/1yqe542
+N026	unseen	es-recoup	paraphrase	rag	Scarred_Faith	How could Scarred Faith restore my energy shield if I never lost life?	https://www.reddit.com/r/PathOfExile2/comments/1yrn7sr
+N027	unseen	abrasion-bow	paraphrase	rag	Greater_Essence_of_Abrasion	What physical roll does Greater Essence of Abrasion guarantee on a bow?	https://www.reddit.com/r/PathOfExile2/comments/1yppvlv
+N028	unseen	ball-shock	paraphrase	rag	Ball_Lightning Shock	Does Ball Lightning have a special modifier to its chance to shock?	https://www.reddit.com/r/PathOfExile2/comments/1yo7pdz
+N029	unseen	sword-shock	paraphrase	rag	Blade_Conduit	What weapon does Blade Conduit need to apply shock?	https://www.reddit.com/r/pathofexile2builds/comments/1yq7nrj
+N030	unseen	crossbow-ammo	paraphrase	rag	Galvanic_Rounds Shockburst_Shards	Which fires chaining beams and which pulses against shocked targets, Galvanic Rounds or Shockburst Shards?	https://www.reddit.com/r/PathOfExile2/comments/1yr5wxh
+N031	unseen	aura-spread	paraphrase	rag	Blasphemy Contagion	Can Contagion spread curses applied as an aura through Blasphemy?	https://www.reddit.com/r/PathOfExile2/comments/1ypx8kv
+N032	unseen	double-curse	paraphrase	rag	Blasphemy Curses	If Blasphemy reserves spirit twice, what is my default curse limit?	https://www.reddit.com/r/PathOfExile2/comments/1yr6s59
+N033	unseen	bear-mitigation	paraphrase	rag	Armour	Why does the armour percentage look high but a big physical hit still hurts?	https://www.reddit.com/r/pathofexile2builds/comments/1ypdcmb
+N034	unseen	auto-ignite	paraphrase	rag	Radiant_Grief Ignite	What makes Radiant Grief ignite nearby enemies?	https://www.reddit.com/r/pathofexile2builds/comments/1yrod5i
+N035	unseen	resist-dot	paraphrase	rag	Elemental_Weakness Ignite	Does lowering resistance with Elemental Weakness change the base damage of ignite?	https://www.reddit.com/r/pathofexile2builds/comments/1yp9nj6
+N036	unseen	sword-swap	paraphrase	rag	Greentusk	What is the benefit of parrying with the Greentusk sword on swap?	https://www.reddit.com/r/PathOfExile2/comments/1yoy1o9
+N037	unseen	chain-kills	paraphrase	rag	Eviscerate	What keeps Eviscerate going on kills and what happens on just one target?	https://www.reddit.com/r/pathofexile2builds/comments/1yrtd44
+N038	unseen	rage-shield	paraphrase	rag	Convalescence Rage	What ends Convalescence and how does reaching maximum rage affect it?	https://www.reddit.com/r/PathOfExile2/comments/1yqecw6
+N039	unseen	resisted-leech	paraphrase	rag	Leech	How does a monster's resistance to leech affect how much health I get back?	https://www.reddit.com/r/PathOfExile2/comments/1yonie7
+N040	unseen	evade-roll	paraphrase	rag	Evasion Accuracy	Does the attacker's accuracy affect my real chance to evade or is it just my evasion rating?	https://www.reddit.com/r/pathofexile2builds/comments/1yqvcp2
