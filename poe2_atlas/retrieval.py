@@ -154,6 +154,47 @@ def entity_index(path, stamp):
     return names
 
 
+def reference_terms(q):
+    """Expand common query shorthand before dictionary lookup only."""
+    for pattern, text in (
+        (r"es", "energy shield"), (r"aoe", "area of effect"), (r"dot", "damage over time"),
+        (r"crit(?:s|ical strikes?)?", "critical hits"), (r"hp", "life"),
+        (r"mom", "mind over matter"), (r"ci", "chaos inoculation"),
+        (r"armors?", "armour"), (r"scepters?", "sceptres"),
+        (r"res(?:ists?)?", "resistances"), (r"phys", "physical"),
+        (r"bleeds?", "bleeding"), (r"pierc(?:es|ed|ing)", "pierce"),
+    ):
+        q = re.sub(r"\b(?:"+pattern+r")\b", text, q)
+    return q
+
+
+def scoped_terms(q, names):
+    """Prioritize the affected actor and the object being modified."""
+    titles = set()
+    if re.search(r"\bstun thresholds?\b|порог\w* оглушен", q):
+        enemy = re.search(r"\b(?:enem\w+|monster\w*|boss\w*|моб\w*|босс\w*|враг\w*|противник\w*)\b",q)
+        player = re.search(r"\b(?:my|player\w*|myself|your|мой|моего|персонаж\w*)\b",q)
+        if enemy or not player:
+            titles.add("enemy stun threshold")
+        if player or not enemy:
+            titles.add("player stun threshold")
+    if re.search(r"\b(?:runes?|augments?|soul cores?|рун\w*|ядр\w* душ\w*)\b",q) and re.search(
+            r"\b(?:bound|mov\w*|extract\w*|remov\w*|replac\w*|перен\w*|замен\w*|вытащ\w*|гнезд\w*)\b",q):
+        titles.update(("socket bound augments","augment"))
+    if re.search(r"\b(?:projectiles?|bolts?|shots?|arrows?|снаряд\w*|стрел\w*)\b",q):
+        if re.search(r"\b(?:pass\w* through|go\w* through|travel\w* through|насквозь)\b", q):
+            titles.add("pierce")
+        if re.search(r"\b(?:fire\w*|shoot\w*|attack\w*)\b", q) and re.search(r"\b(?:fast\w*|quick\w*|speed)\b",q):
+            titles.add("skill speed")
+    if "recharge" in q and "energy shield" in q:
+        titles.add("energy shield recharge")
+    if re.search(r"\b(?:poison|burning|bleeding|ignite|shock|freeze)\b", q):
+        # Distinguish a general ailment from a support bearing the same name.
+        if not re.search(r"\b(?:support|gem|tier)\b", q):
+            titles.update({"poison","burning","bleeding","ignite","shock","freeze"} & set(q.split()))
+    return {names[t]["mechanic"] for t in titles if "mechanic" in names.get(t,{})}
+
+
 def mentions(index, normalized, kind):
     """Longest non-overlapping entity spans. Keep ties between document kinds."""
     names = entity_index(index, index.stat().st_mtime_ns)
@@ -234,15 +275,22 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         words=list(dict.fromkeys(w for w in (q+" "+" ".join(sorted(translated|intent)).lower()).split() if w not in STOP and len(w)>1))
         guided = mode in ("guided", "lexical_guided")
         hints = routing.hints(query) if guided else (None, None, set())
-        entities = mentions(index, routing.expand(q), kind) if guided else set()
+        expanded = routing.expand(q) if guided else q
+        entities = mentions(index, expanded, kind) if guided else set()
+        normalized = reference_terms(expanded) if guided else q
+        if normalized != expanded:
+            entities.update(mentions(index, normalized, kind))
+        normalized_words = set(normalized.split())
         socket_count = routing.socket_count(q) if guided else None
         if socket_count:
             words = ["support", "gem", "sockets", *words]
         # A translated mechanic may not appear in either top-120 pool.
-        mechanics, related, variants = set(), set(), set()
+        mechanics, related, variants, scoped = set(), set(), set(), set()
+        linked_terms = set()
         if guided and kind in (None, "mechanic"):
             names = entity_index(index, index.stat().st_mtime_ns)
-            variants = mechanic_matches(names, q, translated)
+            variants = mechanic_matches(names, normalized, translated)
+            scoped = scoped_terms(normalized, names)
             for term in translated:
                 title = {"Dagger": "Daggers", "Extract": "Extraction"}.get(term,term)
                 doc = names.get(canonical(title), {}).get("mechanic")
@@ -250,13 +298,20 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                     mechanics.add(doc)
             # One hop into definition text, including resources used by named mechanics.
             # Do not recursively expand, or bypass a requested document type.
-            # Avoid expanding a second time from inferred spelling variants.
-            seeds = entities
+            # Include the parent definition when interpreting summoned units.
+            seeds = entities | (variants & {names.get("minions",{}).get("mechanic")})
             if seeds and kind is None:
                 placeholders = ",".join("?" * len(seeds))
                 for body, in db.execute(
-                        f"SELECT body FROM docs WHERE kind IN ('skill','support','unique','currency','keystone','mechanic') AND id IN ({placeholders})",
+                        f"SELECT body FROM docs WHERE kind IN ('skill','support','unique','currency','keystone','mechanic','passive','ascendancy','augment') AND id IN ({placeholders})",
                         tuple(seeds)):
+                    # Compound definitions are often only implied by the named entity.
+                    # Require overlap with the question to avoid expanding generic tags.
+                    for match in re.finditer(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+){1,3}\b",body):
+                        phrase = canonical(match[0])
+                        hit = names.get(phrase,{}).get("mechanic")
+                        if hit and set(phrase.split()) & normalized_words:
+                            linked_terms.add(hit)
                     for term, title in (("Accuracy","accuracy"), ("Trigger","triggered skills"),
                                         ("Corrupt","corrupted items"), ("Wither","withered")):
                         if term in body[:260] and "mechanic" in names.get(title,{}):
@@ -270,7 +325,7 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         lexical = {} if mode == "dense" else lexical_ranks(db, words, kind)
         question = query+" / "+q+" "+expansion if expansion or q!=canonical(query) else query
         semantic = {} if mode in ("bm25", "lexical_guided") else vector_ranks(db, question, kind, index)
-        ids=set(semantic)|set(lexical)|entities|mechanics|related|variants
+        ids=set(semantic)|set(lexical)|entities|mechanics|related|variants|scoped|linked_terms
         if socket_count and kind in (None, "currency"):
             ids.update(list(lexical_ranks(db, words, "currency"))[:30])
         # A soft kind preference cannot rescue a relevant document outside the
@@ -311,6 +366,10 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                         score += .095
                         if r["kind"] == "keystone":
                             score += .09
+                if i in scoped:
+                    score += .22 if i not in entities else .06
+                if i in linked_terms and i not in entities:
+                    score += .20
                 if i in variants and i not in entities and not hints[0]:
                     score += .175 if en not in {word+"s" for word in words} else .095
                 # Do not reward the same mechanical term twice (exact and translated).
@@ -327,6 +386,7 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
         result=[]
         seen=set()
         excluded = 0
+        tiers = set()
         pages = dict(db.execute("SELECT page,fetched FROM source WHERE lang='us'"))
         for _,r in sorted(hits,key=lambda x:(-x[0],x[1]["id"])):
             key=(r["name"],r["slug"]) if r["kind"]!="modifier" else (r["name"],r["body"])
@@ -338,6 +398,13 @@ def search(query,kind=None,limit=4,index=knowledge.INDEX,*,mode="guided",since=N
                 if date is None or date < cutoff:
                     excluded += 1
                     continue
+            if guided and not kind and r["kind"]=="support":
+                title = canonical(r["name"])
+                family = re.sub(r" (?:i|ii|iii|iv|v)$", "", title)
+                if family != title and " "+title+" " not in " "+expanded+" ":
+                    if family in tiers:
+                        continue
+                    tiers.add(family)
             seen.add(key)
             entry=evidence(r)
             entry["catalogue"] = {"page": r["page"], "cached": fetched}
