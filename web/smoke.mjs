@@ -110,6 +110,10 @@ try {
     await navigate('Evaluation')
     const field = (await button('Chat').count()) > 0
     if (field) {
+      if (await button('Fresh').count()) {
+        await button('Fresh').click()
+        assert.equal(await page.locator('summary').count(), 36)
+      }
       await button('Holdout').click()
       assert.equal(await page.locator('summary').count(), 20)
       await page.locator('summary').first().click()

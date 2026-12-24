@@ -45,13 +45,50 @@ def read(path):
         return header,result
 
 
+# A note can support a particular transition, never an entire crawl.
+# Keep these rules independent of the site's version badge and timestamps.
+_NOTES = {
+    ("unique", "Winters_Bite", "Unique_item"): (
+        "freezes targets with opening blows", "freezes targets with opening blows, no more than once per enemy",
+        "Guaranteed freeze is limited to once per enemy.",
+        "Гарантированная заморозка срабатывает один раз на каждого врага."),
+    ("mechanic", "Traps", "Keywords"): (
+        "your trap limit is 5 traps", "your trap limit is 7 traps",
+        "The base trap limit increased from five to seven.",
+        "Базовый лимит ловушек вырос с пяти до семи."),
+    ("support", "Multitrap", "Support_Gems"): (
+        "each trap thrown spends a cooldown use", "one less cooldown use",
+        "Multitrap now reduces the available cooldown uses by one.",
+        "Multitrap уменьшает число доступных использований на одно."),
+    ("skill", "Contagion", "Skill_Gems"): (
+        "spread to one target in range", "spread to a fixed number of targets",
+        "Poison can now spread to multiple targets.",
+        "Яд теперь может распространяться на несколько целей."),
+}
+
+
+def patch_match(key, old, new):
+    kind,slug,_,page = key
+    rule = _NOTES.get((kind,slug,page))
+    if not rule:
+        return None
+    prior,current,en,ru = rule
+    left,right = (" ".join(parts).casefold() for parts in (old,new))
+    if prior not in left or current in left or current not in right:
+        return None
+    if prior not in current and prior in right:
+        return None
+    return dict(patch="1.0.1", en=en, ru=ru,
+                url="https://pathofexile2.com/ru/community/post/24252")
+
+
 def compare(before: Path, after: Path, query="", limit=30):
     if not 1 <= limit <= 100:
         raise ValueError("Use a limit of 1–100.")
     left,a = read(before)
     right,b = read(after)
     counts = dict(added=0,removed=0,changed=0)
-    rows = []
+    matched, other = [], []
     for key in sorted(a.keys() | b.keys()):
         if query.casefold() not in " ".join(key).casefold():
             continue
@@ -61,12 +98,14 @@ def compare(before: Path, after: Path, query="", limit=30):
             continue
         status = "added" if not old else "removed" if not new else "changed"
         counts[status] += 1
-        if len(rows) < limit:
+        note = patch_match(key,old,new) if status == "changed" else None
+        if note or len(other) < limit:
             kind,slug,name,page = key
             delta = [v for v in difflib.unified_diff(old,new,n=0,lineterm="") if v.startswith(("+","-"))][2:]
-            rows.append(dict(kind=kind,slug=slug,name=name,page=page,status=status,
+            (matched if note else other).append(dict(note=note,kind=kind,slug=slug,name=name,page=page,status=status,
                              source=retrieval.url(slug),old_cache=old_date,new_cache=new_date,
                              lines=delta[:6],truncated=len(delta)>6))
-    return dict(before=left,after=right,counts=counts,changes=rows,
+    rows = (matched + other)[:limit]
+    return dict(before=left,after=right,counts=counts,changes=rows,patch_matches=len(matched),
                 truncated=sum(counts.values())>len(rows),
                 scope="Local text changes only. Coverage, wording and chunk boundaries can change without a game patch.")

@@ -1,10 +1,12 @@
 # Retrieval and answer evaluation
 
+This is the 1.2 experiment. See [the 1.3 study](patch-study.md) for updated labels and the fresh cohort.
+
 Can Atlas find the right mechanic when a question names both a skill and an item? We compared the 1.0.1 and 1.2.0 guided rankers on the same local PoE2DB snapshot. **The gains on questions used during development did not carry over to the small held-out set.** One new query placed the wrong skill first.
 
 ## Questions and labels
 
-The [original table](../poe2_atlas/questions.tsv) keeps its 76 chat questions and four diagnostic probes. The [field table](../poe2_atlas/field.tsv) adds 36 anonymized, context-reconstructed questions and 110 English questions adapted from different public Reddit threads. There are 222 questions derived from discussions, plus the four probes. These are curated tasks. Several item questions reconstruct information from surrounding messages. Some scenarios overlap with earlier questions.
+The [original table](../poe2_atlas/questions.tsv) keeps its 76 chat questions and four diagnostic probes. The [field table](https://github.com/imejaikin/poe2-atlas/blob/v1.2.0/poe2_atlas/field.tsv) adds 36 anonymized, context-reconstructed questions and 110 English questions adapted from different public Reddit threads. There are 222 questions derived from discussions, plus the four probes. These are curated tasks. Several item questions reconstruct information from surrounding messages. Some scenarios overlap with earlier questions.
 
 Each Reddit row links to its source. For example, the [Armour Break discussion](https://www.reddit.com/r/PathOfExile2/comments/1yqc0of) asks whether an attack needs an existing source of armour break. The [Tempest Bell discussion](https://www.reddit.com/r/PathOfExile2/comments/1tqortp) concerns which weapon supplies the damage after a swap. We kept the intent, rephrased it and sometimes made an implicit skill explicit. No post bodies, answers, usernames or character exports are included. Thread age and game versions vary. Community replies are excluded from the reference index and answer key.
 

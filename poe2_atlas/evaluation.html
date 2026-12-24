@@ -10,7 +10,7 @@ small,footer,.muted{color:#a6b6c8}header{font-weight:700;letter-spacing:2px;colo
 h1{font-size:clamp(28px,5vw,46px);margin:24px 0 0;letter-spacing:-.04em}h2{font-size:21px;margin:26px 0 12px}
 p{margin:5px 0 14px}button,input,select{font:inherit;border:1px solid #415064;background:#1a2532;color:inherit;padding:8px 14px;border-radius:6px;max-width:100%}
 button,select,summary{cursor:pointer}button[aria-pressed=true]{background:#75ddcd;color:#0c2222;border-color:#75ddcd}
-nav{display:flex;gap:8px}article,details{border:1px solid #334254;border-radius:10px;background:#17202c}
+nav{display:flex;gap:8px;flex-wrap:wrap}article,details{border:1px solid #334254;border-radius:10px;background:#17202c}
 article{overflow:auto;padding:8px 16px}table{width:100%;border-collapse:collapse;min-width:665px;text-align:right;font-variant-numeric:tabular-nums}
 td,th{padding:12px;border-bottom:1px solid #303d4e}th{font-weight:500;color:#afbdd0}td:first-child,th:first-child{text-align:left}
 tr:last-child td{border:0}.bar{background-color:#2b3849;display:inline-block;width:90px;height:7px;margin-left:10px;border-radius:2px}
@@ -56,6 +56,11 @@ function render(){
  add(add(cell,"span","","bar"),"i").style.width=pct(v.recall5);
  add(tr,"td",v.mrr10.toFixed(3));for(const key of ["p50_ms","p95_ms"])add(tr,"td",v[key].toFixed(1)+" ms")}
  $("info").textContent=group.ranked+" ranked questions · one warm run per case · "+(split==="diagnostic"?"known development probes, reported separately":"reference pages deduplicated by slug");
+ const paired=data.comparison, previous=paired?.previous_summary?.[split]?.methods?.[paired.method];
+ if(previous){
+ const now=group.methods[paired.method], label=paired.axis==="corpus"?"Index change":"Ranking change";
+ $("info").textContent+=" · "+label+" ("+paired.method+") · Hit@1 "+pct(previous.hit1)+" → "+pct(now.hit1)+" · Recall@5 "+pct(previous.recall5)+" → "+pct(now.recall5);
+ }
  $("routes").textContent="First action accuracy "+pct(group.route_accuracy)+" across "+group.questions+" questions · "+group.unsafe_routes+" of "+group.guarded+" guard cases routed to a local answer";
  showCases()
 }
@@ -72,6 +77,9 @@ function showCases(){
  add(head,"small",m?"Recall@5  "+pct(m.recall5):"Action only",m&&m.recall5<1?"bad":"muted");
  add(head,"span",x.id+"   "+x.question);
  add(card,"p",x.family+" · "+x.origin+" · predicted "+x.predicted+" / expected "+x.route,wrong?"bad":"muted");
+ if(/^https:\/\/www\.reddit\.com\/r\/(?:pathofexile2|pathofexile2builds)\/comments\/[a-z0-9]+$/i.test(x.source||"")){
+ const a=add(card,"a","Original discussion","ok");a.href=x.source;a.rel="noreferrer";a.target="_blank";
+ }
  if(m)add(card,"p","Expected pages · "+x.targets.join(" / "));
  for(const [name,v] of Object.entries(x.runs)){
  const p=add(card,"p");add(p,"b",name+" · ");

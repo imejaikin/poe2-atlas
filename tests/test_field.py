@@ -11,9 +11,10 @@ from poe2_atlas import evaluation as ev, retrieval, routing
 class Field(unittest.TestCase):
     def test_cohorts_and_privacy(self):
         rows = ev.field_cases()
-        self.assertEqual(len(rows),146)
+        self.assertEqual(len(rows),192)
         self.assertEqual(sum(r["split"]=="holdout" for r in rows),20)
-        self.assertEqual(sum(r["split"]=="reddit" for r in rows),90)
+        self.assertEqual(sum(r["split"]=="reddit" for r in rows),100)
+        self.assertEqual(sum(r["split"]=="fresh" for r in rows),36)
         for row in rows:
             self.assertNotRegex(row["question"], r"https?://|@|[\\/]|#\d{4}|(?i:steam|account|password)")
         with self.assertRaisesRegex(ValueError,"profile local"):
@@ -40,6 +41,25 @@ class Field(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"labels"):
             ev.paired(a,b)
 
+    def test_corpus_pair_holds_ranker_fixed(self):
+        a = ev.evaluate(split="diagnostic")
+        b = deepcopy(a)
+        b["corpus_sha256"] = "new"
+        pair = ev.paired(a,b,compare_indexes=True)
+        self.assertEqual(pair["axis"],"corpus")
+        self.assertEqual(pair["previous_corpus"],a["corpus_sha256"])
+        b["ranker_sha256"] = "other"
+        with self.assertRaisesRegex(ValueError,"ranker_sha256"):
+            ev.paired(a,b,compare_indexes=True)
+        with self.assertRaisesRegex(ValueError,"profile local"):
+            ev.evaluate(index_path=Path("unused"))
+
+    def test_mechanics_only_resolve_dictionary_titles(self):
+        names = {"waystones":{"mechanic":1}, "sanctified items":{"mechanic":2},
+                 "critical hits":{"mechanic":3}, "energy shield recharge":{"passive":4}}
+        self.assertEqual(retrieval.mechanic_matches(names,"sanctifying a waystone", set()),{1,2})
+        self.assertEqual(retrieval.mechanic_matches(names,"es recharge", {"Critical"}),{3})
+
     def test_entities_are_index_derived(self):
         with ev.corpus("sample") as path, closing(sqlite3.connect(path)) as db:
             for i, (name,kind) in enumerate([("Arc","skill"),("Flux Rune","augment"),
@@ -61,7 +81,8 @@ class Field(unittest.TestCase):
 
     @unittest.skipUnless(ev.knowledge.INDEX.is_file(),"Local reference corpus required")
     def test_specific_entities_precede_broader_terms(self):
-        for question, slug in [("Does Arc chain to nearby targets?", "Arc"),
+        for question, slug in [("Why does my maul need strength with Giant's Blood?", "Giants_Blood"),
+                               ("Does Arc chain to nearby targets?", "Arc"),
                                ("Что даёт Soul Core of Tacati в броне?", "Soul_Core_of_Tacati"),
                                ("What does Blasphemy do with curses?", "Blasphemy")]:
             result = retrieval.search(question,mode="lexical_guided")

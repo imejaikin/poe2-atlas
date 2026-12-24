@@ -17,7 +17,7 @@ from . import knowledge, retrieval, routing, service
 QUESTIONS = Path(__file__).with_name("questions.tsv")
 SAMPLE = QUESTIONS.with_name("sample.tsv")
 FIELD = QUESTIONS.with_name("field.tsv")
-FIELD_SPLITS = ("chat", "reddit", "holdout")
+FIELD_SPLITS = ("chat", "reddit", "holdout", "fresh")
 SPLITS = ("dev", "test", "diagnostic")
 MODES = {
     "sample": ("bm25", "lexical_guided"),
@@ -78,7 +78,7 @@ def field_cases(path=FIELD):
         if row["route"] not in {*service.TOOLS, "external", "clarify"}:
             raise ValueError("Invalid field route")
         link = row["source"]
-        if row["split"] in ("reddit", "holdout"):
+        if row["split"] in ("reddit", "holdout", "fresh"):
             if row["origin"] != "paraphrase" or link in links or not re.fullmatch(
                     r"https://www\.reddit\.com/r/(?:pathofexile2|pathofexile2builds)/comments/[a-z0-9]+", link, re.I):
                 raise ValueError("Invalid or repeated discussion link")
@@ -91,17 +91,20 @@ def field_cases(path=FIELD):
             raise ValueError("Invalid field labels")
     if not rows:
         raise ValueError("Empty field corpus")
-    held = {r["family"] for r in rows if r["split"]=="holdout"}
-    if any(r["family"] in held and r["split"]!="holdout" for r in rows):
-        raise ValueError("Holdout family appears in the development cohorts")
+    for split in ("holdout","fresh"):
+        held = {r["family"] for r in rows if r["split"] == split}
+        if any(r["family"] in held and r["split"] != split for r in rows):
+            raise ValueError("Holdout family appears in another cohort")
     return rows
 
 
 @contextmanager
-def corpus(profile):
+def corpus(profile, index_path=None):
     if profile == "local":
-        yield knowledge.INDEX
+        yield index_path or knowledge.INDEX
         return
+    if index_path is not None:
+        raise ValueError("Use --profile local for index comparisons")
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "sample.sqlite"
         with closing(sqlite3.connect(path)) as db:
@@ -168,7 +171,7 @@ def summary(rows, modes):
     return result
 
 
-def evaluate(profile="sample", split="all", cross_encoder=False, suite="original"):
+def evaluate(profile="sample", split="all", cross_encoder=False, suite="original", index_path=None):
     if suite not in ("original", "field") or (suite == "field" and profile != "local"):
         raise ValueError("For field questions use --suite field --profile local.")
     field = suite == "field"
@@ -183,7 +186,7 @@ def evaluate(profile="sample", split="all", cross_encoder=False, suite="original
     rows = [r for r in (field_cases() if field else cases()) if split in ("all", r["split"])]
     if not rows:
         raise ValueError("No matching cases")
-    with corpus(profile) as index:
+    with corpus(profile, index_path) as index:
         with closing(knowledge.open_db(index)) as db:
             meta = knowledge.metadata(db)
             pages = {r[0] for r in db.execute("SELECT DISTINCT slug FROM docs")}
@@ -236,9 +239,12 @@ def save(report, folder):
                                        encoding="utf8")
 
 
-def paired(before, after):
-    """Require the same data, model and case labels before reporting changes."""
-    for key in ("profile", "dataset_sha256", "corpus_sha256"):
+def paired(before, after, *, compare_indexes=False):
+    """Change one variable at a time. Never relax the same-corpus baseline check."""
+    hold_fixed = "ranker_sha256" if compare_indexes else "corpus_sha256"
+    if not isinstance(before,dict) or not isinstance(before.get("index"),dict):
+        raise ValueError("Invalid baseline report")
+    for key in ("profile", "dataset_sha256", hold_fixed):
         if not before.get(key) or before[key] != after[key]:
             raise ValueError("Incompatible baseline: " + key)
     if before["index"].get("model") != after["index"].get("model"):
@@ -266,14 +272,23 @@ def paired(before, after):
                                     improved=[k for k,v in changes.items() if v>0],
                                     regressed=[k for k,v in changes.items() if v<0])
         delta[group] = diff
-    return dict(method=method, baseline=before.get("ranker_sha256"), groups=delta)
+    return dict(method=method, baseline=before.get("ranker_sha256"), groups=delta,
+                axis="corpus" if compare_indexes else "ranker",
+                previous_index=before["index"], previous_corpus=before["corpus_sha256"],
+                previous_missing=before["missing"], previous_summary=before["summary"])
 
 
 def run(args):
-    report = evaluate(args.profile, args.split, args.cross_encoder, args.suite)
+    params = (args.profile, args.split, args.cross_encoder, args.suite)
+    previous = evaluate(*params, args.previous_index) if args.previous_index else None
+    report = evaluate(*params, args.index)
+    if previous:
+        report["comparison"] = paired(previous, report, compare_indexes=True)
     if args.baseline:
         report["comparison"] = paired(json.loads(args.baseline.read_text("utf8")), report)
     if args.out:
+        if previous:
+            save(previous, args.out / "previous")
         save(report, args.out)
     print(json.dumps({k: v for k, v in report.items() if k != "cases"}, indent=2, ensure_ascii=False))
     if args.check:

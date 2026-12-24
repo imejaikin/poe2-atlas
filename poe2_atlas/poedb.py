@@ -231,6 +231,17 @@ def modifiers(doc,page):
                 yield (page,pool,group,affix,label,str(entry.get("Level","")),str(entry.get("DropChance","")),text)
 
 
+def latest_version(links):
+    """Use the highest version link, not the league countdown displayed first."""
+    versions = {}
+    for link in links:
+        slug = link.rsplit("/", 1)[-1]
+        match = re.fullmatch(r"Version_(\d+)\.(\d+)\.(\d+)([a-zA-Z]?)", slug)
+        if match:
+            versions[slug] = (*map(int, match.groups()[:3]), match[4].lower())
+    return max(versions, key=versions.get, default="unknown")
+
+
 def extract():
     # Keep one entry per distinct variant. Same URL can point to several skill parts.
     docs={}
@@ -249,9 +260,7 @@ def extract():
             sources.append((lang,page,datetime.fromtimestamp(f.stat().st_mtime).astimezone().isoformat(timespec="seconds"),
                             hashlib.sha256(f.read_bytes()).hexdigest()))
             if lang=="us" and page=="home":
-                versions=[x.get("href").split("/")[-1] for x in doc.xpath('//a[contains(@href,"Version_")]')]
-                if versions:
-                    yield "version",versions[0]
+                yield "version", latest_version(doc.xpath('//a[contains(@href,"Version_")]/@href'))
             if lang=="us" and (page in DETAIL or page in extra):
                 # Only a complete list permits a negative compatibility answer.
                 for label in ("Supported By","Supported Gem"):

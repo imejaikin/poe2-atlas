@@ -38,7 +38,9 @@ type Diff = {
   before: Snapshot
   after: Snapshot
   counts: Record<string, number>
+  patch_matches: number
   changes: {
+    note?: { patch: string; url: string; en: string; ru: string }
     name: string
     kind: string
     status: string
@@ -56,6 +58,7 @@ type Stats = {
     profile: string
     dataset_sha256: string
     comparison?: {
+      axis?: 'ranker' | 'corpus'
       groups: Record<string, { recall5?: { delta: number; improved: string[]; regressed: string[] } }>
     }
     index: { chunks: number; site_version: string }
@@ -337,7 +340,10 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
   const s = r.summary[split],
     key = s.methods.guided ? 'guided' : 'lexical_guided'
   const standard = r.dataset_sha256 === '7e3bced5b9461034336029d5c590339730b78d263403ce7e1effbbeaa7b0bcfd'
-  const field = r.dataset_sha256 === '1a8b4c9bd18a565d3229402775cb4d15feece2c2a74efbf50d4f4c83c2c7494a'
+  const field = [
+    '1a8b4c9bd18a565d3229402775cb4d15feece2c2a74efbf50d4f4c83c2c7494a',
+    '71d79641e6144b0a7a9e1a455c3be01e63c4b5e6c34688743dc053735f896d9d',
+  ].includes(r.dataset_sha256)
   const delta = r.comparison?.groups[split]?.recall5
   const en = (c: Case) =>
     field ? fieldText(c.id, c.question) : questionText(c.id, c.question, 'en', standard)
@@ -365,6 +371,7 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
     chat: t('Chat', 'Чат'),
     reddit: 'Reddit',
     holdout: t('Holdout', 'Контроль'),
+    fresh: t('Fresh', 'Новые'),
   }
   const pct = (n: number) => fmt(n * 100, 1) + '%'
   return (
@@ -415,6 +422,9 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
       <p className="caption">
         {delta && (
           <>
+            {r.comparison?.axis === 'corpus'
+              ? t('Index change', 'Смена индекса')
+              : t('Ranking change', 'Смена алгоритма')}{' · '}
             Recall@5{' '}
             <b>
               {delta.delta > 0 ? '+' : ''}
@@ -754,11 +764,25 @@ function Changes({ diff: d }: { diff?: Diff }) {
             'Показано 100 записей. Для поиска используй changes --query.',
           )}
       </p>
+      {d.patch_matches > 0 && (
+        <p className="caption">
+          {t('Changes matched to official notes', 'Совпадений с патчноутами')} · {d.patch_matches}
+        </p>
+      )}
       {d.changes.map((c, i) => (
         <details key={i}>
           <summary>
             {c.name} · {c.kind} · {names[c.status]}
+            {c.note && <em> · {t('Patch', 'Патч')} {c.note.patch}</em>}
           </summary>
+          {c.note && (
+            <p>
+              {t(c.note.en, c.note.ru)}{' '}
+              <a href={c.note.url} target="_blank" rel="noreferrer">
+                {t('Official notes', 'Патчноуты GGG')}
+              </a>
+            </p>
+          )}
           {c.lines.map((l, j) => (
             <p key={j} className={l.startsWith('+') ? 'hit' : ''}>
               {l}

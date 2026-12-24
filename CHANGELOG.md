@@ -1,3 +1,10 @@
+# PoE2 Atlas 1.3.0
+
+- Compare two local reference indexes with `eval --profile local --suite field --previous-index before.sqlite --out build/comparison`. The two runs share the ranker and question set.
+- Changes now highlights four transitions checked against the official 1.0.1 notes. The site label uses the newest version link, even when a league countdown appears first.
+- Added 46 questions from separate Reddit threads. Corrected nine reference labels for both rankers. On 36 fresh questions Hit@1 rose from 29/36 to 33/36. Recall@5 increased from 87.50% to 88.89%, with one regression on player stun threshold.
+- Download field.html for the ranking comparison or corpus.html for the index comparison. Both work offline.
+
 # PoE2 Atlas 1.2.0
 
 This release combines the 1.1 retrieval work and the 1.2 answer evaluation tools.
