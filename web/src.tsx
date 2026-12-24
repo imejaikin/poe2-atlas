@@ -336,7 +336,7 @@ function Graph({ personal, refresh }: { personal: boolean; refresh: () => void }
 function Evaluation({ report: r }: { report: Stats['report'] }) {
   const { t, fmt, language } = useText(),
     label = useLabel()
-  const [split, pick] = useState(r.summary.unseen ? 'unseen' : r.summary.test ? 'test' : Object.keys(r.summary)[0])
+  const [split, pick] = useState(r.summary.bilingual ? 'bilingual' : r.summary.unseen ? 'unseen' : r.summary.test ? 'test' : Object.keys(r.summary)[0])
   const [query, filter] = useState(''),
     [misses, toggle] = useState(false)
   const s = r.summary[split],
@@ -346,15 +346,17 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
     '1a8b4c9bd18a565d3229402775cb4d15feece2c2a74efbf50d4f4c83c2c7494a',
     '71d79641e6144b0a7a9e1a455c3be01e63c4b5e6c34688743dc053735f896d9d',
     'ed45b772647c3faacfc4d750fff3e42a167f7c62cd5fd1b72a316535aeb8e4d0',
+    'c362a4ce3a2b8c339e1e5fdb288da8b26128b8a13743f767edaab432a0683682',
   ].includes(r.dataset_sha256)
   const delta = r.comparison?.groups[split]?.recall5
   const en = (c: Case) =>
     field ? fieldText(c.id, c.question) : questionText(c.id, c.question, 'en', standard)
+  const ru = (c: Case) => field ? fieldText(c.id, c.question, 'ru') : c.question
   const visible = r.cases.filter(
     (c) =>
       c.split === split &&
       (!misses || c.predicted !== c.route || c.runs[key]?.recall5 < 1 || (c.review && c.review.coverage !== 'full')) &&
-      [c.id, c.question, en(c), c.route, ...c.targets, ...c.targets.map((v) => v.replaceAll('_', ' '))]
+      [c.id, c.question, en(c), ru(c), c.route, ...c.targets, ...c.targets.map((v) => v.replaceAll('_', ' '))]
         .join(' ')
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -376,6 +378,7 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
     holdout: t('Holdout', 'Контроль'),
     fresh: 'Reddit 1.3',
     unseen: 'Reddit 1.4',
+    bilingual: 'RU / EN 1.5',
   }
   const pct = (n: number) => fmt(n * 100, 1) + '%'
   return (
@@ -442,7 +445,7 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
         )}
         {s.reviewed && <>
           {t('Enough evidence in five excerpts', 'Достаточно данных в пяти фрагментах')}{' '}
-          <b>{s.sufficient} / {s.reviewed}</b> · {t('Reviewed cases', 'Проверенные вопросы')}
+          <b>{s.sufficient} / {s.reviewed}</b> · {t('Reviewed cases', 'Проверенные вопросы')} ({names[key]}{r.cases.find(c => c.split === split && c.review)?.review?.reviewer === 'Codex AI' ? ' · Codex AI' : ''})
           <br />
         </>}
         {t('Correct first action', 'Правильно выбрано первое действие')} <b>{pct(s.route_accuracy)}</b> ·{' '}
@@ -471,9 +474,9 @@ function Evaluation({ report: r }: { report: Stats['report'] }) {
       {visible.map((c) => (
         <details key={c.id}>
           <summary>
-            <em>{c.id}</em> {language === 'en' ? en(c) : c.question}
+            <em>{c.id}</em> {language === 'en' ? en(c) : ru(c)}
           </summary>
-          {language === 'en' && c.question !== en(c) && <p lang="ru">{c.question}</p>}
+          {c.question !== (language === 'en' ? en(c) : ru(c)) && <p lang={language === 'en' ? 'ru' : 'en'}>{c.question}</p>}
           {c.source &&
             /^https:\/\/www\.reddit\.com\/r\/(?:pathofexile2|pathofexile2builds)\/comments\/[a-z0-9]+$/i.test(
               c.source,

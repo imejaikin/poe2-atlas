@@ -231,3 +231,27 @@ N037	unseen	chain-kills	paraphrase	rag	Eviscerate	What keeps Eviscerate going on
 N038	unseen	rage-shield	paraphrase	rag	Convalescence Rage	What ends Convalescence and how does reaching maximum rage affect it?	https://www.reddit.com/r/PathOfExile2/comments/1yqecw6
 N039	unseen	resisted-leech	paraphrase	rag	Leech	How does a monster's resistance to leech affect how much health I get back?	https://www.reddit.com/r/PathOfExile2/comments/1yonie7
 N040	unseen	evade-roll	paraphrase	rag	Evasion Accuracy	Does the attacker's accuracy affect my real chance to evade or is it just my evasion rating?	https://www.reddit.com/r/pathofexile2builds/comments/1yqvcp2
+P001	bilingual	big-slam-mitigation	paraphrase	rag	Armour	Почему армор так мало режет урон от одного сильного физического удара?	https://www.reddit.com/r/PathOfExile2/comments/1ynnpt6
+P002	bilingual	torchoak-life	paraphrase	rag	Torchoak_Step	Which stat on my totems does Torchoak Step use to calculate damage?	https://www.reddit.com/r/pathofexile2builds/comments/1yjp8ie
+P003	bilingual	combo-prerequisite	paraphrase	rag	Combo Support_Gems	Можно ли поставить сап гем, требующий комбо, в умение, которое само его не набирает?	https://www.reddit.com/r/PathOfExile2/comments/1yoy0hp
+P004	bilingual	avoid-vs-reduce	paraphrase	rag	Evasion Armour	What does evasion do to an incoming attack compared with armour?	https://www.reddit.com/r/PathOfExile2/comments/1yo3dt3
+P005	bilingual	parry-hold	paraphrase	rag	Parry	Can I hold Parry or do I have to tap just before the hit?	https://www.reddit.com/r/PathOfExile2/comments/1yq6jqe
+P006	bilingual	bow-ice-herald	paraphrase	rag	Herald_of_Ice	Что должно случиться при ударе из лука, чтобы сработал ХоИ?	https://www.reddit.com/r/PathOfExile2/comments/1ys9958
+P007	bilingual	infusion-stock	paraphrase	rag	Elemental_Infusions	How many elemental infusions of each type can I normally hold?	https://www.reddit.com/r/PathOfExile2/comments/1ys9n9x
+P008	bilingual	storm-lord-ailment	paraphrase	rag	The_Storm_Lord	С The Storm Lord урон молнией всё ещё даёт шанс шока или копит другой эффект?	https://www.reddit.com/r/PathOfExile2/comments/1ym4qeo
+P009	bilingual	deadeye-ammunition	paraphrase	rag	Endless_Munitions Rapid_Shot	How does the extra projectile from Endless Munitions affect Rapid Shot?	https://www.reddit.com/r/PathOfExile2/comments/1yk0xhr
+P010	bilingual	mixed-army	paraphrase	rag	Minions Spirit	Как считается расход духа, если призвать несколько постоянных миньонов разных видов?	https://www.reddit.com/r/pathofexile2builds/comments/1ypi63a
+P011	bilingual	multiplayer-impales	paraphrase	rag	Impale	Can an ally extract my impales with their own attack hit?	https://www.reddit.com/r/PathOfExile2/comments/1yluysp
+P012	bilingual	impale-priority	paraphrase	rag	Impale	Если на цели несколько проколов, какой импейл вытащит удар?	https://www.reddit.com/r/PathOfExile2/comments/1yh7fqg
+P013	bilingual	reservation-newcomer	paraphrase	rag	Spirit	Why does turning on a persistent skill leave me with less Spirit for other skills?	https://www.reddit.com/r/pathofexile2builds/comments/1yls3r9
+P014	bilingual	bracer-freeze	paraphrase	rag	Blueflame_Bracers Frostflame	Как Frostflame с Blueflame Bracers помогает копить фриз?	https://www.reddit.com/r/pathofexile2builds/comments/1ykppz1
+P015	bilingual	frozen-weapon-stack	paraphrase	rag	Winters_Bite	How many impales does Winter’s Bite apply when hitting a frozen target?	https://www.reddit.com/r/PathOfExile2/comments/1yrxatk
+P016	bilingual	poison-critical-base	paraphrase	rag	Poison Critical_Hits	От чего считается урон яда и может ли крит усилить его через урон удара?	https://www.reddit.com/r/PathOfExile2/comments/1ylui2n
+P017	bilingual	duplicity-counter	paraphrase	rag	Duplicity	What triggers the counter when I channel Duplicity near a monster?	https://www.reddit.com/r/PathOfExile2/comments/1ynjvi7
+P018	bilingual	stun-charm-window	paraphrase	rag	Stone_Charm	На сколько секунд каменный чарм даёт иммунитет к стану и когда он включается?	https://www.reddit.com/r/PathOfExile2/comments/1ymvgeg
+P019	bilingual	curse-socket-type	paraphrase	rag	Contagion Blasphemy	Why can I socket curses in Blasphemy but not Contagion?	https://www.reddit.com/r/PathOfExile2/comments/1yp35nb
+P020	bilingual	leech-resist-monsters	paraphrase	rag	Life_Leech	Почему с одинакового удара лич хп может быть меньше на другом монстре?	https://www.reddit.com/r/PathOfExile2/comments/1yp43iq
+P021	bilingual	trade-screenshot	paraphrase	external		За сколько можно продать это на рынке?	https://www.reddit.com/r/PathOfExile2/comments/1ypo1o3
+P022	bilingual	missing-staff	paraphrase	clarify		Is this good?	https://www.reddit.com/r/PathOfExile2/comments/1yqpzsa
+P023	bilingual	missing-sheet	paraphrase	clarify		Что с этим?	https://www.reddit.com/r/PathOfExile2/comments/1yr4y5z
+P024	bilingual	patch-news	paraphrase	external		What changed in the new patch?	https://www.reddit.com/r/PathOfExile2/comments/1ys3g9q

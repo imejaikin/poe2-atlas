@@ -11,7 +11,8 @@ from poe2_atlas import evaluation as ev, retrieval, routing
 class Field(unittest.TestCase):
     def test_cohorts_and_privacy(self):
         rows = ev.field_cases()
-        self.assertEqual(len(rows),232)
+        self.assertEqual(len(rows),256)
+        self.assertEqual(sum(r["split"]=="bilingual" for r in rows),24)
         self.assertEqual(sum(r["split"]=="holdout" for r in rows),20)
         self.assertEqual(sum(r["split"]=="reddit" for r in rows),100)
         self.assertEqual(sum(r["split"]=="fresh" for r in rows),36)

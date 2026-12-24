@@ -12,10 +12,12 @@ KINDS=("skill","support","unique","passive","keystone","ascendancy","mechanic","
        "augment","currency","base","atlas","table","timeless")
 
 
-def checked_search(query, *, page=None, quote=None, **options):
+def checked_search(query, *, page=None, quote=None, claim=None, subject=None, **options):
     """Check only the visible results, respecting the same rank limit and freshness filter."""
     if (page is None) != (quote is None):
         raise ValueError("Supply both page and quote or neither.")
+    if (claim is not None and not quote) or (subject is not None and not claim):
+        raise ValueError("A claim needs a page and quote. A subject needs a claim.")
     result = search(query, **options)
     if quote is not None:
         from .audit import normal
@@ -27,6 +29,10 @@ def checked_search(query, *, page=None, quote=None, **options):
             "ranks": matches,
             "scope": "Text match ignoring case and whitespace. Verify meaning and conditions separately.",
         }
+        if claim and matches:
+            from .citations import inspect, named_subject
+            pages = [h["source"].rsplit("/", 1)[-1] for h in result["hits"]]
+            result["citation"]["warnings"] = inspect(claim, page, quote, subject or named_subject(claim, pages))
     return result
 
 

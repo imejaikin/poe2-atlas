@@ -1,0 +1,41 @@
+id	sha256	reviewer	coverage	en	ru
+N001	8e5a93620e8358a1223499292425111b38cd2714005cc25b03572c9cf3a5c8e2	Codex AI	full	One gas-cloud poison per target.	Один яд от облаков на цель.
+N002	43c287640d676aafcd99707da766c0124c07096800e8406343714e8d7ba709a9	Codex AI	full	Final Strike requirement and six stabs described. No observed compatibility claim.	Есть условие Final Strike и описание серии из шести ударов. Совместимость в игре не проверена.
+N003	0a16b156fca9fec176b4a3410d89e2120704dcb1d4893eac8b3639bc77931d08	Codex AI	full	Feral lists weapon types and the dual wield restriction.	Feral указывает тип оружия и запрет парного оружия.
+N004	04d51264a42f776feff2ac8f0e7c8348e2131ecab0f018caf69430516b73dae3	Codex AI	full	Storage depends on life recovered through leech.	Запас зависит от здоровья, восстановленного похищением.
+N005	125a9da43ad567952b0c7bbcf063dfc6ed66f62fbfb3b6f16a0b20e1582c30e7	Codex AI	full	Shatter and the non-Herald attack requirement are present.	Есть условия раскола и удара атакой вне вестника.
+N006	233e3de51d6a451aa25df2a8ba0a1914eadcc293412f6ffbbcf2282d9fe893ec	Codex AI	full	Eligible lightning hits and default duration.	Указаны подходящие удары молнией и базовая длительность.
+N007	49d1a56657b15cf82886ca55500c7b4b040035bd9b4ef597baf45db368fb6987	Codex AI	full	Both slam phases and forward motion are described. Collision bugs remain unverified.	Описаны оба удара и движение вперёд. Ошибки столкновений не проверены.
+N008	216c50643816d27ea39702cdc377b8da4c7ba518cc943469240b64fd846c16e2	Codex AI	full	The cone appears on impact.	Конус осколков возникает при попадании.
+N009	fe3b896d2572f4a2847e72b0d55162b87f9d1df76423be648646ef953e5aa4ed	Codex AI	full	Circular spread, targeting and charge effect are present.	Есть разброс по кругу, выбор целей и эффект зарядов.
+N010	ab8261511bff2eb017828d534c853d1ae5d2c285d881352f435e0dfa801acddc	Codex AI	full	Socketed spells are cast by the minion.	Приспешник применяет вставленные чары.
+N011	c6405dc98482b992333a8d23ef2aa530e8fb45c7b5a59fc138b83bb705c996af	Codex AI	full	Both corpse use and eligible minion substitution are covered.	Указаны расход тел и замена подходящими приспешниками.
+N012	4b1e0c06fe843d9f5838ed021bf40d123b7ee15a2133c236dbc7fd807be82b56	Codex AI	full	The weapon hit and frozen target conditions are explicit.	Указаны удар этим оружием и замороженная цель.
+N013	cdcec5f8b615c905114c7c56447ad1eec28c5ebd078ddfb739c7deb0d8ae5c94	Codex AI	full	Shade Dash hits are attacks. Apply the extraction rule only to hits that cannot impale. No claim about observed bugs.	Рывок тени наносит удары атакой. Извлечение возможно только для ударов, которые не могут наложить прокол. Баги не проверялись.
+N014	a924c180db4159a0b58911fc163da33e8c62f433973004bbf014ef245e081aec	Codex AI	full	Shards require extracting impales.	Для осколков нужно извлекать проколы.
+N015	fe1e0da5ce566b04a39bc8913a83d278eaee2c73735db44e5a9459342ccfd30a	Codex AI	full	Stored damage joins the hit. The poison eruption hits in an area. This distinction does not guarantee another poison proc.	Накопленный урон добавляется к удару. Взрыв яда поражает область отдельно. Новое отравление не гарантировано.
+N016	15ce843a26dff5f40c9eb08b4e2291bb5a7537ada133075e656689ff7476cc3b	Codex AI	full	Eclipse drains Darkness. Dark Fortune regenerates it for Assassins. Grim Bargain requires a critical hit.	Eclipse расходует тьму. У ассасина есть регенерация от Dark Fortune. Для Grim Bargain нужен крит.
+N017	be0424a41f05bb264d97d66417e09df00e6ba160a56b1019fc0b7419dfcd6cb7	Codex AI	full	Spirit differences between weapon sets are covered.	Указаны причины разницы духа между комплектами.
+N018	bac4aee375c87363b3bc222ef4c037ef3371b823bead90a8d2c770c417249ebb	Codex AI	full	The ambush dash and area change are described.	Описаны рывок и изменение области при атаке из засады.
+N019	e36f0d520ff0d250df866861ba982360f31aec6d1775bb6e66a385e687ed611f	Codex AI	full	Freezing the marked target activates the effect.	Эффект срабатывает при заморозке отмеченной цели.
+N020	5a38b4dc3f4f15bf1f8d2b5a748f5832ef91a497bc1d230558dfa5a5f7d21870	Codex AI	full	The modifier applies to damage gained as extra.	Модификатор относится к добавочному урону.
+N021	9ccb6a5c1f50ba68ed737ffa9d44e8cc5b237c609e38104e0620af45428dfc48	Codex AI	full	The active talisman sets the form. Swapping changes active items. Ordinary character stats still apply unless specified.	Форма зависит от активного талисмана. Смена комплекта меняет активные предметы. Обычные характеристики действуют с оговорёнными исключениями.
+N022	831b0852031935f77a4718428b226de7f136c0175d0191865c490495cc322689	Codex AI	full	Socketed spells and the cooldown restriction are covered.	Есть тип чар и ограничение по перезарядке.
+N023	b8521fa4b276aa3bbb1233bca8807656bbfd3ab1814d94b6857a0b38023ae95d	Codex AI	full	Fire thorns scale with maximum totem life.	Огненные шипы зависят от максимума здоровья тотема.
+N024	bafa17ac9575f17b1138562a9f9abde2168eb0be5559b311c2af22626a196236	Codex AI	full	The trigger requires consuming ignite.	Указан расход поджога для срабатывания.
+N025	f09c66cd7ad9408ebc0e0712434e5d88972d97a7249f08e2b7d2956e654e9de8	Codex AI	full	Endurance cost and Rampage slam tag are visible.	Есть расход заряда выносливости и метка Slam у Rampage.
+N026	78de92906ed81c2f771a536bdfd794525bf9a9c8da2912ad76570d95c5dbc347	Codex AI	full	Recovery uses prevented physical damage.	Восстановление зависит от предотвращённого физического урона.
+N027	b62508a16889d6d2e4da1026e373b0119fb0cfaee28c536ff76117d561aeed31	Codex AI	full	The correct bow damage range is present.	Есть диапазон физического урона для лука.
+N028	d670836e6b72d324a705024be7a7c7ab322dbb119e7c0836eeef548c70f2df64	Codex AI	full	The skill tooltip specifies a 500% more modifier to shock chance. This is a multiplier.	В описании умения есть множитель шанса шока 500% more.
+N029	597979a17c91256d9edbf015c405ac7400eee700f7cbd97af0296e7b24937b9c	Codex AI	full	Sword requirement and shocked ground are explicit.	Указаны меч и шокированная земля.
+N030	79c274445f9d330579d90b2dccdcf74e4715105bc87161849c5582d05d8a9e61	Codex AI	full	Both beam and pulse conditions are present.	Есть условия срабатывания лучей и импульсов.
+N031	d42c36fd15aa3247f703a31450b8d89bca92e7c1a6ba3651225e19eb51033b8c	Codex AI	partial	No explicit interaction between aura curses and spreading.	Перенос проклятий от ауры не подтверждён.
+N032	e9e87d2c8ca6fa684033e1c26167f41e6a5c616be2ced0da531dd3f52897e2ea	Codex AI	full	The default curse limit is stated.	Указан базовый лимит проклятий.
+N033	cf7d785302945ff4bd745508a6e07060b116a7219a7c6afea34db5339de59099	Codex AI	full	The explanation distinguishes small hits from large hits.	Объяснена разница между слабыми и сильными ударами.
+N034	fc9825e6750618981f6bcf080937d555753f058751b1d8ca09aed976ca123626	Codex AI	full	Radiance ties the ignition area to light radius.	Radiance связывает область поджога с радиусом света.
+N035	1d7a55cd78f7c4d6d4651365f9358ac33bb6751e72e8f3b19b9f223183cf477d	Codex AI	full	Target mitigation is excluded from base ignite. Distinguish the base from damage taken.	Снижение урона на цели не участвует в расчёте базы поджога. Полученный урон считается отдельно.
+N036	5fed0afdcc98dae09ea551c1ebbfe0bc2c8f1f4af7b0164c97facd669137c3de	Codex AI	full	The parried debuff extension is present.	Указано продление эффекта парирования.
+N037	bc172531eed4cfdef6e5385c329289fc3206a16ee4f6f183982513a73c750dce	Codex AI	full	Kill extension and charge cost are described.	Есть продление при убийстве и расход зарядов.
+N038	1cab3ce2ee22797a2388ee17fd00456889cf0cb6e9f70e0820ac69a41c7fc6b3	Codex AI	partial	Full shield is an end condition. A maximum rage interaction is unconfirmed.	Указано прекращение при полном щите. Влияние полной ярости не подтверждено.
+N039	8db14cb677735bff20876b4c8b71d8f4ca15da0153f59c472ae1b44a24518b16	Codex AI	full	Life leech explains how resistance reduces recovery.	Описано снижение восстановления из-за сопротивления похищению.
+N040	700ec359308e613bdb6ab2bd569147da655a5a9a083035abad194954c551a255	Codex AI	full	Attacker accuracy and defender evasion are linked.	Указана связь меткости атакующего с уклонением цели.

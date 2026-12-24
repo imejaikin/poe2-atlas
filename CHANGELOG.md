@@ -1,3 +1,10 @@
+# PoE2 Atlas 1.5.0
+
+- Guided search joins overlapping descriptions, selects skill details and retrieves resource sources. AI review found sufficient evidence for 38 of the previous 40 questions, up from 32.
+- On a separate set of 20 English and Russian questions, Recall@5 improved from 82.5% to 95%. Evidence was sufficient for 15. Four additional requests needing clarification or live information were routed correctly.
+- Build Lab opens the bilingual evaluation when available. Inspect both the translated question and the original. Download field.html for the offline report.
+- Use eval --export-passages to create a private review packet and --min-coverage to enforce complete reviews. Use rag --claim with --page and --quote to flag possible attribution, numeric range and condition errors. These warnings require review.
+
 # PoE2 Atlas 1.4.0
 
 - Search distinguishes player and enemy thresholds, handles shorthand and linked mechanics, and limits repeated support tiers. Recall@5 on the previous 36 questions rose from 88.89% to 100%.

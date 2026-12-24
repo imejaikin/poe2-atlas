@@ -160,6 +160,38 @@ What should I replace with the one I bought?
 Is Breaking Pin compatible with Ethereal Knives?
 Why does PoB flag attribute requirements on Herald of Ice, Herald of Ash and Herald of Thunder?`.split('\n')
 
-export function fieldText(id: string, original: string) {
+const bilingual: Record<string, string> = {
+  P001: 'Why does armour mitigate so little damage from one large physical hit?',
+  P002: 'Какая характеристика тотемов влияет на урон от Torchoak Step?',
+  P003: 'Can I socket a support requiring combo in a skill that cannot build combo itself?',
+  P004: 'Чем отличается действие уклонения и брони при входящей атаке?',
+  P005: 'Можно держать Parry или нужно нажать перед самым ударом?',
+  P006: 'What has to happen on a bow hit to trigger Herald of Ice?',
+  P007: 'Сколько стихийных насыщений каждого типа можно накопить по умолчанию?',
+  P008: 'With The Storm Lord, does lightning damage still give shock chance or build another effect?',
+  P009: 'Как дополнительный снаряд Endless Munitions влияет на Rapid Shot?',
+  P010: 'How does Spirit reservation work for a mix of persistent minions?',
+  P011: 'Может ли союзник извлечь мои проколы своим ударом атаки?',
+  P012: 'Which impale does a hit extract if the target has several?',
+  P013: 'Почему после включения постоянного умения другим умениям доступно меньше духа?',
+  P014: 'How does Frostflame from Blueflame Bracers help build freeze?',
+  P015: 'Сколько проколов накладывает Winter’s Bite при ударе по замороженной цели?',
+  P016: 'What determines poison damage and can a critical hit increase it through hit damage?',
+  P017: 'Что запускает ответный удар при поддержании Duplicity рядом с монстром?',
+  P018: 'How many seconds of stun immunity does Stone Charm give and when does it trigger?',
+  P019: 'Почему в Blasphemy можно вставить проклятия, а Contagion нельзя?',
+  P020: 'Why does the same hit leech less life against a different monster?',
+  P021: 'What could I sell this for on the market?',
+  P022: 'Это нормально?',
+  P023: 'What do I do with this?',
+  P024: 'Что изменилось в новом патче?',
+}
+
+export function fieldText(id: string, original: string, language: Language = 'en') {
+  if (bilingual[id]) {
+    const source = /[а-яё]/i.test(original) ? 'ru' : 'en'
+    return language === source ? original : bilingual[id]
+  }
+  if (language === 'ru') return original
   return /^C\d{3}$/.test(id) ? fieldChat[Number(id.slice(1)) - 1] || original : original
 }

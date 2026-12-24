@@ -25,6 +25,8 @@
 
 ## Reproduce the ranking experiment
 
+**Version 1.5** raised evidence coverage from 32/40 to 38/40 on the previous questions. On 20 new Russian and English questions, Recall@5 reached 95%. AI review found enough text to answer 15/20. All four requests that needed clarification or outside data were routed correctly. [Inspect the five gaps](docs/evidence.md) or [open the offline report](https://github.com/imejaikin/poe2-atlas/releases/download/v1.5.0/field.html).
+
 **Version 1.4** retrieved every labelled page in the top five for 40 new Reddit questions. Version 1.3 tied that score. Only 32 of 40 sets of excerpts contained enough evidence for a complete answer in our AI review. [Inspect the eight gaps and model tests](docs/quality.md) or [download the offline report](https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/field.html).
 
 Check a citation against the actual search results with `python -m poe2_atlas rag Blackheart --page Blackheart --quote "chance to Intimidate"`. A match verifies the excerpt. Review the item's conditions and the wording of the claim separately.
@@ -54,7 +56,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, icons and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/poe2_atlas-1.4.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.5.0/poe2_atlas-1.5.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

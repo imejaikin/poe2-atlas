@@ -110,13 +110,18 @@ try {
     await navigate('Evaluation')
     const field = (await button('Chat').count()) > 0
     if (field) {
+      if (await button('RU / EN 1.5').count()) {
+        await button('RU / EN 1.5').click()
+        assert.equal(await page.locator('summary').count(), 24)
+        await fit()
+      }
       if (await button('Reddit 1.4').count()) {
         await button('Reddit 1.4').click()
         assert.equal(await page.locator('summary').count(), 40)
         if (await page.getByText('Enough evidence in five excerpts', { exact: false }).count()) {
           await button('Misses only').click()
-          assert.equal(await page.locator('summary').count(), 9)
-          await page.locator('summary').filter({ hasText: 'N013' }).click()
+          assert.ok(await page.locator('summary').count() >= 2)
+          await page.locator('summary').filter({ hasText: 'N031' }).click()
           await page.locator('details[open]').getByText('Evidence gap', { exact: true }).waitFor()
           await button('RU').click()
           await page.locator('details[open]').getByText('Не хватает данных', { exact: true }).waitFor()

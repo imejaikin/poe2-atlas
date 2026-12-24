@@ -17,7 +17,7 @@ from . import knowledge, retrieval, routing, service
 QUESTIONS = Path(__file__).with_name("questions.tsv")
 SAMPLE = QUESTIONS.with_name("sample.tsv")
 FIELD = QUESTIONS.with_name("field.tsv")
-FIELD_SPLITS = ("chat", "reddit", "holdout", "fresh", "unseen")
+FIELD_SPLITS = ("chat", "reddit", "holdout", "fresh", "unseen", "bilingual")
 SPLITS = ("dev", "test", "diagnostic")
 MODES = {
     "sample": ("bm25", "lexical_guided"),
@@ -142,7 +142,8 @@ def passage_digest(question, passages):
 
 def attach_review(report, path):
     """Only attach judgements to the exact question and ordered excerpts reviewed."""
-    records = read_table(path)
+    paths = path if isinstance(path, list) else [path]
+    records = [row for source in paths for row in read_table(source)]
     by_id = {r["id"]:r for r in report["cases"]}
     if not records or len({r.get("id") for r in records}) != len(records):
         raise ValueError("Empty or duplicate passage review")
@@ -200,7 +201,7 @@ def summary(rows, modes):
     return result
 
 
-def evaluate(profile="sample", split="all", cross_encoder=False, suite="original", index_path=None):
+def evaluate(profile="sample", split="all", cross_encoder=False, suite="original", index_path=None, *, packet=None):
     if suite not in ("original", "field") or (suite == "field" and profile != "local"):
         raise ValueError("For field questions use --suite field --profile local.")
     field = suite == "field"
@@ -233,6 +234,9 @@ def evaluate(profile="sample", split="all", cross_encoder=False, suite="original
                     ranking, ms, visible = lookup(row["question"], index, mode)
                     if mode == MODES[profile][-1]:
                         row["passage_sha256"] = passage_digest(row["question"], visible)
+                        if packet is not None:
+                            packet[row["id"]] = dict(question=row["question"], passages=visible,
+                                                     sha256=row["passage_sha256"])
                     row["runs"][mode] = dict(top=ranking, ms=ms, **score(row["targets"], ranking))
         with closing(knowledge.open_db(index)) as db:
             if knowledge.metadata(db) != meta:
@@ -325,10 +329,27 @@ def check_recall(report, minimum):
             raise ValueError(f"{group} {method} Recall@5 {actual:.6f} below {minimum:g}")
 
 
+def check_coverage(report, minimum):
+    """Missing reviews cannot silently improve the denominator."""
+    if not 0 <= minimum <= 1:
+        raise ValueError("--min-coverage must be between 0 and 1.")
+    for group in report["summary"]:
+        ranked = [r for r in report["cases"] if r["split"] == group and r["targets"]]
+        if not ranked or any("review" not in row for row in ranked):
+            raise ValueError("A complete passage review is required for " + group)
+        full = sum(r["review"]["coverage"] == "full" for r in ranked)
+        if full / len(ranked) < minimum:
+            raise ValueError(f"{group} coverage {full}/{len(ranked)} below {minimum:g}")
+
+
 def run(args):
     params = (args.profile, args.split, args.cross_encoder, args.suite)
     previous = evaluate(*params, args.previous_index) if args.previous_index else None
-    report = evaluate(*params, args.index)
+    packet = {} if args.export_passages else None
+    report = evaluate(*params, args.index, packet=packet)
+    if packet is not None:
+        with args.export_passages.open("x", encoding="utf8") as file:
+            json.dump(packet, file, ensure_ascii=False, indent=2)
     if previous:
         report["comparison"] = paired(previous, report, compare_indexes=True)
     if args.baseline:
@@ -340,6 +361,8 @@ def run(args):
             save(previous, args.out / "previous")
         save(report, args.out)
     print(json.dumps({k: v for k, v in report.items() if k != "cases"}, indent=2, ensure_ascii=False))
+    if args.min_coverage is not None:
+        check_coverage(report, args.min_coverage)
     if args.min_recall5 is not None:
         check_recall(report, args.min_recall5)
     if args.check:

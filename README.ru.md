@@ -19,6 +19,8 @@
 
 ## Проверка качества поиска
 
+**Версия 1.5** нашла достаточно данных для 38 из 40 прежних вопросов по оценке ИИ. Раньше таких было 32. На 20 новых вопросах по-русски и по-английски полнота поиска страниц в первой пятёрке составила 95%. Для ответа хватило текста в 15 случаях. Ещё четыре запроса требовали уточнения или внешних данных, и Atlas распознал все четыре. [Разбор пяти пробелов](docs/evidence.md) · [Скачать отчёт](https://github.com/imejaikin/poe2-atlas/releases/download/v1.5.0/field.html).
+
 **Версия 1.4** нашла все размеченные страницы в первой пятёрке на 40 новых вопросах с Reddit. Версия 1.3 показала тот же результат. По оценке ИИ, в 32 случаях фрагментов хватало для полного ответа. [Разбор восьми пробелов и проверка моделей](docs/quality.md) · [Скачать отчёт](https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/field.html).
 
 Проверить цитату в результатах поиска можно командой `python -m poe2_atlas rag Blackheart --page Blackheart --quote "chance to Intimidate"`. Совпадение текста подтверждает наличие цитаты. Условия срабатывания и выводы нужно сверять отдельно.
@@ -38,7 +40,7 @@
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.4.0/poe2_atlas-1.4.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v1.5.0/poe2_atlas-1.5.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
