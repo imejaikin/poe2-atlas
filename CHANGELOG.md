@@ -1,3 +1,9 @@
+# PoE2 Atlas 2.6.0
+
+- **2.5 · Build comparison.** Compare per-set skill links, equipment and optional upgrades with three reference routes or a versioned local target. Inspect passive differences and alternative costs.
+- **2.6 · GraphRAG.** Explore source-backed paths from the saved character and reproduce a paired bilingual retrieval study. General lookup keeps the guided ranker.
+- New read-only tools `compare_build` and `graph_rag`, versioned HTTP endpoints, bilingual Lab views and offline examples. [Read the guide](docs/routes.md).
+
 # PoE2 Atlas 2.4.0
 
 - **2.3 · Passive exchanges.** Move one or two points within the same pool. Check connectivity, refund order and cost. Verify the shortlist by reloading both sets in PoB and matching node IDs and allocation modes. Review hit and poison results separately.

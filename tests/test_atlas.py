@@ -111,5 +111,5 @@ class TestHistory(unittest.TestCase):
                             input=request,encoding="utf8",capture_output=True,check=True,timeout=10)
         init,listing,denied,path=[json.loads(line)["result"] for line in proc.stdout.splitlines()]
         self.assertEqual(init["serverInfo"]["name"],"poe2-atlas")
-        self.assertEqual({t["name"] for t in listing["tools"]},{"respec","trade_search","compare_offers","build_audit","optimize","advise","brief","guides","diff","search","simulate","paths","craft","market","connections","rag","knowledge_status","support_check","synergies","mod_tiers"})
+        self.assertEqual({t["name"] for t in listing["tools"]},{"compare_build","graph_rag","respec","trade_search","compare_offers","build_audit","optimize","advise","brief","guides","diff","search","simulate","paths","craft","market","connections","rag","knowledge_status","support_check","synergies","mod_tiers"})
         self.assertTrue(denied["isError"] and path["isError"])

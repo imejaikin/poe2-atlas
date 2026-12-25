@@ -15,6 +15,14 @@ class Lab(unittest.TestCase):
     def send(self, tool, args):
         return self.client.post("/api/run/"+tool, json=args, headers=self.marker)
 
+    def test_target_and_graph_api(self):
+        self.assertTrue(self.send("compare_build",{"guide":"waggle"}).json()["demo"])
+        self.send("connections",{"topic":"Freeze","goal":"Shatter"})
+        r=self.send("graph_rag",{"question":"How does Winter's Bite enable Herald of Ice?"}).json()
+        self.assertEqual(r["backend"],"lexical")
+        self.assertEqual(len(r["paths"][0]),3)
+        self.assertEqual(self.send("compare_build",{"path":"private.xml"}).status_code,422)
+
     def test_character_and_audit(self):
         d = self.send("character",{}).json()
         self.assertTrue(d["demo"])

@@ -14,6 +14,13 @@ from . import catalog, knowledge, retrieval, routing
 # Source documents are the evidence, not the mere presence of two concepts.
 # Patterns are deliberately narrow. On unknown wording we omit the edge.
 RULES = (
+    ("skill", r"noxious stab that Poisons enemies", None, "applies", "Poison",
+     "Requires the stab. Do not infer the damage of other skill parts."),
+    ("skill", r"Impaling targets Hit", None, "applies", "Impale", "A projectile must hit."),
+    ("skill", r"gain Darkness regeneration when you Critically Hit", None, "regenerates", "Darkness",
+     "Requires an active buff and critical hit."),
+    ("unique", r"Grants Skill: Level \d+ Herald of Ice", None, "grants", "Herald of Ice",
+     "An equipped source grants the skill. Verify activation separately."),
     ("skill", r"icy explosion that deals Attack damage to surrounding enemies", None,
      "deals", "Area Damage", "The explosion must trigger and have surrounding targets."),
     ("skill", r"killing Shocked enemies with a non- ?Herald Attack Hit", "Shock",

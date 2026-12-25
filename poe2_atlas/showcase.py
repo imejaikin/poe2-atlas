@@ -19,7 +19,13 @@ def sample():
                     result = lab.demo_trace(start, end, index=index)
                     if result["paths"]:
                         traces[start][end] = result
-    return dict(character=character.example(), stats=dict(report=evaluation.evaluate(), personal=False,
+        from . import targets, graph_search, builds
+        plans = {k:targets.compare(builds.DEMO,k) for k in targets.KEYS}
+        questions = ["How does Winter's Bite enable Herald of Ice?", "Polcirkeln and Herald of Ice"]
+        samples = {q:graph_search.search(q,index=index,path=builds.DEMO,lexical=True) for q in questions}
+        for sample in samples.values():
+            sample.pop("elapsed_ms",None)
+    return dict(plans=plans,questions=samples,character=character.example(), stats=dict(report=evaluation.evaluate(), personal=False,
                            recent=[], example=lab.demo_frontier()), traces=traces)
 
 

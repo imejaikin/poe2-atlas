@@ -1,0 +1,169 @@
+split	id	language	mode	negative	abstain	recall_at_5	complete	evidence_check	missing	ms
+cases	1	ru	hybrid	False	False	0.6666666666666666	False	False	Shatter	63.85
+cases	2	en	hybrid	False	False	1.0	True	False	Herald_of_Ice	34.06
+cases	3	ru	hybrid	False	False	1.0	True	True		34.33
+cases	4	en	hybrid	False	False	1.0	True	False	Eclipse	20.23
+cases	5	ru	hybrid	False	False	1.0	True	False	Ethereal_Knives	46.19
+cases	6	en	hybrid	False	False	1.0	True	True		42.36
+cases	7	ru	hybrid	False	False	1.0	True	True		39.16
+cases	8	en	hybrid	False	False	0.0	False	False	Storm_Dagger,Electrified_Impale	44.36
+cases	9	ru	hybrid	False	False	0.5	False	False	Poison	52.24
+cases	10	en	hybrid	False	False	1.0	True	True		28.24
+cases	11	ru	hybrid	False	False	1.0	True	True		32.55
+cases	12	en	hybrid	False	False	1.0	True	False	Herald_of_Thunder	32.43
+cases	13	ru	hybrid	False	False	1.0	True	True		41.83
+cases	14	en	hybrid	False	False	0.5	False	False	Whisper_of_the_Brotherhood	50.11
+cases	15	ru	hybrid	False	False	1.0	True	True		24.93
+cases	16	en	hybrid	False	False	1.0	True	True		41.54
+cases	17	ru	hybrid	False	False	1.0	True	False	Herald_of_Thunder	43.48
+cases	18	en	hybrid	False	False	1.0	True	False	Shadow_Assault	30.62
+cases	19	ru	hybrid	False	False	1.0	True	False	Blasphemy	25.7
+cases	20	en	hybrid	False	False	1.0	True	True		34.84
+cases	21	ru	hybrid	True	True					0.1
+cases	22	en	hybrid	True	True					0.05
+cases	23	ru	hybrid	True	True					17.37
+cases	24	en	hybrid	True	True					29.58
+cases	25	ru	hybrid	True	True					23.96
+cases	26	en	hybrid	True	True					13.79
+cases	1	ru	guided	False	False	1.0	True	True		20.84
+cases	2	en	guided	False	False	1.0	True	True		61.44
+cases	3	ru	guided	False	False	1.0	True	True		38.37
+cases	4	en	guided	False	False	1.0	True	True		22.46
+cases	5	ru	guided	False	False	1.0	True	True		17.49
+cases	6	en	guided	False	False	1.0	True	True		74.98
+cases	7	ru	guided	False	False	1.0	True	True		44.25
+cases	8	en	guided	False	False	0.5	False	False	Electrified_Impale	77.6
+cases	9	ru	guided	False	False	1.0	True	True		34.94
+cases	10	en	guided	False	False	1.0	True	True		81.03
+cases	11	ru	guided	False	False	1.0	True	True		30.36
+cases	12	en	guided	False	False	1.0	True	True		30.6
+cases	13	ru	guided	False	False	1.0	True	True		36.5
+cases	14	en	guided	False	False	1.0	True	True		72.31
+cases	15	ru	guided	False	False	1.0	True	True		27.96
+cases	16	en	guided	False	False	1.0	True	True		43.3
+cases	17	ru	guided	False	False	1.0	True	True		34.75
+cases	18	en	guided	False	False	1.0	True	True		59.57
+cases	19	ru	guided	False	False	1.0	True	True		26.45
+cases	20	en	guided	False	False	1.0	True	True		37.7
+cases	21	ru	guided	True	True					0.05
+cases	22	en	guided	True	True					0.13
+cases	23	ru	guided	True	True					17.44
+cases	24	en	guided	True	True					30.8
+cases	25	ru	guided	True	True					14.52
+cases	26	en	guided	True	True					23.02
+cases	1	ru	anchors	False	False	0.6666666666666666	False	False	Shatter	22.2
+cases	2	en	anchors	False	False	1.0	True	True		35.07
+cases	3	ru	anchors	False	False	1.0	True	True		75.93
+cases	4	en	anchors	False	False	1.0	True	True		22.73
+cases	5	ru	anchors	False	False	1.0	True	True		17.78
+cases	6	en	anchors	False	False	1.0	True	True		40.95
+cases	7	ru	anchors	False	False	1.0	True	True		67.6
+cases	8	en	anchors	False	False	0.5	False	False	Electrified_Impale	44.91
+cases	9	ru	anchors	False	False	1.0	True	True		24.95
+cases	10	en	anchors	False	False	1.0	True	True		33.26
+cases	11	ru	anchors	False	False	1.0	True	True		52.78
+cases	12	en	anchors	False	False	1.0	True	True		31.05
+cases	13	ru	anchors	False	False	1.0	True	True		34.93
+cases	14	en	anchors	False	False	1.0	True	True		55.24
+cases	15	ru	anchors	False	False	1.0	True	True		59.94
+cases	16	en	anchors	False	False	1.0	True	True		39.5
+cases	17	ru	anchors	False	False	1.0	True	True		34.99
+cases	18	en	anchors	False	False	1.0	True	True		36.07
+cases	19	ru	anchors	False	False	1.0	True	True		54.31
+cases	20	en	anchors	False	False	1.0	True	True		39.5
+cases	21	ru	anchors	True	True					0.06
+cases	22	en	anchors	True	True					0.05
+cases	23	ru	anchors	True	True					23.2
+cases	24	en	anchors	True	True					28.41
+cases	25	ru	anchors	True	True					14.49
+cases	26	en	anchors	True	True					14.32
+cases	1	ru	graph	False	False	1.0	True	True		35.99
+cases	2	en	graph	False	False	1.0	True	True		47.63
+cases	3	ru	graph	False	False	1.0	True	True		47.4
+cases	4	en	graph	False	False	1.0	True	True		58.63
+cases	5	ru	graph	False	False	1.0	True	True		30.62
+cases	6	en	graph	False	False	1.0	True	True		54.66
+cases	7	ru	graph	False	False	1.0	True	True		52.43
+cases	8	en	graph	False	False	1.0	True	True		88.42
+cases	9	ru	graph	False	False	1.0	True	True		41.32
+cases	10	en	graph	False	False	1.0	True	True		42.24
+cases	11	ru	graph	False	False	1.0	True	True		49.3
+cases	12	en	graph	False	False	1.0	True	True		69.75
+cases	13	ru	graph	False	False	1.0	True	True		54.68
+cases	14	en	graph	False	False	1.0	True	True		66.63
+cases	15	ru	graph	False	False	1.0	True	True		47.95
+cases	16	en	graph	False	False	1.0	True	True		81.5
+cases	17	ru	graph	False	False	1.0	True	True		44.87
+cases	18	en	graph	False	False	1.0	True	True		48.94
+cases	19	ru	graph	False	False	1.0	True	True		37.08
+cases	20	en	graph	False	False	1.0	True	True		85.77
+cases	21	ru	graph	True	True					0.09
+cases	22	en	graph	True	True					0.05
+cases	23	ru	graph	True	True					15.33
+cases	24	en	graph	True	True					68.72
+cases	25	ru	graph	True	True					14.66
+cases	26	en	graph	True	True					14.76
+holdout	1	en	hybrid	False	False	0.3333333333333333	False	False	Shatter,Herald_of_Ice	59.75
+holdout	2	ru	hybrid	False	False	0.5	False	False	Shroud,Blind	33.9
+holdout	3	en	hybrid	False	False	1.0	True	True		35.95
+holdout	4	ru	hybrid	False	False	1.0	True	True		19.01
+holdout	5	en	hybrid	False	False	1.0	True	True		57.78
+holdout	6	ru	hybrid	False	False	1.0	True	True		45.63
+holdout	7	en	hybrid	False	False	0.5	False	False	Electrocution	24.54
+holdout	8	ru	hybrid	False	False	1.0	True	True		32.87
+holdout	9	en	hybrid	False	False	1.0	True	True		42.87
+holdout	10	ru	hybrid	False	False	1.0	True	True		32.27
+holdout	11	en	hybrid	False	False	1.0	True	True		39.48
+holdout	12	ru	hybrid	False	False	1.0	True	True		48.21
+holdout	13	en	hybrid	True	True					0.15
+holdout	14	ru	hybrid	True	True					0.07
+holdout	15	en	hybrid	True	True					18.49
+holdout	16	ru	hybrid	True	True					16.02
+holdout	1	en	guided	False	False	0.3333333333333333	False	False	Shatter,Herald_of_Ice	53.27
+holdout	2	ru	guided	False	False	1.0	True	True		77.24
+holdout	3	en	guided	False	False	1.0	True	True		40.13
+holdout	4	ru	guided	False	False	1.0	True	True		21.57
+holdout	5	en	guided	False	False	1.0	True	True		48.71
+holdout	6	ru	guided	False	False	1.0	True	True		75.97
+holdout	7	en	guided	False	False	0.5	False	False	Electrocution	27.32
+holdout	8	ru	guided	False	False	1.0	True	True		35.07
+holdout	9	en	guided	False	False	1.0	True	True		29.98
+holdout	10	ru	guided	False	False	1.0	True	True		49.63
+holdout	11	en	guided	False	False	1.0	True	True		41.38
+holdout	12	ru	guided	False	False	1.0	True	True		50.96
+holdout	13	en	guided	True	True					0.08
+holdout	14	ru	guided	True	True					0.09
+holdout	15	en	guided	True	True					18.76
+holdout	16	ru	guided	True	True					16.06
+holdout	1	en	anchors	False	False	0.3333333333333333	False	False	Shatter,Herald_of_Ice	47.22
+holdout	2	ru	anchors	False	False	0.5	False	False	Blind	39.94
+holdout	3	en	anchors	False	False	1.0	True	False	Evasion	66.52
+holdout	4	ru	anchors	False	False	1.0	True	True		21.25
+holdout	5	en	anchors	False	False	1.0	True	True		47.6
+holdout	6	ru	anchors	False	False	1.0	True	True		52.68
+holdout	7	en	anchors	False	False	0.5	False	False	Electrocution	49.84
+holdout	8	ru	anchors	False	False	1.0	True	True		32.64
+holdout	9	en	anchors	False	False	1.0	True	True		29.91
+holdout	10	ru	anchors	False	False	1.0	True	True		34.46
+holdout	11	en	anchors	False	False	1.0	True	True		61.0
+holdout	12	ru	anchors	False	False	1.0	True	True		54.95
+holdout	13	en	anchors	True	True					0.07
+holdout	14	ru	anchors	True	True					0.15
+holdout	15	en	anchors	True	True					44.34
+holdout	16	ru	anchors	True	True					14.09
+holdout	1	en	graph	False	False	0.3333333333333333	False	False	Shatter,Herald_of_Ice	59.72
+holdout	2	ru	graph	False	False	0.5	False	False	Blind	51.8
+holdout	3	en	graph	False	False	1.0	True	False	Evasion	49.59
+holdout	4	ru	graph	False	False	1.0	True	True		71.54
+holdout	5	en	graph	False	False	1.0	True	True		72.5
+holdout	6	ru	graph	False	False	1.0	True	True		67.43
+holdout	7	en	graph	False	False	0.5	False	False	Electrocution	40.15
+holdout	8	ru	graph	False	False	1.0	True	True		66.78
+holdout	9	en	graph	False	False	1.0	True	True		45.56
+holdout	10	ru	graph	False	False	1.0	True	True		48.55
+holdout	11	en	graph	False	False	1.0	True	True		53.16
+holdout	12	ru	graph	False	False	1.0	True	True		68.57
+holdout	13	en	graph	True	True					0.06
+holdout	14	ru	graph	True	True					0.06
+holdout	15	en	graph	True	True					18.13
+holdout	16	ru	graph	True	True					19.69

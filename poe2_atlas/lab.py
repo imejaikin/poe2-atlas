@@ -23,7 +23,7 @@ def example_graph(index):
     }
     with closing(sqlite3.connect(index)) as db:
         db.executemany("UPDATE docs SET body=? WHERE slug=?", [(v,k) for k,v in examples.items()])
-        db.execute("INSERT INTO docs(kind,slug,name,body,page) VALUES ('support','Elemental_Focus','Elemental Focus','Supported skills are unable to inflict Elemental Ailments','sample')")
+        db.execute("INSERT INTO docs(kind,slug,name,ru,body,page) VALUES ('support','Elemental_Focus','Elemental Focus','','Supported skills are unable to inflict Elemental Ailments','sample')")
         db.commit()
 
 
@@ -37,6 +37,8 @@ def demo_trace(topic, goal=None, depth=4, discover=False, index=None):
     if discover == (goal is not None):
         raise ValueError("Choose a goal or discovery.")
     result = mechanics.discover(topic, depth, index) if discover else mechanics.trace(topic, goal, depth, index)
+    from copy import deepcopy
+    result = deepcopy(result)  # Keep the shared graph cache intact for subsequent lookups.
     result["scope"] = "Synthetic demonstration only. These conditions illustrate how to inspect a path."
     for path in result["paths"]:
         for edge in path:
@@ -114,7 +116,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 provider.shutdown()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json", lifespan=lifespan,
-                  title="PoE2 Atlas Lab",version="2.4.0")
+                  title="PoE2 Atlas Lab",version="2.6.0")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def failure(status, code, message):
@@ -178,6 +180,14 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
             if set(args) != {"question"}:
                 raise ValueError("Expected a question only.")
             return {"action":routing.route(args["question"]),"status":"routing_only"}
+        if not personal and tool in ("compare_build","graph_rag"):
+            service.validate(service.TOOLS[tool]["inputSchema"], args)
+            if tool=="graph_rag":
+                from .graph_search import search
+                if args.get("mode","graph")!="graph":
+                    raise ValueError("The demo supports lexical graph search only.")
+                return search(**args,index=app.state.graph,path=builds.DEMO,lexical=True)
+            return service.call(tool,args,builds.DEMO)
         if not personal and tool == "connections":
             service.validate(service.TOOLS[tool]["inputSchema"], args)
             return demo_trace(**args,index=app.state.graph)
@@ -197,7 +207,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
         status = "failed"
         span = None
         queued = personal and tool in ("simulate","optimize","advise","respec","compare_offers")
-        graph = tool=="connections"
+        graph = tool in ("connections","graph_rag")
         acquired = False
         admitted = False
         entered = None

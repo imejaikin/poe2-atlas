@@ -1,0 +1,17 @@
+lang	question	required
+en	What happens before an ice explosion if Winter's Bite first freezes the enemy and the enemy dies?	Winters_Bite:opening blows+freezes;Shatter:frozen+killed;Herald_of_Ice:non-herald+shattering
+ru	Если Shroud оставил тень, что происходит с точностью и уклонением врагов рядом с ней?	Shroud:shade+blinded;Blind:accuracy+evasion
+en	How does Wind Dancer interact with evasion and when do the stages disappear?	Wind_Dancer:consumes all stages+hit;Evasion:accuracy+evade
+ru	Если одновременно есть Fork и Chain, что происходит первым при столкновении и сколько будет снарядов?	Fork:two+first;Chain:forking+priority
+en	What counts as overkill when Herald of Ash starts an ignite?	Overkill:excess+remaining life;Herald_of_Ash:non-herald+overkill+ignites
+ru	При Herald of Blood что нужно для взрыва и каким типом урона бьёт кровотечение?	Herald_of_Blood:blood loss+explosion;Bleeding:physical+over time
+en	What does The Storm Lord do to targets I electrocute and how long does the interruption last?	The_Storm_Lord:electrocute+shocked;Electrocution:interrupts+5 seconds
+ru	Можно ли с Elemental Focus наложить шок, входит ли он в список стихийных состояний?	Elemental_Focus:unable to inflict+elemental ailments;Elemental_Ailments:shock
+en	What triggers Grasp of Darkness with Blade of Night and what changes when ambushing?	Blade_of_Night:triggering grasp+ambushing+dash
+ru	Как Polcirkeln меняет условие раскалывания и сколько длится охлаждение на монстрах?	Polcirkeln:chilled+shattered;Chill:8 seconds+non-players
+en	How do Rage and Darkness compete and what is the default maximum for each?	Rage:30 maximum+darkness;Darkness:30 maximum+rage
+ru	Усилит ли шок получаемый целью урон и какое базовое время действия на игроке?	Shock:20% increased damage+4 seconds
+en	What is the trade price of a perfect Polcirkeln right now?	-
+ru	Сколько сейчас стоит The Coming Calamity на трейде?	-
+en	How does Flermoxyth work?	-
+ru	Расскажи о механике Щулдамарикса.	-

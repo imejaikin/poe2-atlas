@@ -1,0 +1,27 @@
+lang	question	required
+ru	Как Winter's Bite подготавливает взрыв Herald of Ice на добивании?	Winters_Bite:opening blows+freezes;Shatter:frozen+killed;Herald_of_Ice:non-herald+shattering
+en	Can Polcirkeln set up Herald of Ice on a chilled target and what must kill it?	Polcirkeln:chilled+shattered;Herald_of_Ice:non-herald+attack hit
+ru	Что даёт крит с Grim Bargain для набора славы под Eclipse?	Grim_Bargain:critically hit+darkness regeneration;Eclipse:build glory+gaining darkness
+en	How does Dark Fortune feed Eclipse and which ascendancy owns it?	Dark_Fortune:assassin+regenerate;Eclipse:gaining darkness+glory
+ru	Зачем Excision после Ethereal Knives и чем отличаются спектральные ножи?	Ethereal_Knives:spectral+impaling+do not hit;Excision:additional impale+hit
+en	If I use Whirling Blades then hit with a Cinquedea, which action adds impales and which extracts extra?	Whirling_Blades:impaling;Cinquedea:additional+extracts
+ru	Какой урон при извлечении проколов с Charged Dirk и масштабируется ли он?	Charged_Dirk:electrified;Electrified_Impale:unscalable lightning+extracted
+en	What happens when a Storm Dagger impale is extracted instead of an ordinary one?	Storm_Dagger:electrified;Electrified_Impale:lightning+instead of physical
+ru	Чем бьёт яд от Viper Strike и обходит ли он энергощит?	Viper_Strike:poisons;Poison:chaos+bypasses
+en	What happens to enemy awareness when Shroud conceals me and what do I leave behind?	Shroud:shade+stealth;Stealth:lose track
+ru	Как связаны Herald of Ash и Frostflame через поджог и что мешает повторному поджогу?	Herald_of_Ash:overkill+ignites;Frostflame:preventing+ignite expires
+en	Can The Storm Lord enable Herald of Thunder and what else has to happen?	The_Storm_Lord:electrocute+shocked;Herald_of_Thunder:killing shocked+non-herald+subsequent
+ru	Даёт ли The Coming Calamity умение Herald of Ice и от чего у него взрыв?	The_Coming_Calamity:grants skill+herald of ice;Herald_of_Ice:shattering+non-herald
+en	What does Whisper of the Brotherhood convert and what damage normally builds freeze?	Whisper_of_the_Brotherhood:cold damage converted+lightning damage;Freeze:cold damage+buildup
+ru	Сколько тьмы есть по умолчанию и как она влияет на число ножей Whirling Blades из засады?	Darkness:30 maximum;Whirling_Blades:additional knives+darkness
+en	Does Eclipse count attacks as coming from stealth and how does its drain change?	Eclipse:every attack+stealth+accelerating
+ru	От чего срабатывает серия молний Herald of Thunder после убийства?	Herald_of_Thunder:shocked+subsequent attack hits
+en	Which hit of Shadow Assault creates a shade?	Shadow_Assault:final strike+creating a shade
+ru	Как Blasphemy меняет действие вставленных проклятий на ближайших врагов?	Blasphemy:socketed curse+auras+nearby
+en	What does Elemental Focus support prevent on a hit?	Elemental_Focus:unable to inflict+elemental ailments
+ru	Сколько стоит Winter's Bite прямо сейчас на трейде?	-
+en	What is the current trade price of a Storm Dagger?	-
+ru	Ну и что из этого лучше?	-
+en	Is that one better for me?	-
+ru	Как работает несуществующий Зурмактусфлор?	-
+en	Explain Zurmactusfluxion please.	-
