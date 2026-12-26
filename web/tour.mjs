@@ -154,7 +154,15 @@ try {
     await click('Upgrades')
     await page.locator('.upgrade article').nth(1).waitFor()
     await fit()
-    if(width===1440)await page.screenshot({path:out+'upgrades.png'})
+    const intro=await page.locator('.upgrade .planIntro').boundingBox()
+    const timeline=await page.locator('.upgrade .pathResult').boundingBox()
+    const parent=await page.locator('.upgrade').boundingBox()
+    assert.ok(intro.x>=parent.x && intro.y>=parent.y)
+    assert.ok(width>820 ? intro.x+intro.width<=timeline.x : intro.y+intro.height<=timeline.y)
+    if(width===1440) {
+      await pause(500)
+      await page.screenshot({path:out+'upgrades.png'})
+    }
     await pause(1700)
     await click('Boss')
     await fit()

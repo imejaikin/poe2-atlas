@@ -29,7 +29,7 @@ function Timeline({p}:{p:Report}){
   const goals:[Goal,string,typeof Wind][]=[['clear',t('Clear','Зачистка'),Wind],['boss',t('Boss','Босс'),Crosshair],['defence',t('Defence','Защита'),Shield]]
   const issues=[...new Set(r.path.flatMap(i=>p.states[i].review))]
   const blocked=Object.entries(p.states).filter(([_,s])=>s.blocked.length)
-  return <section className="steps">
+  return <div className="pathResult">
     <div className="goal">{goals.map(([key,title,Icon])=><button key={key} aria-pressed={goal===key} onClick={()=>choose(key)}><Icon size={17}/>{title}</button>)}</div>
     <div className="caps">{routes.map((a,i)=><button key={a.tier} aria-pressed={tier===a.tier} onClick={()=>select(a.tier)}>
       <small>{[t('Half','Половина'),t('Budget','Бюджет'),t('Double','Вдвое')][i]}</small>
@@ -67,7 +67,7 @@ function Timeline({p}:{p:Report}){
       {[...blocked.map(([id,s])=>({mask:Number(id),reason:s.blocked.join(', ')})),...p.rejected].map(({mask,reason})=><p key={mask}>{p.changes.filter((_,i)=>mask&(1<<i)).map(c=>c.label).join(' + ')} — {reason}</p>)}
     </details>}
     {!p.demo&&<details><summary>{t('Snapshot and conditions','Снимок и условия')}</summary>{p.saved}<code>{p.snapshot}</code>{p.conditions.join(' · ')}</details>}
-  </section>
+  </div>
 }
 
 export function Upgrades({data,run}:{data:Character;run:Run}){
@@ -104,10 +104,10 @@ export function Upgrades({data,run}:{data:Character;run:Run}){
   }
   const note=<p>{t('Clear uses single-skill DPS. Coverage and uptime can change. Hit and poison are shown separately.','Зачистка оценена по DPS умения. Охват и время действия могут измениться. Удар и яд показаны отдельно.')}</p>
   return <div className="upgrade">
-    {data.demo&&report?<aside><small>{t('Worked example','Учебный пример')}</small><h2>{t('Three swaps, one constraint','Три замены и одно условие')}</h2>
+    {data.demo&&report?<div className="planIntro"><small>{t('Worked example','Учебный пример')}</small><h2>{t('Three swaps, one constraint','Три замены и одно условие')}</h2>
       <p>{t('The gloves need Dexterity from the boots. Follow the order or switch goals to compare.','Для перчаток нужна ловкость с ботинок. Сравни порядок замен для разных целей.')}</p>
       {report.changes.map(c=><div className="offer" key={c.label}><ChevronRight size={16}/>{c.label}<b>{c.cost/100} c</b></div>)}
-      {note}</aside>:<form onChange={()=>{show(undefined);fail('')}} onSubmit={e=>{e.preventDefault();submit(new FormData(e.currentTarget))}}>
+      {note}</div>:<form onChange={()=>{show(undefined);fail('')}} onSubmit={e=>{e.preventDefault();submit(new FormData(e.currentTarget))}}>
       <fieldset disabled={busy}>
         <button type="button" onClick={()=>submit()}>{t('Check saved values','Сверить значения XML')}</button>
         {check&&<p role="status">{check.matched} / {check.total} · {check.passed?t('Match','Совпадают'):check.mismatches.join(', ')}<code>{check.snapshot.slice(0,12)}</code></p>}
@@ -133,8 +133,8 @@ export function Upgrades({data,run}:{data:Character;run:Run}){
         <button className="solve">{t('Build plan','Составить план')}</button></>}
       </fieldset>
     </form>}
-    {report?<Timeline p={report}/>:<aside aria-live="polite"><h2>{busy?t('Replaying in PoB…','Считаю в PoB…'):t('Compare upgrade paths','Порядок улучшений')}</h2>
+    {report?<Timeline p={report}/>:<div className="planIntro" aria-live="polite"><h2>{busy?t('Replaying in PoB…','Считаю в PoB…'):t('Compare upgrade paths','Порядок улучшений')}</h2>
       {error&&<p role="alert">{error}</p>}
-      <p>{t('Enter up to four changes with their prices. Atlas checks every intermediate setup at half, full and double budget. Gold stays fixed.','Добавь до четырёх замен с ценами. Atlas проверит каждый шаг на половину бюджета, весь бюджет и двойную сумму. Золото фиксировано.')}</p>{note}</aside>}
+      <p>{t('Enter up to four changes with their prices. Atlas checks every intermediate setup at half, full and double budget. Gold stays fixed.','Добавь до четырёх замен с ценами. Atlas проверит каждый шаг на половину бюджета, весь бюджет и двойную сумму. Золото фиксировано.')}</p>{note}</div>}
   </div>
 }

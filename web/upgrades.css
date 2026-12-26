@@ -1,7 +1,7 @@
 .upgrade{display:grid;grid-template-columns:minmax(290px, .86fr) minmax(0,1.35fr);gap:clamp(22px,4vw,70px);align-items:start;font-size:14px;line-height:1.55}
 .upgrade>*{min-width:0;overflow-wrap:anywhere}
-.upgrade small,.upgrade label,.upgrade aside p,.upgrade .outcome span{color:#aec0cc}
-.upgrade aside small{letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-size:11px}
+.upgrade small,.upgrade label,.upgrade .planIntro p,.upgrade .outcome span{color:#aec0cc}
+.upgrade .planIntro small{letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-size:11px}
 .upgrade h2{font-size:24px;line-height:1.32;margin:10px 0}
 .upgrade .offer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:12px 0}
 .upgrade .offer b{margin-left:auto;color:var(--gold)}

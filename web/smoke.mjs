@@ -222,6 +222,31 @@ try {
     await page.locator('.upgrade .caps button').first().click()
     await page.locator('.upgrade article summary').first().click()
     await fit()
+    // Exercise personal form controls without a private save or native PoB.
+    await button('EN').click()
+    await navigate('Interactions')
+    let sample, body
+    await page.route('**/api/v1/run/character',async route=>{
+      const response=await route.fetch()
+      sample=await response.json()
+      await route.fulfill({json:{...sample,demo:false,upgrades:undefined}})
+    })
+    await page.route('**/api/v1/run/upgrade_plan',async route=>{
+      body=route.request().postDataJSON()
+      await route.fulfill({json:sample.upgrades})
+    })
+    await navigate('Character')
+    await button('Upgrades').click()
+    await page.getByLabel('Change 1').selectOption('clear')
+    await page.getByLabel('Replace',{exact:true}).selectOption('Rapid Attacks I')
+    await page.getByLabel('New support').fill('Rapid Attacks II')
+    await button('Build plan').click()
+    await page.locator('.upgrade article').nth(1).waitFor()
+    assert.equal(body.changes[0].skill,'Blade of Night')
+    assert.equal(body.clear_set,1)
+    await fit()
+    await page.getByLabel('Budget · chaos').fill('1')
+    assert.equal(await page.locator('.upgrade article').count(),0)
     const video = page.video()
     await context.close()
     if (video) {
