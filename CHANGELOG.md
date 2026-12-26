@@ -1,3 +1,9 @@
+# PoE2 Atlas 2.8.0
+
+- **2.7 · Numeric checks.** Replay saved PoB values with the reference labels withheld. Bind claims to a snapshot and two native calculations. Refuse missing evidence, unsupported metrics and stale comparisons.
+- **2.8 · Ordered upgrades.** Compare up to four changes for clear, boss damage and defence. Check both profiles at every step with fixed gold and three chaos budgets.
+- Three read-only tools, HTTP contracts, bilingual UI and a synthetic offline walkthrough. [Method and limits](docs/upgrades.md).
+
 # PoE2 Atlas 2.6.0
 
 - **2.5 · Build comparison.** Compare per-set skill links, equipment and optional upgrades with three reference routes or a versioned local target. Inspect passive differences and alternative costs.

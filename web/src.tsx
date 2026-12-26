@@ -997,7 +997,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
             </button>
           ))}
           <small className="navTitle">{t('Project','Проект')}</small>
-          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.6.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.8.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
           <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas"><FileText size={18}/>GitHub<ArrowUpRight size={14}/></a>
         </nav>
         <div className="dataset">
@@ -1008,7 +1008,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
           <small>
             {fmt(index.chunks)} {t('passages', 'фрагментов')}
           </small>
-          <small>Atlas v2.6.0</small>
+          <small>Atlas v2.8.0</small>
         </div>
       </aside>
       <main>

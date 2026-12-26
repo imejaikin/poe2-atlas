@@ -19,7 +19,9 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v2.6.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.6.0/atlas-demo.html)
+**New in 2.8** · [Upgrade paths and numeric checks](docs/upgrades.md). In Character → Upgrades, see how a stat requirement changes purchase order. Compare three goals at three budgets. Replay a claim against the same saved build with `verify_claims`.
+
+**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.0/atlas-demo.html)
 
 **New in 2.6 · [Build comparison and GraphRAG](docs/routes.md)**
 
@@ -104,7 +106,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, interface symbols and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.6.0/poe2_atlas-2.6.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.0/poe2_atlas-2.8.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -302,7 +304,7 @@ Greedy and width-two beam results replay feasible subsets, while exhaustive sear
 
 ## Privacy and limitations
 
-The 22 MCP tools are read-only. Atlas does not monitor gameplay, the clipboard or game memory. The CLI can save private data to disk. A connected client receives the tool results and may send them to its model provider. Use only trusted XML files, PoB binaries and Lua sources. The worker runs native code and is not a security sandbox. Never post raw XML, databases or generated HTML in an issue.
+The 25 MCP tools are read-only. Atlas does not monitor gameplay, the clipboard or game memory. The CLI can save private data to disk. A connected client receives the tool results and may send them to its model provider. Use only trusted XML files, PoB binaries and Lua sources. The worker runs native code and is not a security sandbox. Never post raw XML, databases or generated HTML in an issue.
 
 The native adapter was tested on Windows with PoB2 0.27.0. Unsupported effects and conditional bonuses can change real performance. Guide matches are curated examples. The HTML report focuses on skills in the Infinite Eclipse setup.
 

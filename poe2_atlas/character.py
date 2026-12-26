@@ -293,5 +293,7 @@ def example():
                            FireResist=75,ColdResist=75,LightningResist=61,ChaosResist=28),
                 attrs=dict(str=60,dex=100,int=80),gear=gear,skills=skills,nodes=nodes,art={},edges=edges,
                 allocated=sum(n["set"]!="nearby" for n in nodes))
+    from .upgrades import example
+    data["upgrades"] = example()
     data["audit"] = audit(data, {}, {}, None)
     return data

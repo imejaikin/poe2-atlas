@@ -41,6 +41,10 @@ def calculate(roots, depth=0, *, probes=None):
     rows = json.loads(proc.stdout)
     if len(rows) != len(roots):
         raise ValueError("PoB returned an incomplete batch.")
+    for root, row in zip(roots, rows, strict=True):
+        # Content address the actual worker input and output, independent of batch order.
+        evidence = json.dumps([depth, probes, row], sort_keys=True, allow_nan=False).encode()
+        row["call_id"] = sha256(ET.tostring(root) + evidence).hexdigest()
     return rows
 
 
@@ -223,13 +227,15 @@ def simulate(path, skill, weapon_set=0, replace_support=None, with_support=None,
                 raise ValueError("PoB did not confirm the new support.")
             if item and alt.get("equipment",{}).get(slot)!=name:
                 raise ValueError("PoB did not confirm the item swap in the selected slot.")
-            detail.update(delta=delta(row,alt),after_dps=round(alt["TotalDPS"],2),after_supports=alt["supports"])
+            detail.update(after_call_id=alt.get("call_id"),delta=delta(row,alt),after_dps=round(alt["TotalDPS"],2),after_supports=alt["supports"])
             if item:
                 detail["equipped"]=name
                 detail["check_mods"]=unparsed(alt,slot)
         detail["base"].pop("equipment",None)
         report.append(detail)
-    return dict(saved=s["saved"],demo=s["demo"],options=options,results=report,warnings=s["warnings"],
+    if builds.digest(path) != s["signature"]:
+        raise ValueError("Snapshot changed during simulation.")
+    return dict(snapshot=s["signature"],saved=s["saved"],demo=s["demo"],options=options,results=report,warnings=s["warnings"],
                 scope="PoB TotalDPS for the selected skill. Actual Eclipse uptime and pack behaviour are outside this calculation.")
 
 
@@ -254,7 +260,9 @@ def paths(path, skill, weapon_set, points, metric="dps", limit=3, **options):
         best.append(c)
         if len(best)==limit:
             break
-    return dict(saved=s["saved"],demo=s["demo"],skill=row["skill"],weapon_set=weapon_set,
+    if builds.digest(path) != s["signature"]:
+        raise ValueError("Snapshot changed during simulation.")
+    return dict(snapshot=s["signature"],saved=s["saved"],demo=s["demo"],call_id=row.get("call_id"),skill=row["skill"],weapon_set=weapon_set,
                 part=row.get("part"),options=options,metric=metric,base=round(row[key],2),
                 checked=len(tree["candidates"]),best=best,warnings=s["warnings"],unparsed=row["unparsed"],
                 scope="One path from shared nodes within budget. Attributes and ascendancy stay fixed. Conditional bonuses depend on PoB settings.")

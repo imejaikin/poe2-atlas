@@ -252,13 +252,13 @@ def optimize(path, skill, weapon_set, changes, budget, gold, min_life=1,
         if invalid:
             rejected.append({"changes":ids,"reason":"constraints","failed":invalid})
             continue
-        viable.append(dict(changes=ids, chaos=price, gold=fee, dps=row["TotalDPS"], life=row["Life"],
+        viable.append(dict(call_id=row.get("call_id"),changes=ids, chaos=price, gold=fee, dps=row["TotalDPS"], life=row["Life"],
                            evasion=row.get("Evasion",0), points=len(route),path=route,unknown_categories=unknown,
                            es=row.get("EnergyShield",0), mana=row.get("ManaCost",0),
                            spirit=row["SpiritUnreserved"], delta=engine.delta(rows[0],row),
                            unparsed={slot:engine.unparsed(row,slot) for slot in gear if engine.unparsed(row,slot)}))
     alternatives = [r for r in viable if r["changes"]]
-    return dict(saved=snapshot["saved"], warnings=snapshot["warnings"], skill=skill, weapon_set=weapon_set,
+    return dict(snapshot=snapshot["signature"],base_call_id=rows[0].get("call_id"),saved=snapshot["saved"], warnings=snapshot["warnings"], skill=skill, weapon_set=weapon_set,
                 status="no_feasible_scenario" if not viable else (
                     "review_warnings" if snapshot["warnings"] or any(r.get("unparsed") for r in rows)
                     or any(v["unknown_categories"] for v in viable) else "calculated"),
@@ -267,7 +267,7 @@ def optimize(path, skill, weapon_set, changes, budget, gold, min_life=1,
                          next((s["name"] for s in selected if s["id"]==i),str(c.get("passive_node"))))
                         for i,c in enumerate(changes,1)],
                 auto=selected, scanned=scanned, combinations=2**len(changes),
-                scenarios=[{k:r[k] for k in ("changes","dps","life","es","evasion","chaos","gold","mana","points","path")} for r in viable],
+                scenarios=[{k:r[k] for k in ("call_id","changes","dps","life","es","evasion","chaos","gold","mana","points","path")} for r in viable],
                 checked=len(rows), base_dps=rows[0]["TotalDPS"], unparsed=rows[0].get("unparsed"),
                 frontier=frontier(viable), rejected=rejected,
                 strategies={"greedy":replay(alternatives,1), "beam_2":replay(alternatives,2),

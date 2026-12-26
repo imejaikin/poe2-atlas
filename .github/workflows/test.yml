@@ -22,6 +22,20 @@ jobs:
       - run: npm --prefix web test
       - run: python -m poe2_atlas.showcase
       - run: node web/tour.mjs
+      - name: Record synthetic demo and package Lab
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          node web/tour.mjs --record
+          python -m pip wheel . --no-deps -w dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: atlas-preview
+          path: |
+            build/browser/atlas-tour.webm
+            build/browser/upgrades.png
+            build/site/index.html
+            dist/*.whl
   operations:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

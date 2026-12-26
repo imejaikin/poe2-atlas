@@ -49,7 +49,7 @@ def bind(app, run, personal):
             return await run(tool,body.model_dump(exclude_unset=True))
         return submit
 
-    for tool in ("compare_build","graph_rag","route","advise","connections","rag","brief","simulate","optimize","character","build_audit","respec","trade_search","compare_offers"):
+    for tool in ("check_snapshot","upgrade_plan","verify_claims","compare_build","graph_rag","route","advise","connections","rag","brief","simulate","optimize","character","build_audit","respec","trade_search","compare_offers"):
         spec=(service.tool("character","Inspect equipped items, allocated passives, adjacent nodes and audit findings.")
               if tool=="character" else service.TOOLS["advise" if tool=="route" else tool])
         schema=spec["inputSchema"]

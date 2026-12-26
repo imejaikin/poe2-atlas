@@ -116,7 +116,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 provider.shutdown()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json", lifespan=lifespan,
-                  title="PoE2 Atlas Lab",version="2.6.0")
+                  title="PoE2 Atlas Lab",version="2.8.0")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def failure(status, code, message):
@@ -197,7 +197,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
             if args.get("mode","lexical_guided")!="lexical_guided":
                 raise ValueError("The demo supports lexical_guided search only.")
             return rag.checked_search(**dict(args,mode="lexical_guided"),index=app.state.sample)
-        if not personal and tool in ("optimize","simulate","respec","trade_search","compare_offers"):
+        if not personal and tool in ("check_snapshot","upgrade_plan","verify_claims","optimize","simulate","respec","trade_search","compare_offers"):
             raise ValueError("Start the lab with --personal to use a local save.")
         return service.call(tool, args, build)
 
@@ -206,7 +206,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
         start = perf_counter()
         status = "failed"
         span = None
-        queued = personal and tool in ("simulate","optimize","advise","respec","compare_offers")
+        queued = personal and tool in ("check_snapshot","upgrade_plan","verify_claims","simulate","optimize","advise","respec","compare_offers")
         graph = tool in ("connections","graph_rag")
         acquired = False
         admitted = False

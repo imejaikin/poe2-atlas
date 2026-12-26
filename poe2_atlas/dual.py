@@ -29,7 +29,7 @@ def prepare(path, skill, *, share_weapons=False, force=False, enemy="saved", dis
         if force and group.get(f"set{n}") == "false":
             assumptions.append(f"Skill enabled for this simulation on set {n}.")
         roots.append(engine.scenario(xml, skill, n, force=force, enemy=enemy))
-    return snapshot, roots, dict(saved=snapshot["saved"], skill=skill, enemy=enemy,
+    return snapshot, roots, dict(snapshot=snapshot["signature"],saved=snapshot["saved"], skill=skill, enemy=enemy,
         assumptions=assumptions, conditions=conditions, warnings=snapshot["warnings"],
         scope="One skill only. TotalDPS and CombinedDPS can differ. Check other skills, triggers and unsupported modifiers.")
 
@@ -43,7 +43,7 @@ def run(roots, skill, probes=None):
 
 def summary(row):
     values = {k:round(row[k], 3) for k in engine.METRICS if k in row}
-    return dict(set=row["set"], values=values, weapons=row["weapons"],
+    return dict(call_id=row.get("call_id"),set=row["set"], values=values, weapons=row["weapons"],
                 issues=optimizer.constraints(row,1,-200,0), unparsed=row.get("unparsed",{}))
 
 
@@ -64,7 +64,7 @@ def compare(before, after):
                 return (1 if key=="Life" else 0)-r.get(key,-math.inf)
             if not math.isfinite(deficit(row)) or deficit(row)>max(0,deficit(base)):
                 worse.append(key)
-        result.append(dict(set=row["set"], delta=changes, dps=round(row["TotalDPS"],3),
+        result.append(dict(before_id=base.get("call_id"),after_id=row.get("call_id"),set=row["set"], delta=changes, dps=round(row["TotalDPS"],3),
                            issues=issues, worsened=worse))
     return result
 
