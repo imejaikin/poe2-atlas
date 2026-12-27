@@ -423,4 +423,14 @@ def batch(path, text=None, saved=False, league="", listings=None, costs=None, ex
             for row in rows:
                 row.pop("history",None)
             report["history_unavailable"] = True
+    if save_history and not report["demo"]:
+        # Only the personal Lab needs the selected text. Keep it out of journal events and MCP summaries.
+        from .drop import slots
+        report["snapshot"] = snapshot["signature"]
+        report["skills"] = [name for name,groups in snapshot["links"].items()
+                            if len(groups)==1 and groups[0][0] and groups[0][1]!="Thorns"]
+        for row in rows:
+            raw = entries[row["index"]-1][0]
+            if row["action"]!="invalid" and len(raw)<=5000 and slots(parser.parse_item(raw)):
+                row["candidate"] = raw
     return report

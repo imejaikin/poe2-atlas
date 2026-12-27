@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from . import builds, catalog, parser
+from . import builds, catalog, parser, transition
 
 KEYS = ("kingpin", "waggle", "assassin")
 PATCH = r"\d{1,2}\.\d{1,2}(?:\.\d{1,3}[a-z]?)?"
@@ -19,14 +19,20 @@ def presets():
 
     def plan(slug, core, upgrades):
         src = by_url[slug]
-        return dict(name=src["name"], patch=src["patch"], ascendancy=src["ascendancy"],
+        checks = {
+            "infinite-eclipse-blade-of-night-speedfarmer":["Shroud → Eclipse → Blade of Night", "Winter's Bite → Freeze → Impale"],
+            "waggle-whirling-blades-infiltrator":["Whirling Blades + Ricochet II", "Eclipse → Blade of Night"],
+            "scorpius-shadow-league-starter":["Shroud → Eclipse", "Ethereal Knives + Viper Strike"],
+        }
+        return dict(activation=checks[slug],name=src["name"], patch=src["patch"], ascendancy=src["ascendancy"],
                     source=src["url"], required=core, optional=upgrades)
 
     # Roles describe Atlas's interpretation of one route, not every guide variant.
     return {
         "kingpin": plan("infinite-eclipse-blade-of-night-speedfarmer",
-            [skill("Shroud"), skill("Eclipse"), dict(kind="item", name="Winter's Bite", sets="1"),
-             skill("Blade of Night")],
+            [dict(skill("Shroud"), id="shroud"), dict(skill("Eclipse"),after=["shroud"]),
+             dict(kind="item", name="Winter's Bite", sets="1",id="blade"),
+             dict(skill("Blade of Night"), after=["blade"])],
             [dict(kind="item", name="The Coming Calamity"), skill("Herald of Ice"),
              skill("Shadow Assault", sets="2")]),
         "waggle": plan("waggle-whirling-blades-infiltrator",
@@ -51,7 +57,7 @@ def _label(value):
 def _rule(row, alt=False):
     keys = {"kind","name","sets","price","slot","supports","count"}
     if not alt:
-        keys.add("alternative")
+        keys.update(("alternative","after","id","minimum"))
     if not isinstance(row, dict) or row.keys()-keys or row.get("kind") not in ("item","base","skill"):
         raise ValueError("Invalid target entry.")
     _label(row.get("name"))
@@ -87,12 +93,17 @@ def target(key):
         g = json.loads(key)
     except (ValueError, RecursionError):
         raise ValueError("Unknown plan or invalid JSON.") from None
-    if not isinstance(g,dict) or g.keys()-{"name","patch","ascendancy","required","optional","nodes","tree"}:
+    if not isinstance(g,dict) or g.keys()-{"name","patch","ascendancy","required","optional","nodes","tree","activation"}:
         raise ValueError("Unexpected target fields. URL and file imports are disabled.")
     _label(g.get("name"))
     _label(g.get("ascendancy"))
     if not re.fullmatch(PATCH,_label(g.get("patch"))) or g["patch"]!=g["patch"].strip():
         raise ValueError("A numeric patch is required.")
+    checks = g.get("activation",[])
+    if not isinstance(checks,list) or len(checks)>8:
+        raise ValueError("Supply up to eight manual activation checks.")
+    for check in checks:
+        _label(check)
     g.setdefault("optional",[])
     for role in ("required","optional"):
         rows = g.get(role)
@@ -100,6 +111,7 @@ def target(key):
             raise ValueError("Supply 1–40 required and 0–40 optional entries.")
         for row in rows:
             _rule(row)
+    transition.validate(g["required"]+g["optional"])
     if "tree" in g and not re.fullmatch(r"\d{1,2}_\d{1,2}(?:_\d{1,3})?",_label(g["tree"])):
         raise ValueError("Invalid tree revision.")
     nodes = g.get("nodes",{})
@@ -115,7 +127,8 @@ def snapshot(path):
         from .character import example
         c = example()
         return dict(saved=None, demo=True, tree="sample", ascendancy=c["ascendancy"],
-                    equipment=c["gear"], groups=c["skills"], warnings=[], nodes={})
+                    equipment=c["gear"], groups=c["skills"], warnings=[], nodes={},
+                    level=c["level"],attributes=c["attrs"],pob_stats=c["stats"])
     s = builds.read_build(path)
     s["equipment"] = {slot:parser.parse_item(raw) for slot,raw in s["items"].items()}
     s["groups"] = [dict(name=name, sets=list(sets), supports=[a.split("@")[0] for a in gems])
@@ -186,7 +199,10 @@ def compare(path, guide="kingpin", patch=None, budget=None):
         for pool,ids in g.get("nodes",{}).items():
             current = set(s["nodes"].get(pool,[]))
             nodes[pool] = dict(add=sorted(set(ids)-current),remove=sorted(current-set(ids)))
-    return dict(saved=s["saved"],demo=s["demo"],guide=g["name"],source=g.get("source"),
+    route = transition.route(s,steps,nodes,bool(g.get("nodes")),compatible,same,budget)
+    route["activation"] = g.get("activation",[])
+    template = {k:v for k,v in g.items() if k!="source"} if guide in KEYS else None
+    return dict(template=template,saved=s["saved"],demo=s["demo"],guide=g["name"],source=g.get("source"),transition=route,
                 patch=g["patch"],patch_match=compatible,ascendancy=g["ascendancy"],same_class=same,
                 warnings=s["warnings"],steps=steps,nodes=nodes,nodes_skipped=bool(g.get("nodes") and not nodes),
                 missing=sum(not r["matched"] and r["role"]=="required" for r in steps),
@@ -194,8 +210,8 @@ def compare(path, guide="kingpin", patch=None, budget=None):
                 alternative_unpriced=gaps,
                 within_budget=False if budget is not None and cost>budget else
                     None if unknown or budget is None else True,
-                scope="Ordered checklist. Atlas assigns roles in presets. Prices are manual per missing step. "
-                      "Check attributes, spirit and alternative items with compare_offers before switching.")
+                scope="Structural match only. Prices are per missing step. Check drops with compare_drop. "
+                      "Recheck the save after every step. No uptime, passive path or affordability guarantee.")
 
 
 def from_xml(path, patch, name):
@@ -212,7 +228,7 @@ def from_xml(path, patch, name):
         unique = item["rarity"]=="UNIQUE"
         gear.append(dict(kind="item" if unique else "base",name=item["name" if unique else "base"],
                          slot=slot.removesuffix(" Swap"), sets="2" if slot.endswith(" Swap") else "1"))
-    record = dict(name=name, patch=patch, ascendancy=s["ascendancy"], required=groups, optional=gear)
+    record = dict(name=name, patch=patch, ascendancy=s["ascendancy"], required=groups+gear, optional=[])
     if s["tree"] and re.fullmatch(r"\d{1,2}_\d{1,2}(?:_\d{1,3})?",s["tree"]):
         record.update(tree=s["tree"],nodes=s["nodes"])
     return target(json.dumps(record,ensure_ascii=False))

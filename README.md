@@ -19,7 +19,13 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Try the 3.0 build check](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [How verification works](docs/decisions.md) · [Watch the tour](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-tour.webm)
+**[Try the 3.2 build check](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [How verification works](docs/decisions.md) · [Watch the tour](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-tour.webm)
+
+Open **Gear → Try a ring swap**. The second slot keeps the shatter effect and costs 55 life in this illustrative example. In **Guides → Budget example**, move the limit from zero to one chaos and watch the next step change.
+
+[![Compare the ring slots across a clear skill and a boss skill](docs/images/drop.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
+
+For your own character, open **Loot**, appraise a rare or unique item and choose **Compare on my build**. In **Character → Guides**, load a target JSON or edit a preset. [Import a PoB target and set prices and prerequisites](docs/transition.md).
 
 Start with **Supports**. The sample character has two speed supports in Blade of Night. Inspect the group, return to **Gear**, then choose **Boss damage** to see how changing the goal changes the order of purchases. Try **Spirit** to see Atlas decline a diagnosis when the save gives no evidence.
 
@@ -37,7 +43,7 @@ Sell for 3 chaos or risk a recraft? In this example, both recipes have a 50% cha
 
 **[Upgrade paths and numeric checks](docs/upgrades.md)** In Character → Upgrades, see how a stat requirement changes purchase order. Compare three goals at three budgets. Replay a claim against the same saved build with `verify_claims`.
 
-**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-demo.html)
+**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-demo.html)
 
 **[Build comparison and GraphRAG](docs/routes.md)**
 
@@ -122,7 +128,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, interface symbols and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/poe2_atlas-3.0.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/poe2_atlas-3.2.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -312,7 +318,7 @@ Add separate `--env "ATLAS_POB=..."` and `--env "ATLAS_GRAPHICS=..."` arguments 
 | `brief`, `diff`, `guides`, `connections` | Saved XML. Use the CLI command `record` to store a baseline for diff. |
 | `search`, `craft` | PoB2 data. Run `poe2-atlas index` for keyword search. |
 | `loot_batch` | Local item text and saved PoB2 gear. Optional poe.ninja rates, manual listings and costs. |
-| `simulate`, `paths`, `market` | Native PoB2 plus the XML. Market takes user-supplied offers and never makes trades. |
+| `compare_drop`, `simulate`, `paths`, `market` | Native PoB2 plus the XML. Market takes user-supplied offers and never makes trades. |
 | `rag`, `support_check`, `knowledge_status`, `mod_tiers` | Optional PoE2DB index. |
 | `synergies` | Index and XML. Point budgets and support replacement additionally require native calculations. Set ATLAS_POB to resolve allocated nodes. |
 

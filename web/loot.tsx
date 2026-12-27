@@ -4,11 +4,12 @@ import { useText } from './locale'
 import { blank, evidence, median, readAsks, type Quote, type Signal } from './prices'
 import {Comparison, Forecast, type Route, type Trial} from './recraft'
 import './loot.css'
+import {Drop} from './drop'
 import {Journal,Prior,RecordPrice,type Api,type History} from './journal'
 
 type Values = Record<string, number>
 type Row = {
-  history?:History,
+  candidate?:string,history?:History,
   routes?:Route[],
   profile?:{role:string,fit:string,core:string[],extra:string[],secondary:string[],missing:Values[]},
   iron?:{status:string,replace?:string},
@@ -18,7 +19,7 @@ type Row = {
   space?:{prefix:number,suffix:number}, ilvl?:number, unknown?:number, tab:string, date:string,
   equipped?:Record<string,{name:string,stats:Values,unmet:string[]}>
 }
-type Report = {saved:string,demo:boolean,league:string,total:number,counts:Values,rows:Row[],iron_search?:string,history_unavailable?:boolean,
+type Report = {snapshot?:string,skills?:string[],saved:string,demo:boolean,league:string,total:number,counts:Values,rows:Row[],iron_search?:string,history_unavailable?:boolean,
   exchange?:{partial?:boolean,status:string,checked?:string,chaos_per_unit?:Values}}
 type Pair = [string,string]
 const labels:Record<string,Pair> = {
@@ -243,7 +244,7 @@ export function Loot({run,personal,evaluate,api}:{run:Run,personal:boolean,evalu
     .sort((a,b)=>Object.keys(report!.counts).indexOf(a.action)-Object.keys(report!.counts).indexOf(b.action)||rank(a)-rank(b))
   function download(){
     const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,rows:rows.map(r=>({...r,routes:r.routes?.map(x=>({...x,simulation:trial(r,x)})),estimate_chaos:calc(r),cost_chaos:evidence(quote(r),!!r.craft,r.craft?.essence_chaos)?.cost,priced_at:quote(r).at||null})),total:rows.length,
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,snapshot:undefined,skills:undefined,rows:rows.map(r=>({...r,candidate:undefined,routes:r.routes?.map(x=>({...x,simulation:trial(r,x)})),estimate_chaos:calc(r),cost_chaos:evidence(quote(r),!!r.craft,r.craft?.essence_chaos)?.cost,priced_at:quote(r).at||null})),total:rows.length,
       counts:Object.fromEntries(Object.keys(report!.counts).map(k=>[k,rows.filter(r=>r.action===k).length])),sample},null,2)],{type:'application/json'}))
     a.download='atlas-loot-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
@@ -312,6 +313,8 @@ export function Loot({run,personal,evaluate,api}:{run:Run,personal:boolean,evalu
           {r.same_as&&<small>{t('Same text as','Совпадает с')} #{r.same_as}</small>}</span><span>＋</span>
         </summary>
         <div className="ltDetail">
+          {personal&&report.snapshot&&!!report.skills?.length&&r.candidate&&
+            <Drop key={report.snapshot+r.item_key} item={r.candidate} skills={report.skills} snapshot={report.snapshot} api={api}/>}
           {r.history&&<><Prior history={r.history}/><RecordPrice {...{api,changed}} id={r.history.id} league={report.league}/></>}
           {!!r.routes?.length&&!stale&&<div className="ltPlans">
             <b>{t('Compare with selling now','Сравнение с продажей сейчас')}</b>

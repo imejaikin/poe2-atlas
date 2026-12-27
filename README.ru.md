@@ -11,9 +11,15 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-**[Попробовать диагностику 3.0](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
+**[Попробовать Atlas 3.2](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
 
 Открой «Поддержки». У учебного персонажа в Blade of Night стоят две поддержки скорости. Посмотри группу, вернись во «Вещи» и выбери «Урон по боссу». Сравни порядок покупок для разных целей. В разделе «Дух» увидишь, как Atlas отвечает при нехватке данных.
+
+В «Вещах» открой «Пример замены кольца». В учебном примере второй слот сохраняет раскол ценой 55 здоровья. В разделе «Гайды» выбери «Пример бюджета» и подними лимит с нуля до одного хаоса.
+
+[![Сравнение замены двух колец в учебном примере](docs/images/drop.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
+
+В личном режиме открой «Лут», оцени предмет и нажми **«Сравнить на моём билде»**. В разделе «Гайды» можно загрузить JSON цели или отредактировать готовый маршрут. [Как получить JSON из PoB и задать цены и условия (EN)](docs/transition.md).
 
 [![Диагностика учебного билда, экипировка и выбор цели](docs/images/diagnosis.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
 
@@ -31,7 +37,7 @@
 
 **[План улучшений и проверка чисел](docs/upgrades.md)** Открой «Персонаж → Улучшения», чтобы сравнить три цели и три бюджета. В демо видно, как требование ловкости меняет порядок покупок. Команда `verify_claims` повторяет расчёт на том же снимке.
 
-**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-demo.html)
+**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-demo.html)
 
 **[Сравнение билдов и GraphRAG](docs/routes.md)** Открой «Персонаж → Гайды», выбери один из трёх маршрутов или импортируй цель в JSON. Сравни обязательные связки, недостающие предметы и стоимость замен. В разделе «Источники» можно проверить условия срабатывания по фрагментам базы. В [сравнении на новых вопросах](docs/routes.md#graph-retrieval-study) поиск с правилами прошёл больше проверок, поэтому он остаётся основным.
 
@@ -96,7 +102,7 @@ docker compose up --build
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/poe2_atlas-3.0.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/poe2_atlas-3.2.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -173,7 +179,7 @@ curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/
 curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
 ```
 
-Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 28 инструментами и зарегистрирует его через `codex mcp add`.
+Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 29 инструментами и зарегистрирует его через `codex mcp add`.
 
 **Открой новый чат Codex** и напиши «Вызови brief у poe2-atlas. Какой билд ты видишь?» Сначала увидишь учебный пример. Сохрани XML из PoB2 в `%USERPROFILE%\.poe2-atlas\build.xml` на Windows или `~/.poe2-atlas/build.xml` на macOS и Linux и повтори запрос. Учебные примеры доступны в `brief` и `build_audit`. [Движок PoB2 и индекс PoE2DB](#движок-и-поиск) подключаются отдельно.
 

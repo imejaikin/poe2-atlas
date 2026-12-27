@@ -21,6 +21,11 @@ def sample():
                         traces[start][end] = result
         from . import targets, graph_search, builds
         plans = {k:targets.compare(builds.DEMO,k) for k in targets.KEYS}
+        # A clearly marked what-if scenario. Only the missing step has a sample cost.
+        trial = plans["kingpin"]["template"].copy()
+        trial["required"] = [dict(r,price=1) if r["name"]=="Eclipse" else r for r in trial["required"]]
+        for cap in (0,1):
+            plans[f"sample{cap}"] = targets.compare(builds.DEMO,json.dumps(trial),budget=cap,patch=trial["patch"])
         questions = ["How does Winter's Bite enable Herald of Ice?", "Polcirkeln and Herald of Ice"]
         samples = {q:graph_search.search(q,index=index,path=builds.DEMO,lexical=True) for q in questions}
         for sample in samples.values():

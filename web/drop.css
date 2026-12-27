@@ -1,0 +1,16 @@
+.swapPanel{margin:14px 0 22px;min-width:0;padding:16px clamp(12px,2vw,24px);background:linear-gradient(105deg,#192831,#101820);border-block:1px solid #405463;color:var(--paper);font-size:14px;overflow-wrap:anywhere;line-height:1.55}
+.swapPanel summary{color:var(--gold);cursor:pointer;font:500 18px var(--serif)}
+.swapForm,.swapSlots{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.swapForm label{display:grid;flex:1 1 155px;gap:5px;min-width:0;color:var(--muted)}
+.swapForm select,.swapPanel button{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 12px;border:1px solid #465767;background:#0d141a;color:var(--paper);border-radius:4px;max-width:100%;min-width:0;font:inherit}
+.swapForm button{background:var(--gold);color:#142029;font-weight:600;justify-content:center}
+.swapSlots{margin:16px 0;gap:6px;align-items:stretch}
+.swapSlots button{flex:1 1 240px;flex-wrap:wrap;justify-content:space-between;text-align:left}
+.swapSlots button[aria-pressed=true]{border-color:var(--gold);background:#302b20}
+.swapPanel [data-tone=blocked],.swapPanel .swapLoss{color:#ffb48e}
+.swapPanel small{color:#b4c3ce;font-size:13px;display:block}
+.swapRun{display:grid;grid-template-columns:1fr auto minmax(75px,auto);align-items:center;gap:4px 16px;padding:12px 0;border-bottom:1px solid #334550;font-variant-numeric:tabular-nums}
+.swapRun strong{text-align:right;color:var(--ice)}
+.swapRun>small{grid-column:1/-1}
+.swapView p{margin:8px 0}
+@media(max-width:680px){.swapRun{grid-template-columns:1fr auto;column-gap:4px}.swapRun>div:first-child{grid-column:1/-1}.swapForm button{width:100%}}

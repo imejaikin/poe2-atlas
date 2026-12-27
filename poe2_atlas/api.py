@@ -60,7 +60,7 @@ def bind(app, run, personal):
         model = request_type("JournalEvent",dict(properties=fields,required=["league","item_id","kind"]))
         app.add_api_route("/api/v1/run/loot_record",endpoint("loot_record",model),methods=["POST"],
                           responses=RESPONSES,operation_id="loot_record")
-    for tool in ("check_snapshot","upgrade_plan","verify_claims","compare_build","graph_rag","route","advise","connections","rag","brief","simulate","optimize","character","build_audit","respec","trade_search","compare_offers","loot_batch","price_signal","loot_history"):
+    for tool in ("compare_drop","check_snapshot","upgrade_plan","verify_claims","compare_build","graph_rag","route","advise","connections","rag","brief","simulate","optimize","character","build_audit","respec","trade_search","compare_offers","loot_batch","price_signal","loot_history"):
         if tool=="loot_history" and not personal:
             continue
         spec=(service.tool("character","Inspect equipped items, allocated passives, adjacent nodes and audit findings.")

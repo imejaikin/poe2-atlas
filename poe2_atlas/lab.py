@@ -116,7 +116,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 provider.shutdown()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json", lifespan=lifespan,
-                  title="PoE2 Atlas Lab",version="3.0.0")
+                  title="PoE2 Atlas Lab",version="3.2.0")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def failure(status, code, message):
@@ -142,7 +142,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 return failure(403,"origin","Check origin and X-Atlas-Lab header.")
             length = request.headers.get("content-length", "")
             limit = 4000000 if request.url.path in ("/api/v1/run/loot_batch","/api/run/loot_batch") else (
-                150000 if request.url.path in ("/api/v1/run/loot_record","/api/v1/run/price_signal") else 32000)
+                150000 if request.url.path in ("/api/v1/run/compare_build","/api/run/compare_build","/api/v1/run/loot_record","/api/v1/run/price_signal") else 32000)
             if not length.isdecimal() or len(length) > len(str(limit)) or int(length) > limit:
                 return failure(413,"oversize",f"Provide a content length up to {limit} bytes.")
         response = await call_next(request)
@@ -206,7 +206,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
             if args.get("mode","lexical_guided")!="lexical_guided":
                 raise ValueError("The demo supports lexical_guided search only.")
             return rag.checked_search(**dict(args,mode="lexical_guided"),index=app.state.sample)
-        if not personal and tool in ("check_snapshot","upgrade_plan","verify_claims","optimize","simulate","respec","trade_search","compare_offers"):
+        if not personal and tool in ("compare_drop","check_snapshot","upgrade_plan","verify_claims","optimize","simulate","respec","trade_search","compare_offers"):
             raise ValueError("Start the lab with --personal to use a local save.")
         return service.call(tool, args, build)
 
@@ -215,7 +215,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
         start = perf_counter()
         status = "failed"
         span = None
-        queued = personal and tool in ("check_snapshot","upgrade_plan","verify_claims","simulate","optimize","advise","respec","compare_offers")
+        queued = personal and tool in ("compare_drop","check_snapshot","upgrade_plan","verify_claims","simulate","optimize","advise","respec","compare_offers")
         graph = tool in ("connections","graph_rag")
         acquired = False
         admitted = False

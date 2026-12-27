@@ -1,3 +1,9 @@
+# PoE2 Atlas 3.2.0
+
+- **3.1** connects personal Loot rows to `compare_drop`. Run clear and boss comparisons on both eligible sets, test either ring or dagger slot and inspect lost defences, changed modifiers and unmet requirements.
+- **3.2** adds dependencies, current attribute and Spirit checks, missing passive groups and a first affordable step to **Guides**. Load a local JSON target or adapt a preset. The offline demo includes a two-slot example and an interactive budget.
+- [Import and verification guide](docs/transition.md). Existing builds and journal data stay local.
+
 # PoE2 Atlas 3.0.0
 
 - **2.9** opens personal Lab on the saved character, adds keyboard paths to findings and ships checked journal backup and restore. The offline wheel rehearsal tests clean installation and upgrades from 2.8.1.

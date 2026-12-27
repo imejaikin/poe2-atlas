@@ -201,6 +201,8 @@ function NextMove({data,inspect,plan,run}:{data:Character;inspect:(row:Finding)=
   </section>
 }
 
+import {DropExample} from './drop'
+
 export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;update:(v:Record<string,string>)=>void}){
   const {t}=useText()
   const [data,save]=useState<Character>()
@@ -241,6 +243,7 @@ export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;u
     <div className="profileTabs" ref={nav}>{tabs.map(([id,label])=><button key={id}
       aria-pressed={pane===id} aria-label={label} onClick={()=>{show(id);choose(null)}}>{label}
       {id==='audit'&&<span>{data.audit.findings.length}</span>}</button>)}</div>
+    {pane==='gear'&&data.demo&&<DropExample/>}
     {pane==='gear'?<Slots key={String(initial)} data={data} initial={String(initial||'')} update={update}/>:
      pane==='skills'?<Groups data={data} initial={Number(initial)}/>:
      pane==='tree'?<PassiveMap data={data} initial={Number(initial)}/>:
