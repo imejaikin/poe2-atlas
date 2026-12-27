@@ -11,10 +11,10 @@ import sys
 import tempfile
 import urllib.request
 
-VERSION = "2.8.1"
+VERSION = "3.0.0"
 WHEEL = f"poe2_atlas-{VERSION}-py3-none-any.whl"
 URL = f"https://github.com/imejaikin/poe2-atlas/releases/download/v{VERSION}/{WHEEL}"
-SHA256 = "82ed679502ba6962041454cca8645926159f4d5031842915afd591bf15157a4a"
+SHA256 = "e8536f48c2a7950623d0659b2952414bab5b758eaccd81b8cf013826561b000c"
 SERVER = ["-I", "-B", "-X", "utf8", "-m", "poe2_atlas", "serve"]
 
 
@@ -71,7 +71,7 @@ def install(cli, name, home, build=None):
     python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     marker = runtime / ".atlas-managed"
     settings = {"ATLAS_HOME": str(home)}
-    for key in ("ATLAS_POB", "ATLAS_GRAPHICS", "ATLAS_MODEL"):
+    for key in ("ATLAS_POB", "ATLAS_GRAPHICS", "ATLAS_MODEL", "ATLAS_ROUTE_CHECKER"):
         if os.environ.get(key):
             settings[key] = str(Path(os.environ[key]).expanduser().resolve())
     args = list(SERVER)

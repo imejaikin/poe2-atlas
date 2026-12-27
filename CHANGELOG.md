@@ -1,3 +1,9 @@
+# PoE2 Atlas 3.0.0
+
+- **2.9** opens personal Lab on the saved character, adds keyboard paths to findings and ships checked journal backup and restore. The offline wheel rehearsal tests clean installation and upgrades from 2.8.1.
+- **3.0** connects focused questions in English and Russian to findings, clear, boss and defence goals. Recheck step deltas in PoB. An optional Rust solver independently verifies the selected paths.
+- The [walkthrough](docs/decisions.md) covers limitations, refusal cases, recovery and local verification.
+
 # PoE2 Atlas 2.8.1
 
 - Sort up to 576 pasted or imported items in the local Lab. Inspect relevant affixes, essence candidates and recrafting options.

@@ -201,7 +201,11 @@ def audit(data, categories, pairs, version):
                     ["No matching skill or support name in this set. Check other sources before refunding.",
                      "В названиях умений и поддержек комплекта совпадений нет. Проверь другие источники перед сбросом."],
                     tab="tree", key=group[0]["id"], severity="hint")
-    return dict(findings=findings, support_total=total, support_known=known, index=version,
+    from .decisions import diagnose
+    topics = {name: diagnose({"findings":findings}, q)["evidence"]
+              for name,q in (("start",""),("spirit","spirit"),("supports","supports"),
+                             ("sets","weapon sets"),("resistance","resistances"))}
+    return dict(topics=topics, findings=findings, support_total=total, support_known=known, index=version,
                 unresolved=data["allocated"]-sum(n["set"]!="nearby" for n in data["nodes"]),
                 saved=data["saved"], demo=data["demo"], active=data["active"])
 
@@ -248,11 +252,12 @@ def inspect(path, *, full=False, pob=catalog.POB, index=knowledge.INDEX):
                           requirements=item["requirements"], weapon=types.get(item["base"]),
                           mods=[m["text"] for m in item["mods"] if not m["text"].startswith("Unique ID:")],
                           ranges=any(m.get("needs_manual_review") for m in item["mods"]))
-    data = dict(saved=snapshot["saved"], active=snapshot["active_set"], version=snapshot["tree"],
+    data = dict(signature=snapshot["signature"], saved=snapshot["saved"], active=snapshot["active_set"], version=snapshot["tree"],
                 level=snapshot["level"], ascendancy=c["ascendancy"] or c["class"], demo=snapshot["demo"],
                 stats=snapshot["pob_stats"], attrs=c["attributes"], gear=gear, skills=skills, nodes=nodes,
                 allocated=sum(map(len,snapshot["nodes"].values())), edges=edges, art=art)
     data["audit"] = audit(data, *compatibility(skills, index))
+    data["audit"]["signature"] = snapshot["signature"]
     return data if full else data["audit"]
 
 

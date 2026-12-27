@@ -35,3 +35,7 @@
 .upgrade .inputRow{padding:12px 0;border-top:1px solid var(--line)}
 .upgrade .solve{width:100%;background:var(--gold);color:#161618;font-weight:600}
 @media(max-width:820px){.upgrade{grid-template-columns:minmax(0,1fr)}.upgrade .goal button{padding:8px 1px;font-size:13px;gap:3px}.upgrade .caps button{padding:8px 4px;font-size:13px}.upgrade article{padding-left:22px}.upgrade .measure{gap:6px}.upgrade .goal svg{display:none}}
+.upgrade .decision{padding:16px 18px;border-left:3px solid var(--gold);background:#16222b;margin:14px 0}
+.upgrade .decision h3{margin:0 0 6px;font:500 19px/1.5 Literata,serif;color:var(--gold)}
+.upgrade .decision p{margin:6px 0}
+.upgrade .decision button{margin-top:10px}

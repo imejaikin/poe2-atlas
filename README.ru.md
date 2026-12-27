@@ -11,7 +11,17 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-**Новое в 2.8.1 · [Оценка лута, перековка и продажи](#массовая-оценка-лута)**
+**[Попробовать диагностику 3.0](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
+
+Открой «Поддержки». У учебного персонажа в Blade of Night стоят две поддержки скорости. Посмотри группу, вернись во «Вещи» и выбери «Урон по боссу». Сравни порядок покупок для разных целей. В разделе «Дух» увидишь, как Atlas отвечает при нехватке данных.
+
+[![Диагностика учебного билда, экипировка и выбор цели](docs/images/diagnosis.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
+
+В личном режиме задай вопрос о своём сохранении на русском или английском. Введи варианты замен и цены. Кнопка «Перепроверить шаги в PoB» запускает новый расчёт. [Модуль Rust](docs/decisions.md#rust-cross-check) по желанию проверяет порядок и стоимость покупок независимо от Python. В браузерном демо используются учебные числа.
+
+Для копии журнала закрой лабораторию и выполни `python -m poe2_atlas journal-backup backup.sqlite`. Для восстановления выбери пустой `ATLAS_HOME` и выполни `python -m poe2_atlas journal-restore backup.sqlite`. Команды отказываются перезаписывать файлы. Копия содержит приватные данные.
+
+**[Оценка лута, перековка и продажи](#массовая-оценка-лута)**
 
 Продать за 3 хаоса или рискнуть и перековать? В этом примере оба рецепта дают 50% риска уйти в минус. Если потратить 7 хаосов, в среднем получишь на 5 больше, чем при продаже сейчас. Если потратить 15, потеряешь в среднем 3.
 
@@ -21,7 +31,7 @@
 
 **[План улучшений и проверка чисел](docs/upgrades.md)** Открой «Персонаж → Улучшения», чтобы сравнить три цели и три бюджета. В демо видно, как требование ловкости меняет порядок покупок. Команда `verify_claims` повторяет расчёт на том же снимке.
 
-**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/atlas-demo.html)
+**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-demo.html)
 
 **[Сравнение билдов и GraphRAG](docs/routes.md)** Открой «Персонаж → Гайды», выбери один из трёх маршрутов или импортируй цель в JSON. Сравни обязательные связки, недостающие предметы и стоимость замен. В разделе «Источники» можно проверить условия срабатывания по фрагментам базы. В [сравнении на новых вопросах](docs/routes.md#graph-retrieval-study) поиск с правилами прошёл больше проверок, поэтому он остаётся основным.
 
@@ -86,7 +96,7 @@ docker compose up --build
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/poe2_atlas-2.8.1-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/poe2_atlas-3.0.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

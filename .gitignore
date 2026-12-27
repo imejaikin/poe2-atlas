@@ -41,3 +41,6 @@ outputs/
 .poe2-atlas/
 
 .taste-skill/
+
+!native/route-check/Cargo.toml
+native/route-check/target/

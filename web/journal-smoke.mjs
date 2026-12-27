@@ -91,6 +91,14 @@ try {
     page.on('pageerror',err=>errors.push(err.message))
     page.setDefaultTimeout(6000)
     const button=name=>page.getByRole('button',{name,exact:true})
+    await page.goto(url)
+    await page.getByLabel('Build question').fill('Why is my Spirit low?')
+    await page.getByLabel('Build question').press('Enter')
+    await page.locator('.topics button[aria-pressed=true]').filter({hasText:'Spirit'}).waitFor()
+    await page.getByLabel('Build question').fill('Как улучшить урон по боссу?')
+    await page.getByLabel('Build question').press('Enter')
+    await page.getByRole('heading',{name:'Plan boss damage'}).waitFor()
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
     const league='Journal '+width
     async function enter(){
       await page.goto(url)

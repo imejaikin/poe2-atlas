@@ -125,3 +125,19 @@ background:radial-gradient(ellipse at 50% 45%,#1e3748,#101b25 60%,#0d141b)}
  .socket img{height:36px}
  .socket0 img,.socket2 img{height:72px}
 }
+.nextMove{display:grid;grid-template-columns:1.75fr 1fr;gap:clamp(20px,4vw,60px);padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}
+.nextMove>*{min-width:0}
+.nextMove h3{font:500 19px/1.5 Literata,serif;color:#f6ebd6;margin:0 0 8px;overflow-wrap:anywhere}
+.nextMove h3 span{color:var(--gold);font:500 16px/1.5 "Golos Text Variable",sans-serif;font-variant-numeric:tabular-nums}
+.nextMove p{max-width:64ch;line-height:1.55;color:#c1d0d9;margin:6px 0}
+.nextMove .topics,.nextMove .inspectLinks,.nextMove form{display:flex;flex-wrap:wrap;gap:4px 14px}
+.nextMove .topics{margin-bottom:10px}
+.nextMove button{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:#b9c9d3;border:0;border-bottom:1px solid transparent;background:none;padding:3px 0;border-radius:0;text-align:left}
+.nextMove .inspectLinks button{color:#93d6ec}
+.nextMove button[aria-pressed=true],.nextMove button:hover{color:var(--gold);border-color:currentColor}
+.nextMove form{margin-top:12px;flex-wrap:nowrap}
+.nextMove input{min-width:0;flex:1;padding:9px 10px;border:1px solid #536775;background:#0d141a;color:#ecf0f3;border-radius:4px}
+.nextMove form button{color:var(--gold)}
+.nextMove .goalLinks button{width:100%;justify-content:space-between;border-color:var(--line);min-height:42px}
+.nextMove :focus-visible,.profileTabs button:focus-visible,.upgrade :focus-visible{outline:2px solid #f4cf89;outline-offset:2px}
+@media(max-width:740px){.nextMove{grid-template-columns:minmax(0,1fr);gap:18px}.nextMove .topics{gap:0 12px}.nextMove .goalLinks button{min-height:44px}}

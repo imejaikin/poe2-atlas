@@ -16,6 +16,8 @@ def main():
         "--preview", action="store_true",
         help="Let brief show a labelled example until the default build.xml exists")
     sub.add_parser("demo")
+    for action in ("journal-backup", "journal-restore"):
+        sub.add_parser(action, help="Copy a private journal to a new file. Never overwrites.").add_argument("file",type=Path)
     lab = sub.add_parser("lab", help="Run the optional loopback-only browser lab from the source checkout")
     lab.add_argument("--personal", action="store_true", help="Use the local save instead of the synthetic build")
     lab.add_argument("--report", type=Path, help="Local evaluation report.json")
@@ -99,6 +101,10 @@ def main():
     search.add_argument("--limit",type=int,default=3)
     args = parser.parse_args()
     try:
+        if args.action in ("journal-backup","journal-restore"):
+            from .recovery import copy_journal
+            print(service.encode(copy_journal(args.file,restore=args.action=="journal-restore")))
+            return
         if args.action == "sync-icons":
             from . import item_art
             print(service.encode(item_art.sync(args.xml)))

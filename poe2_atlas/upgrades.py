@@ -181,9 +181,13 @@ def plan(path, clear_skill, boss_skill, changes, budget, gold, clear_set=1, boss
         states[str(mask)] = state
     choices, checked = routes(states,len(entries),cap,gold,boss_metric,defence_metric)
     review = source["warnings"] or any(s["review"] for s in states.values())
-    return dict(snapshot=source["signature"],saved=source["saved"],status="review" if review else "calculated",
+    from . import decisions
+    check = decisions.crosscheck(states,entries,choices,cap,gold,boss_metric,defence_metric)
+    report = dict(route_check=check,snapshot=source["signature"],saved=source["saved"],status="review" if review else "calculated",
                 warnings=source["warnings"],conditions=conditions,disable_blind=disable_blind,scope=SCOPE,
                 changes=entries,states=states,routes=choices,paths_checked=checked,calls=len(rows),rejected=rejected)
+    report["answers"] = decisions.summarize(report)
+    return report
 
 
 def example():

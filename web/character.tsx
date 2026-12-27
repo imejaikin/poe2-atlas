@@ -10,15 +10,16 @@ import {Plans, type Run} from './plans'
 import {Upgrades, type Report} from './upgrades'
 import {Guides,Evidence} from './routes'
 
+type Goal='clear'|'boss'|'defence'
 type Pane='upgrades'|'guides'|'evidence'|'gear'|'skills'|'tree'|'audit'|'respec'|'trade'
 type Item={name:string;base:string;rarity:string;mods:string[];ranges?:boolean;requirements?:Record<string,number>}
 type Skill={name:string;level:number;source:string;sets:string[];supports:string[];icon?:string}
 type Finding={target:string;code:string;severity:string;action:[string,string];detail:string;tab:Pane;key:number|string|null}
 export type Character={
-  upgrades?:Report;saved:string|null;demo:boolean;active:number;ascendancy:string;level:number;version:string
+  signature?:string;upgrades?:Report;saved:string|null;demo:boolean;active:number;ascendancy:string;level:number;version:string
   attrs:Record<string,number>;stats:Record<string,number>;gear:Record<string,Item>
   skills:Skill[];nodes:TreeNode[];edges:[number,number][];art:Record<string,string>
-  allocated:number;audit:{findings:Finding[];unresolved:number;support_known:number;support_total:number;index:string|null}
+  allocated:number;audit:{topics:Record<string,number[]>;findings:Finding[];unresolved:number;support_known:number;support_total:number;index:string|null}
 }
 const roman=(k:string)=>k==='1'?'I':'II'
 const equipment=['Weapon 1','Helmet','Weapon 2','Amulet','Body Armour','Gloves','Ring 1','Belt','Ring 2','Boots']
@@ -149,9 +150,61 @@ function Findings({data,jump}:{data:Character;jump:(f:Finding)=>void}){
   </div>
 }
 
+function NextMove({data,inspect,plan,run}:{data:Character;inspect:(row:Finding)=>void;plan:(goal:Goal)=>void;run:Run}){
+  const {t,language}=useText()
+  const [topic,pick]=useState('start'),[busy,wait]=useState(false)
+  const topics=[
+    ['start',t('What first?','С чего начать?')],['spirit',t('Spirit','Дух')],
+    ['supports',t('Supports','Поддержки')],['sets',t('Weapon sets','Комплекты')],
+    ['resistance',t('Resistances','Сопротивления')]
+  ]
+  const findings=(data.audit.topics?.[topic]??[]).map(i=>data.audit.findings[i])
+  const primary=findings[0]
+  const related=findings.filter(r=>r.code===primary?.code||(primary?.code==='spirit'&&r.code==='duplicate'))
+  const targets=related.filter(r=>r.key!==null)
+  const resist:Record<string,string>={FireResist:t('Fire','Огонь'),ColdResist:t('Cold','Холод'),LightningResist:t('Lightning','Молния'),ChaosResist:t('Chaos','Хаос')}
+  async function ask(question:string){
+    wait(true)
+    try{
+      const answer=await run('build_audit',{question}) as {saved:string;signature?:string;diagnosis:{topic:string}}
+      if(answer.saved!==data.saved||answer.signature!==data.signature){pick('stale');return}
+      const key=answer.diagnosis.topic
+      if(key==='boss'||key==='clear'||key==='defence')plan(key)
+      else pick(key)
+    }catch{pick('failed')}finally{wait(false)}
+  }
+  return <section className="nextMove" aria-label={t('Build diagnosis','Диагностика билда')}>
+    <div>
+      <div className="topics">{topics.map(([id,label])=><button key={id} disabled={busy} aria-pressed={id===topic} onClick={()=>pick(id)}>{label}</button>)}</div>
+      <div role="status">
+        {primary?<><h3>{resist[primary.target]||primary.target} <span>{primary.detail}</span></h3>
+          <p>{t(...primary.action)}</p>
+          {primary.code==='resistance'&&related.slice(1).map(r=><p key={r.target}>{resist[r.target]} · {r.detail}</p>)}
+          <div className="inspectLinks">{targets.map((r,i)=>
+            <button key={i} onClick={()=>inspect(r)}>{r.target} <ArrowRight size={14}/></button>)}
+            {targets.length===0&&<button onClick={()=>inspect({...primary,tab:'audit',key:null})}>{t('See all findings','Открыть все замечания')} <ArrowRight size={14}/></button>}
+          </div></>:
+          <p>{topic==='stale'?t('Save changed. Refresh the character.','Сохранение изменилось. Обнови персонажа.'):
+            topic==='failed'?t('Cannot read this save. Try refreshing.','Не удалось прочитать сохранение. Обнови персонажа.'):
+            t('Insufficient evidence. Choose a topic or add a swap to test in PoB.','Данных недостаточно. Выбери тему или задай замену для проверки в PoB.')}</p>}
+      </div>
+      {!data.demo&&<form onSubmit={e=>{e.preventDefault();ask(String(new FormData(e.currentTarget).get('question')))}} lang={language}>
+        <input aria-label={t('Build question','Вопрос о билде')} name="question" maxLength={300} required disabled={busy}
+          placeholder={t('Ask about Spirit, supports, sets or defences','Спроси про дух, камни, сеты или защиту')}/>
+        <button disabled={busy}>{busy?'…':t('Ask','Спросить')}</button>
+      </form>}
+    </div>
+    <div className="goalLinks"><h3>{t('What do you want to improve?','Что хочешь улучшить?')}</h3>
+      {(['clear','boss','defence'] as Goal[]).map((g,i)=><button key={g} onClick={()=>plan(g)}>
+        {t(['Clear speed','Boss damage','Survival'][i],['Зачистку','Урон по боссу','Выживаемость'][i])}<ArrowRight size={16}/></button>)}
+    </div>
+  </section>
+}
+
 export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;update:(v:Record<string,string>)=>void}){
   const {t}=useText()
   const [data,save]=useState<Character>()
+  const [goal,chooseGoal]=useState<Goal>('clear')
   const [pane,show]=useState<Pane>('gear')
   const [initial,choose]=useState<number|string|null>(null)
   const [failed,fail]=useState(false)
@@ -166,6 +219,13 @@ export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;u
   if(failed)return <p role="alert">{t('Could not read the XML or PoB data.','Не удалось прочитать XML или данные PoB.')} <button onClick={()=>refresh(version+1)}>{t('Retry','Повторить')}</button></p>
   if(!data)return <p role="status">{t('Reading character…','Читаю персонажа…')}</p>
   const tabs:[Pane,string][]=[['gear',t('Gear','Вещи')],['skills',t('Skills','Умения')],['tree',t('Passives','Дерево')],['respec',t('Respec','Сброс')],['trade',t('Trade','Трейд')],['guides',t('Guides','Гайды')],['evidence',t('Evidence','Источники')],['upgrades',t('Upgrades','Улучшения')],['audit',t('Audit','Аудит')]]
+  function jump(tab:Pane,key:number|string|null){
+    choose(key);show(tab==='audit'?'skills':tab)
+    requestAnimationFrame(()=>{
+      nav.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
+      nav.current?.scrollIntoView({block:'nearest'})
+    })
+  }
   return <div className="profile">
     <div className="profileHead">
       <div><h2>{data.ascendancy} · {t('Level','Уровень')} {data.level}</h2>
@@ -174,20 +234,19 @@ export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;u
       {['Life','EnergyShield','SpiritUnreserved'].map((k,i)=><div key={k}>
         <small>{t(['Life','Energy shield','Free Spirit'][i],['Здоровье','Энергощит','Своб. дух'][i])}</small>
         <strong>{data.stats[k]??'—'}</strong></div>)}
-      {!data.demo&&<button title={t('Refresh snapshot','Обновить снимок')} onClick={()=>{choose(null);refresh(version+1)}}><RefreshCw size={17}/></button>}
+      {!data.demo&&<button aria-label={t('Refresh snapshot','Обновить снимок')} title={t('Refresh snapshot','Обновить снимок')} onClick={()=>{choose(null);refresh(version+1)}}><RefreshCw size={17}/></button>}
     </div>
+    {pane==='gear'&&initial===null&&<NextMove data={data} run={run}
+      inspect={r=>r.tab==='audit'?show('audit'):jump(r.tab,r.key)} plan={g=>{chooseGoal(g);jump('upgrades',null)}}/>}
     <div className="profileTabs" ref={nav}>{tabs.map(([id,label])=><button key={id}
       aria-pressed={pane===id} aria-label={label} onClick={()=>{show(id);choose(null)}}>{label}
       {id==='audit'&&<span>{data.audit.findings.length}</span>}</button>)}</div>
-    {pane==='gear'?<Slots data={data} initial={String(initial||'')} update={update}/>:
+    {pane==='gear'?<Slots key={String(initial)} data={data} initial={String(initial||'')} update={update}/>:
      pane==='skills'?<Groups data={data} initial={Number(initial)}/>:
      pane==='tree'?<PassiveMap data={data} initial={Number(initial)}/>:
      pane==='respec'||pane==='trade'?<Plans key={pane} mode={pane} data={data} run={run}/>:
      pane==='guides'?<Guides run={run}/>:pane==='evidence'?<Evidence run={run} demo={data.demo}/>:
-     pane==='upgrades'?<Upgrades data={data} run={run}/>:
-     <Findings data={data} jump={r=>{
-       choose(r.key);show(r.tab==='audit'?'skills':r.tab)
-       requestAnimationFrame(()=>{nav.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();nav.current?.scrollIntoView({block:'nearest'})})
-     }}/>}
+     pane==='upgrades'?<Upgrades data={data} run={run} goal={goal}/>:
+     <Findings data={data} jump={r=>jump(r.tab,r.key)}/>}
   </div>
 }

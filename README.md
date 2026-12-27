@@ -19,7 +19,15 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**New in 2.8.1 · [Loot, crafting and sales](#sort-a-batch-of-loot)**
+**[Try the 3.0 build check](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [How verification works](docs/decisions.md) · [Watch the tour](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-tour.webm)
+
+Start with **Supports**. The sample character has two speed supports in Blade of Night. Inspect the group, return to **Gear**, then choose **Boss damage** to see how changing the goal changes the order of purchases. Try **Spirit** to see Atlas decline a diagnosis when the save gives no evidence.
+
+[![A synthetic character with overlapping speed supports, gear and three upgrade goals](docs/images/diagnosis.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
+
+In the personal Lab, ask about your save in English or Russian. Add the swaps and prices you want to test, then **Recheck steps in PoB** to replay the numbers. The [optional Rust checker](docs/decisions.md#rust-cross-check) independently computes purchase paths. The browser demo uses example readings.
+
+**[Loot, crafting and sales](#sort-a-batch-of-loot)**
 
 Sell for 3 chaos or risk a recraft? In this example, both recipes have a 50% chance of losing money. Spending 7 chaos puts you 5 chaos ahead on average. Spending 15 puts you 3 behind.
 
@@ -29,7 +37,7 @@ Sell for 3 chaos or risk a recraft? In this example, both recipes have a 50% cha
 
 **[Upgrade paths and numeric checks](docs/upgrades.md)** In Character → Upgrades, see how a stat requirement changes purchase order. Compare three goals at three budgets. Replay a claim against the same saved build with `verify_claims`.
 
-**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/atlas-demo.html)
+**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/atlas-demo.html)
 
 **[Build comparison and GraphRAG](docs/routes.md)**
 
@@ -114,7 +122,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, interface symbols and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/poe2_atlas-2.8.1-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.0.0/poe2_atlas-3.0.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

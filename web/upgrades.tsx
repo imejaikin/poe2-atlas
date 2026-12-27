@@ -10,7 +10,8 @@ type Goal=Lane|'defence'
 type Reading={call_id:string;skill:string;set:number;part:string;version:string;enemy:string;values:Record<string,number>;unparsed?:Record<string,string[]>}
 type Step={clear:Reading;boss:Reading;cost:number;gold:number;blocked:string[];review:string[]}
 type Route={path:number[];goal:Goal;tier:string;budget:number;gold:number;metric:string}
-export type Report={snapshot:string;saved:string;warnings:string[];conditions:string[];status:string;demo?:boolean;changes:{label:string;cost:number;gold:number}[];states:Record<string,Step>;routes:Route[];paths_checked:number;calls:number;rejected:{mask:number;reason:string}[]}
+type Answer={status:'review'|'keep'|'candidate';issues:string[];steps:number[];claims:unknown[];remaining_chaos:number;remaining_gold:number}
+export type Report={answers?:Record<Goal,Answer>;route_check?:string;snapshot:string;saved:string;warnings:string[];conditions:string[];status:string;demo?:boolean;changes:{label:string;cost:number;gold:number}[];states:Record<string,Step>;routes:Route[];paths_checked:number;calls:number;rejected:{mask:number;reason:string}[]}
 type Check={matched:number;total:number;passed:boolean;mismatches:string[];snapshot:string}
 const slots=['Gloves','Boots','Helmet','Body Armour','Belt','Amulet','Ring 1','Ring 2','Weapon 1','Weapon 2']
 const fmt=(n:number)=>n.toLocaleString('en-US',{maximumFractionDigits:2})
@@ -20,9 +21,17 @@ function value(s:Step,r:Route){
   return r.goal==='defence'?Math.min(s.clear.values[r.metric],s.boss.values[r.metric]):s[r.goal].values[r.metric]
 }
 
-function Timeline({p}:{p:Report}){
+function Timeline({p,initial,replay}:{p:Report;initial:Goal;replay:(claims:unknown[])=>Promise<boolean>}){
   const {t}=useText()
-  const [goal,choose]=useState<Goal>('clear'),[tier,select]=useState('current')
+  const [goal,choose]=useState<Goal>(initial),[tier,select]=useState('current')
+  const [verification,setVerification]=useState<Partial<Record<Goal,string>>>({})
+  const answer=tier==='current'?p.answers?.[goal]:undefined
+  async function check(){
+    if(!answer)return
+    const update=(v:string)=>setVerification(prev=>({...prev,[goal]:v}))
+    update('pending')
+    try{update(await replay(answer.claims)?'passed':'failed')}catch{update('failed')}
+  }
   const routes=p.routes.filter(r=>r.goal===goal)
   const r=routes.find(a=>a.tier===tier)!
   const base=p.states[0],end=p.states[r.path[r.path.length-1]]
@@ -40,8 +49,21 @@ function Timeline({p}:{p:Report}){
       <strong>{fmt(value(base,r))} <ArrowRight size={20}/> {fmt(value(end,r))} {delta(value(base,r),value(end,r))}</strong>
       <span>{t('Spend','Затраты')} {fmt(end.cost/100)} c · {fmt(end.gold)} / {fmt(r.gold)} {t('gold','золота')}</span>
     </div>
+    {answer&&<section className="decision" aria-live="polite">
+      <h3>{answer.status==='review'?t('Check before spending','Проверь перед покупкой'):
+        answer.status==='keep'?t('Keep your setup','Оставь текущую сборку'):t('First change','Первая замена')}</h3>
+      {answer.steps.length>0&&<b>{p.changes[answer.steps[0]].label}</b>}
+      <p>{t('Left after all steps','После всех замен останется')} {fmt(answer.remaining_chaos)} c · {fmt(answer.remaining_gold)} {t('gold','золота')}</p>
+      {p.route_check==='matched'&&<small>{t('Rust confirmed the order and cost of all nine routes.','Rust подтвердил порядок и стоимость всех девяти маршрутов.')}</small>}
+      {answer.claims.length>0&&<div>
+        <button disabled={Object.values(verification).includes('pending')} onClick={check}>
+          {verification[goal]==='pending'?t('Replaying…','Пересчёт…'):t('Recheck steps in PoB','Перепроверить шаги в PoB')}</button>
+        {verification[goal]==='passed'&&<p className="gain">{t('Step deltas match the replay. Import warnings still apply.','Изменения совпали при пересчёте. Предупреждения об импорте остаются в силе.')}</p>}
+        {verification[goal]==='failed'&&<p role="alert">{t('Unconfirmed. Refresh the character and rebuild the plan.','Не подтверждено. Обнови персонажа и пересчитай план.')}</p>}
+      </div>}
+    </section>}
     {p.status==='review'&&<div className="caution">{t('Projection only. Check import and modifiers.','Только прогноз. Проверь импорт и модификаторы.')}<br/>{[...p.warnings,...issues].join(' · ')}</div>}
-    {r.path.length===1&&<p>{t('Keep your setup. No eligible path improves this metric within budget.','Оставь текущую сборку. В бюджете нет допустимого улучшения этой метрики.')}</p>}
+    {r.path.length===1&&answer?.status!=='review'&&<p>{t('Keep your setup. No eligible path improves this metric within budget.','Оставь текущую сборку. В бюджете нет допустимого улучшения этой метрики.')}</p>}
     {r.path.slice(1).map((id,i)=>{
       const old=p.states[r.path[i]],s=p.states[id],item=p.changes[Math.log2(id^r.path[i])]
       const metrics:[Lane,string][]=[['clear','TotalDPS'],['boss','TotalDPS'],['boss','TotalPoisonDPS'],['clear','Life'],['clear','EnergyShield'],['clear','Evasion'],['clear','Armour'],['clear','FireResist'],['clear','ColdResist'],['clear','LightningResist'],['clear','ChaosResist'],['clear','SpiritUnreserved']]
@@ -70,12 +92,13 @@ function Timeline({p}:{p:Report}){
   </div>
 }
 
-export function Upgrades({data,run}:{data:Character;run:Run}){
+export function Upgrades({data,run,goal}:{data:Character;run:Run;goal:Goal}){
   const {t}=useText()
   const skills=data.skills.filter(s=>s.sets.length)
   const first=(name:string)=>skills.find(s=>s.name===name)??skills[0]
   const [clear,setClear]=useState(first('Whirling Blades')),[boss,setBoss]=useState(first('Viper Strike'))
   const [rows,edit]=useState([blank()])
+  const [request,remember]=useState<Record<string,unknown>>({})
   const [report,show]=useState(data.upgrades),[check,save]=useState<Check>()
   const [error,fail]=useState(''),[busy,wait]=useState(false)
   const patch=(i:number,x:Partial<ReturnType<typeof blank>>)=>edit(rows.map((a,j)=>j===i?{...a,...x}:a))
@@ -86,9 +109,11 @@ export function Upgrades({data,run}:{data:Character;run:Run}){
       const item=(k:string)=>String(form.get(k))
       const changes=rows.map(c=>({chaos:Number(c.chaos),gold:Number(c.gold),...(c.type==='item'?{slot:c.slot,item:c.item}:
         {skill:(c.type==='clear'?clear:boss).name,replace_support:c.old,with_support:c.gem.trim()})}))
-      const p=await run('upgrade_plan',{changes,clear_skill:clear.name,boss_skill:boss.name,
+      const request={snapshot:data.signature,changes,clear_skill:clear.name,boss_skill:boss.name,
         clear_set:Number(item('clear')),boss_set:Number(item('boss')),budget:Number(item('c')),gold:Number(item('g')),
-        boss_metric:item('metric'),defence_metric:item('defence'),strict:form.has('strict'),disable_blind:form.has('blind')}) as Report
+        boss_metric:item('metric'),defence_metric:item('defence'),strict:form.has('strict'),disable_blind:form.has('blind')}
+      const p=await run('upgrade_plan',request) as Report
+      remember(request)
       if(check&&p.snapshot!==check.snapshot)save(undefined)
       show(p)
     }catch(e){fail(String(e))}finally{wait(false)}
@@ -133,7 +158,10 @@ export function Upgrades({data,run}:{data:Character;run:Run}){
         <button className="solve">{t('Build plan','Составить план')}</button></>}
       </fieldset>
     </form>}
-    {report?<Timeline p={report}/>:<div className="planIntro" aria-live="polite"><h2>{busy?t('Replaying in PoB…','Считаю в PoB…'):t('Compare upgrade paths','Порядок улучшений')}</h2>
+    {report?<Timeline p={report} initial={goal} replay={async claims=>{
+      const result=await run('verify_claims',{...request,snapshot:report.snapshot,claims}) as {snapshot:string;passed:boolean}
+      return result.passed&&result.snapshot===report.snapshot
+    }}/>: <div className="planIntro" aria-live="polite"><h2>{busy?t('Replaying in PoB…','Считаю в PoB…'):goal==='boss'?t('Plan boss damage','План урона по боссу'):goal==='defence'?t('Plan survival','План защиты'):t('Plan clear speed','План зачистки')}</h2>
       {error&&<p role="alert">{error}</p>}
       <p>{t('Enter up to four changes with their prices. Atlas checks every intermediate setup at half, full and double budget. Gold stays fixed.','Добавь до четырёх замен с ценами. Atlas проверит каждый шаг на половину бюджета, весь бюджет и двойную сумму. Золото фиксировано.')}</p>{note}</div>}
   </div>

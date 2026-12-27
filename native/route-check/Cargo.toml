@@ -1,0 +1,8 @@
+[package]
+name = "atlas-route-check"
+version = "3.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }

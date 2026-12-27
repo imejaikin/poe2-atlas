@@ -884,7 +884,7 @@ function Traces({ rows }: { rows: Stats['recent'] }) {
 
 function App({ setLang }: { setLang: (l: Language) => void }) {
   const { t, language, fmt } = useText()
-  const [tab, go] = useState<Tab>(!reader && location.hash==='#loot'?'loot':'graph'),
+  const [tab, go] = useState<Tab>(location.hash==='#diagnose'?'character':!reader && location.hash==='#loot'?'loot':'graph'),
     [data, set] = useState<Stats>(),
     [offline, fail] = useState(false),
     [open, menu] = useState(false)
@@ -939,6 +939,13 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
       })
       .catch(() => fail(true))
   }
+  const firstView=React.useRef(true)
+  useEffect(()=>{
+    if(data&&firstView.current){
+      firstView.current=false
+      if(data.personal&&!location.hash)go(k=>k==='graph'?'character':k)
+    }
+  },[data])
   useEffect(refresh, [])
   useEffect(() => {
     document.documentElement.lang = language
@@ -1000,7 +1007,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
             </button>
           ))}
           <small className="navTitle">{t('Project','Проект')}</small>
-          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.8.1/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v3.0.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
           <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas"><FileText size={18}/>GitHub<ArrowUpRight size={14}/></a>
         </nav>
         <div className="dataset">
@@ -1011,7 +1018,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
           <small>
             {fmt(index.chunks)} {t('passages', 'фрагментов')}
           </small>
-          <small>Atlas v2.8.1</small>
+          <small>Atlas v3.0.0</small>
         </div>
       </aside>
       <main>
