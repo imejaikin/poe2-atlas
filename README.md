@@ -19,11 +19,19 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**New in 2.8** · [Upgrade paths and numeric checks](docs/upgrades.md). In Character → Upgrades, see how a stat requirement changes purchase order. Compare three goals at three budgets. Replay a claim against the same saved build with `verify_claims`.
+**New in 2.8.1 · [Loot, crafting and sales](#sort-a-batch-of-loot)**
 
-**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.0/atlas-demo.html)
+Sell for 3 chaos or risk a recraft? In this example, both recipes have a 50% chance of losing money. Spending 7 chaos puts you 5 chaos ahead on average. Spending 15 puts you 3 behind.
 
-**New in 2.6 · [Build comparison and GraphRAG](docs/routes.md)**
+![Atlas compares two recrafts against selling now and shows the break-even chance for Preserved Rib](docs/images/recraft.png)
+
+*The examples use synthetic items and manually entered prices and odds. Open Loot in the local Lab to try your own. The public demo covers build planning.*
+
+**[Upgrade paths and numeric checks](docs/upgrades.md)** In Character → Upgrades, see how a stat requirement changes purchase order. Compare three goals at three budgets. Replay a claim against the same saved build with `verify_claims`.
+
+**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/atlas-demo.html)
+
+**[Build comparison and GraphRAG](docs/routes.md)**
 
 Open **Character → Guides** to check a saved character against three guide presets or import a versioned target. Compare core links, optional changes, manual costs and alternative gear. In **Evidence**, inspect the passages behind each step of a mechanic. The [paired RU/EN study](docs/routes.md#graph-retrieval-study) includes the graph's regressions on new questions and the reason Guided remains the default.
 
@@ -106,7 +114,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, interface symbols and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.0/poe2_atlas-2.8.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v2.8.1/poe2_atlas-2.8.1-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -124,6 +132,52 @@ Open [127.0.0.1:8765](http://127.0.0.1:8765). Under **Evaluation**, switch to Te
 Pass `--report build/eval/report.json` to explore a saved experiment. Add `--personal` to use your configured XML, index and PoB for support comparisons, dated references and optimization. Install the [RAG dependencies](#optional-reference-index) for local search. Edit the example in **Optimizer** to match your skill and support names. Every price comes from your inputs. Only open trusted reports and saves.
 
 The service binds to loopback. **Traces** keeps the last 50 request timings and outcomes in memory. Export is off by default. To send tool names, timings and status to an OTLP HTTP collector, install `.[tracing]`, configure the exporter in your environment and explicitly pass `--otlp`. Review exporter settings and resource metadata before using an external collector. No question text or XML is added to spans.
+
+### Sort a batch of loot
+
+Open [Loot](http://127.0.0.1:8765/#loot) in the running Lab. Paste English or Russian item blocks, or drop multiple UTF-8 TXT or JSON files. JSON accepts an array of strings or objects with a `raw` string, optionally wrapped in `items` or `saved_items`. The personal Lab can read the legacy helper's `ATLAS_HOME/poe2.json` saved list on request. Demo entries are excluded. [GGG's stash API](https://www.pathofexile.com/developer/docs/reference) only covers PoE 1. The search presets copy English filters for manual use.
+
+![A five-item batch with two essence bases, two sale candidates and one item to check](docs/images/loot.png)
+
+The read-only MCP tool `loot_batch` and personal Lab `POST /api/v1/run/loot_batch` accept `text` or `saved: true`, optional `league`, and up to 576 items in input order. Each block needs a rarity line. Use full English advanced modifiers for essence suggestions. The resale screen looks for two compatible affixes on magic gear of item level 65 or higher. That threshold is a preference. Space assumes a standard rare item. Check special bases, conditional mods, attribute dependencies and the final build in PoB.
+
+**Compare recrafts.** Fill out two or more routes for the same item. Use the same current sale value in each. Atlas sorts by expected gain over selling now and shows each route’s loss probability. The break-even spend is the expected proceeds minus the current sale value. A negative ceiling means the gamble loses value even with free materials. The two outcome prices and probability come from you. Ties with selling now count as breaking even.
+
+**Appraisals and sales.** With a league selected, the personal Lab saves appraised items, screening actions and valid price comparisons to `ATLAS_HOME/loot-journal.sqlite`. Disable the local journal or pass `history:false` to skip reading and saving a batch. Demo mode is isolated. The journal stores private item text and notes. Close Atlas before backing up the file. Resetting the live form leaves the journal intact. Search by base or name to enter a confirmed sale in Chaos, Divine or Exalted and optionally hours to sell. Sales inside a set of comparables remain part of that estimate. Atlas does not watch the game or chat.
+
+![The league journal separates estimates and listings from three confirmed sales in two currencies](docs/images/journal.png)
+
+Batch rows include the latest exact observations by kind and up to three similar rares. After matching base, item level and modifier lines, values under ten must agree and larger rolls may differ by up to 15% of the larger value. Journal evidence stays separate from fresh price calculations. Entries at least 48 hours old are marked stale. MCP and personal HTTP `loot_history` accept `league`, optional `query`, `sold`, `offset` (20 rows per page), or `item_id` for full item details and the event timeline. Personal HTTP `loot_record` uses the row's `history.id` as `item_id`. Use a unique stable `token` per sale for retries. No write operation is exposed to MCP.
+
+Search terms match the name and base in any order. The `summary` field counts confirmed sales on **all matching pages**, grouped by original currency. A card can have multiple sales. Market samples and estimates never add revenue. Dates indicate when observations were recorded, which may differ from when an item sold.
+
+Each priced entry needs an explicit currency. A repeated receipt returns `existing`. A new receipt with the same league, item name, amount and currency returns `possible_duplicate` and the matching card without adding revenue. After checking, use **Record a separate sale** or retry with `distinct_sale: true` only for a separate transaction. In batch imports use stable `source` and separate `line` numbers for identical rows on one receipt. A conflicting retry rolls back the batch. Keep the data private.
+
+For explicit local chat imports, pipe one UTF-8 JSON object to `python -X utf8 -m poe2_atlas.journal` with the same ATLAS_HOME as the Lab. Use `text` instead of `item_id` for a new item. An estimate can have just a note. Include `kind: "market"` for comparable prices and specify the essence in `projection` for a projected result.
+
+```json
+{"league":"Example","text":"Rarity: Rare\nSample\nDiamond\n12% increased Melee Damage","kind":"sale","amount":2,"currency":"divine","token":"receipt-001"}
+```
+
+Run `node web/journal-smoke.mjs` after building the web app to check sale persistence on desktop and mobile layouts against an isolated temporary database. Run `node web/journal-smoke.mjs --screens` to recreate the six English and Russian screenshots in `build/screens/`.
+
+In the personal Lab, Appraise fetches [poe.ninja](https://poe.ninja/docs/api) material prices and exchange rates by default. Only the league and category go into the request. One snapshot per category (Essences, Forgemarks, Abyss, Ritual) serves the batch and is cached for about 30 minutes. Uncheck the option to work offline. Demo mode stays offline.
+
+Open the trade links, check the selected modifiers and paste comparable results into the **finished gear** field. Atlas reads standard `~b/o` and `~price` lines or individual Chaos, Divine and Exalted asks. You can also enter Chaos prices separated by spaces. For the base, enter your cost including extras or paste at least three asks to use their median. Include the essence yourself only when the automatic quote is missing. Identical item text in the same league reuses the numbers for 30 minutes in the current tab. Atlas does not poll the trade site or place orders.
+
+**Buyer profiles.** Atlas checks complementary modifiers for spell wands, physical daggers, ally sceptres, armour, jewellery and selected jewels. It shows core requirements, useful extras, secondary stats and gaps. These are editable screening rules in [appraisal.py](poe2_atlas/appraisal.py). Tier labels carry no weight. For magic bases the profile uses the projected low essence roll. Inspect unrecognised lines separately. The Sanguine Iron filter only flags rare daggers with 250+ physical DPS, +2 attack or +3 melee levels, full suffixes and an isolated mana or life on kill suffix. Check restrictions in game. The replacement is random and excluded from projected profit.
+
+### Rare gear recrafting
+
+Paste full English affix blocks and item level, then choose Recraft in Loot. Atlas screens known standalone weak rolls on supported armour, jewellery, belts, daggers, wands and sceptres. It excludes basic Iron, Hide and Gold above ilvl 64. Apply all [Forgemarks](https://poe2db.tw/us/Forgemarks) before reforging once. Replacements are random and permanent. [Desecration](https://poe2db.tw/us/Desecrated_Modifiers) on a full item can remove a valuable mod. Open-slot options include omens. Selected physical daggers at ilvl 72+ also get a Perfect Essence of Battle scenario with random suffix loss.
+
+For API/MCP, read `rows[].routes` from `loot_batch` and optionally submit `"scenarios":[{"index":1,"route":"incurable_hide","as_is":3,"success":30,"failure":0,"chance_pct":50,"cost":15}]` with the batch. These are illustrative net Chaos values. The total material cost override takes precedence over exchange quotes. The as-is fallback uses comparable prices for the current rare. Each route returns `economics`. Lab exports interactive inputs under `simulation`. Break-even is current proceeds plus incremental cost. Expected gain subtracts this from probability-weighted proceeds. Unknown quotes and chances remain unknown. Supply the probability of the entire result.
+
+**Price evidence.** The `price_signal` tool and the Lab use the same local calculation. Provide comparable `listings` such as `[{"chaos":3,"hours":96}]` and optionally recent completed `sales` such as `[{"chaos":3}]` and a total `cost`. Use a single league and gear profile. In the Lab, paste listings with standard relative times following their prices. Enter verified sale prices in the separate field. The time to sell and turnover remain unknown.
+
+The full median needs three asks. For a test price, split sorted asks at the first 2.5× jump and use the median of up to five cheapest offers in the lower group, requiring three. Two of the cheapest three aged 48h or more bring the target down to the lowest ask. Three recent sales can supply or cap the target. For margin, cap it again at index `min(2, floor((n-1)/4))` of the lower group when at least three asks exist, then subtract cost. A sparse lower group alone can flag a loss but cannot justify positive margin. Prices are heuristics. Check fees separately.
+
+For HTTP or MCP batches, `listings`, `sales` and `costs` are arrays of `{"index":1,"chaos":5}` with one-based input positions. Listings also accept optional `hours`. Supply one all-in cost per item. To add an automatic essence price, pass `exchange: true`, `league` and `base_costs` instead of `costs` for that item. If the feed fails, that margin stays unknown.
 
 ## Check sources across patches
 
@@ -249,6 +303,7 @@ Add separate `--env "ATLAS_POB=..."` and `--env "ATLAS_GRAPHICS=..."` arguments 
 |---|---|
 | `brief`, `diff`, `guides`, `connections` | Saved XML. Use the CLI command `record` to store a baseline for diff. |
 | `search`, `craft` | PoB2 data. Run `poe2-atlas index` for keyword search. |
+| `loot_batch` | Local item text and saved PoB2 gear. Optional poe.ninja rates, manual listings and costs. |
 | `simulate`, `paths`, `market` | Native PoB2 plus the XML. Market takes user-supplied offers and never makes trades. |
 | `rag`, `support_check`, `knowledge_status`, `mod_tiers` | Optional PoE2DB index. |
 | `synergies` | Index and XML. Point budgets and support replacement additionally require native calculations. Set ATLAS_POB to resolve allocated nodes. |
@@ -304,7 +359,7 @@ Greedy and width-two beam results replay feasible subsets, while exhaustive sear
 
 ## Privacy and limitations
 
-The 25 MCP tools are read-only. Atlas does not monitor gameplay, the clipboard or game memory. The CLI can save private data to disk. A connected client receives the tool results and may send them to its model provider. Use only trusted XML files, PoB binaries and Lua sources. The worker runs native code and is not a security sandbox. Never post raw XML, databases or generated HTML in an issue.
+The MCP tools are read-only. Atlas does not monitor gameplay, the clipboard or game memory. The CLI can save private data to disk. A connected client receives the tool results and may send them to its model provider. Use only trusted XML files, PoB binaries and Lua sources. The worker runs native code and is not a security sandbox. Never post raw XML, databases or generated HTML in an issue.
 
 The native adapter was tested on Windows with PoB2 0.27.0. Unsupported effects and conditional bonuses can change real performance. Guide matches are curated examples. The HTML report focuses on skills in the Infinite Eclipse setup.
 

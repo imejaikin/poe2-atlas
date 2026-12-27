@@ -11,10 +11,10 @@ import sys
 import tempfile
 import urllib.request
 
-VERSION = "2.8.0"
+VERSION = "2.8.1"
 WHEEL = f"poe2_atlas-{VERSION}-py3-none-any.whl"
 URL = f"https://github.com/imejaikin/poe2-atlas/releases/download/v{VERSION}/{WHEEL}"
-SHA256 = "d28ebd5a6fddb812030d55e8d23de1989cfa8ac63659ebae4398d30ab7ccf88b"
+SHA256 = "82ed679502ba6962041454cca8645926159f4d5031842915afd591bf15157a4a"
 SERVER = ["-I", "-B", "-X", "utf8", "-m", "poe2_atlas", "serve"]
 
 
@@ -57,7 +57,7 @@ def check_server(python, args, settings):
     if result.returncode:
         raise RuntimeError("Atlas failed to start. Check the Python installation and Atlas paths.")
     hello, listing, brief = [json.loads(line)["result"] for line in result.stdout.splitlines()]
-    if hello["serverInfo"] != {"name": "poe2-atlas", "version": VERSION} or len(listing["tools"]) != 25:
+    if hello["serverInfo"] != {"name": "poe2-atlas", "version": VERSION} or len(listing["tools"]) != 28:
         raise RuntimeError("Unexpected Atlas version or tool list.")
     if brief["isError"]:
         raise RuntimeError("Cannot read your build. Check the selected PoB2 XML and try again.")
@@ -108,7 +108,7 @@ def install(cli, name, home, build=None):
                        check=True, timeout=45)
     if not matches(codex_json(cli, "get", name), python, args, settings):
         raise RuntimeError("Codex did not confirm the requested configuration.")
-    print(f"Ready: {name} v{VERSION}, 25 MCP tools. Open a new Codex chat and ask Atlas to run brief.")
+    print(f"Ready: {name} v{VERSION}, 28 MCP tools. Open a new Codex chat and ask Atlas to run brief.")
     if demo:
         print("Demo only. Save your PoB2 XML here to switch to your character:", settings["ATLAS_BUILD"])
     print("Atlas Python:", python)

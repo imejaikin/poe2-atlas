@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Loot } from './loot'
 import {
   UserRound, Orbit, Route, ArrowRight, ArrowUpRight, CircleHelp, RotateCcw, Telescope,
   BookOpen,
@@ -7,7 +8,7 @@ import {
   Scale,
   History,
   Activity,
-  Database,
+  Database, PackageOpen,
 
   ChevronDown,
   ArrowLeftRight,
@@ -97,7 +98,7 @@ type Result = {
   requires?: string[]
   warnings?: unknown[]
 }
-type Tab = 'character' | 'graph' | 'advisor' | 'optimizer' | 'evaluation' | 'changes' | 'traces'
+type Tab = 'character' | 'graph' | 'advisor' | 'optimizer' | 'evaluation' | 'changes' | 'traces' | 'loot'
 const actions: Record<string, [string, string]> = {
   rag: ['Search references', 'Поиск по справочнику'],
   external: ['Check a live source', 'Проверка внешнего источника'],
@@ -883,7 +884,7 @@ function Traces({ rows }: { rows: Stats['recent'] }) {
 
 function App({ setLang }: { setLang: (l: Language) => void }) {
   const { t, language, fmt } = useText()
-  const [tab, go] = useState<Tab>('graph'),
+  const [tab, go] = useState<Tab>(!reader && location.hash==='#loot'?'loot':'graph'),
     [data, set] = useState<Stats>(),
     [offline, fail] = useState(false),
     [open, menu] = useState(false)
@@ -907,6 +908,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
   },[open])
   const tabs: [Tab, string, typeof Orbit][] = [
     ['character', t('Character','Персонаж'), UserRound],
+    ['loot', t('Loot','Лут'), PackageOpen],
     ['graph', t('Interactions', 'Связки'), Orbit],
     ['advisor', t('Advisor', 'Советник'), BookOpen],
     ['optimizer', t('Optimizer', 'Оптимизатор'), Scale],
@@ -916,6 +918,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
   ]
   const title = {
     character: t('Character','Персонаж'),
+    loot: t('Loot appraisal','Оценка лута'),
     graph: t('Skill interactions', 'Связки умений'),
     advisor: t('Build advisor', 'Советник по билду'),
     optimizer: t('Build optimizer', 'Оптимизация билда'),
@@ -997,7 +1000,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
             </button>
           ))}
           <small className="navTitle">{t('Project','Проект')}</small>
-          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.8.0/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas/blob/v2.8.1/docs/engineering.md"><BookOpen size={18}/>{t('Case study','Разбор проекта')}<ArrowUpRight size={14}/></a>
           <a target="_blank" rel="noreferrer" href="https://github.com/imejaikin/poe2-atlas"><FileText size={18}/>GitHub<ArrowUpRight size={14}/></a>
         </nav>
         <div className="dataset">
@@ -1008,7 +1011,7 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
           <small>
             {fmt(index.chunks)} {t('passages', 'фрагментов')}
           </small>
-          <small>Atlas v2.8.0</small>
+          <small>Atlas v2.8.1</small>
         </div>
       </aside>
       <main>
@@ -1041,7 +1044,8 @@ function App({ setLang }: { setLang: (l: Language) => void }) {
             <Graph personal={data.personal} refresh={refresh} update={update} compare={n=>{remember(n);navigate('optimizer')}}/>
           </Icons.Provider>
         </div>
-        {tab === 'character'? <Icons.Provider value={images}>
+        {!reader && <div hidden={tab!=='loot'}><Loot personal={data.personal} api={call} run={args=>call('loot_batch',args)} evaluate={args=>call('price_signal',args)}/></div>}
+        {tab === 'loot' ? null : tab === 'character'? <Icons.Provider value={images}>
           <Profile run={call} update={update} load={async()=>await call('character',{}) as unknown as Character}/>
         </Icons.Provider> : tab === 'graph' ? null : tab === 'evaluation' ? (
           <Evaluation report={data.report} />

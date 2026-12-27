@@ -193,6 +193,92 @@ try {
     await heading('Сравнение урона')
     await fit()
     await button('EN').click()
+    await navigate('Loot')
+    await button('Example').click()
+    await button('Appraise').click()
+    await button('Essence bases · 1').click()
+    await page.locator('.ltRow summary').click()
+    await page.getByText('Projected · Mapping boots · Core covered').waitFor()
+    await page.getByPlaceholder('5 6 7').fill('4 5 6')
+    await page.locator('.ltMoney input').last().fill('5')
+    await page.getByText('Skip craft',{exact:false}).waitFor()
+    const paste = (selector, text)=>selector.evaluate((element, value)=>{
+      const data = new DataTransfer()
+      data.setData('text/plain', value)
+      element.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))
+    },text)
+    const prices=page.getByPlaceholder('5 6 7')
+    await paste(prices,'+20% to Chaos Resistance\n~b/o 3 chaos\n3x Chaos Orb\n~price 4 chaos\n~b/o 3 chaos')
+    assert.equal(await prices.inputValue(),'3 3 4')
+    await paste(prices,'~b/o 3 chaos\n4 days ago\n~b/o 3 chaos\n4 days ago\n~b/o 4 chaos\n6 days ago\n~b/o 5 chaos\n2 days ago\n~b/o 25 chaos')
+    await page.getByText('Slow listings at the floor').waitFor()
+    await page.locator('.ltVerdict').getByText('Test price · 3 c').waitFor()
+    await page.getByPlaceholder('Only actual sales').fill('2 2 3')
+    await page.locator('.ltVerdict').getByText('Test price · 2 c').waitFor()
+    await page.getByPlaceholder('Only actual sales').fill('')
+    await fit()
+    await paste(prices,'~b/o 3 chaos\n~b/o 1 divine\n~b/o 5 chaos')
+    assert.equal(await prices.inputValue(),'')
+    await paste(prices,'3× Chaos Orb\n4x Chaos Orb\n5 Chaos Orb')
+    assert.equal(await prices.inputValue(),'3 4 5')
+    await button('Appraise').click()
+    await button('Essence bases · 1').click()
+    assert.equal(await prices.inputValue(),'3 4 5')
+    await fit()
+    await button('Clear').click()
+    await page.getByLabel('Item text').fill(`Item Class: Body Armours
+Rarity: Rare
+Brood Shell
+Heroic Armour
+--------
+Armour: 766 (augmented)
+Evasion Rating: 684 (augmented)
+--------
+Requires: Level 61, 58 Str, 58 Dex
+--------
+Sockets: S S
+--------
+Item Level: 74
+--------
+{ Implicit Modifier }
+Banner Skills have 18(12-20)% increased Aura Magnitudes
+{ Prefix Modifier "Fecund" (Tier: 4) — Life }
++178(160-179) to maximum Life
+{ Prefix Modifier "Adaptable" (Tier: 2) — Armour, Evasion }
++142(128-149) to Armour
++122(120-141) to Evasion Rating
+{ Prefix Modifier "Legend's" (Tier: 2) — Armour, Evasion }
+92(92-100)% increased Armour and Evasion
+{ Suffix Modifier "of the Ice" (Tier: 2) — Elemental, Cold, Resistance }
++37(36-40)% to Cold Resistance
+{ Suffix Modifier "of the Lizard" (Tier: 10) — Life }
+2.3(2.1-3) Life Regeneration per second
+{ Suffix Modifier "of Quelling" (Tier: 3) — Elemental, Fire, Ailment }
+48(46-50)% reduced Ignite Duration on you`)
+    await button('Appraise').click()
+    await button('Recraft · 1').click()
+    await page.locator('.ltRow summary').click()
+    await page.getByText('Scarlet Hide · only up to ilvl 64').waitFor()
+    await page.getByText('2 × Incurable Hide', {exact:false}).first().waitFor()
+    const fields = page.locator('.ltFields input')
+    for (const [i,v] of ['3','15','30','0','50'].entries()) await fields.nth(i).fill(v)
+    await page.getByText('Break-even chance · 60.00%').waitFor()
+    await page.getByText('On failure vs selling now · -18 c').waitFor()
+    await page.getByText('Break-even spend · 12 c').waitFor()
+    await page.getByText('Chance of losing value · 50.00%').waitFor()
+    await page.getByText('Expected gain vs selling now · -3 c').waitFor()
+    await page.locator('.ltForecast strong').getByText('Skip craft').waitFor()
+    await fit()
+    await page.locator('.ltPlans button').filter({hasText:'Preserved Rib'}).click()
+    await page.getByText('All slots full.',{exact:false}).waitFor()
+    assert.equal(await fields.first().inputValue(),'')
+    for (const [i,v] of ['3','7','30','0','50'].entries()) await fields.nth(i).fill(v)
+    await page.locator('.ltCompare b.plus',{hasText:'+5.00 c'}).waitFor()
+    await fit()
+    await fields.first().fill('4')
+    await page.getByText('Use the same sell-as-is price to compare routes.').waitFor()
+    assert.equal(await page.locator('.ltCompare').count(),0)
+    await button('Clear').click()
     await navigate('Changes')
     await heading('Reference changes')
     await navigate('Traces')

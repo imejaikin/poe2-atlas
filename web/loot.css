@@ -1,0 +1,102 @@
+.ltPlans{background:#121e28;border-left:2px solid var(--gold);padding:14px;margin:6px 0 15px}
+.ltPlans .ltButtons{margin:12px 0}
+.ltPlans .ltButtons button{white-space:normal;height:auto;max-width:100%;text-align:left}
+.ltCompare{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ltCompare small{display:block;color:var(--muted);margin:4px 0 10px}
+.ltCompare button{width:100%;display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;white-space:normal;height:auto;text-align:left;background:#0d171f;padding:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.ltCompare b{color:#f0bb81;text-align:right}
+.ltCompare .plus{color:#95dec9}
+@media(max-width:900px){.ltCompare button{grid-template-columns:1fr 1fr}.ltCompare span:first-child{grid-column:1/-1}.ltCompare b{text-align:left}}
+.ltFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:12px 0}
+.ltFields label,.ltForecast small{font-size:13px;color:var(--muted)}
+.ltFields input{margin-top:5px}
+.ltForecast strong{color:#f0bb81}
+.ltForecast b{color:#95dec9}
+.ltForecast button{margin-top:8px}
+.loot{margin-top:24px;overflow-wrap:anywhere}
+.jhPanel{background:#121d25;border:1px solid #36434d;margin-top:12px}
+.jhPanel .jhToggle,.jhPanel .jhItem{width:100%;text-align:left;background:transparent;border:0;white-space:normal;display:flex;align-items:center;gap:12px;padding:14px;color:var(--ice)}
+.jhToggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.jhToggle svg:last-child{margin-left:auto}
+.jhBody{padding:0 16px 14px;font-size:14px}
+.jhBody .ltButtons{margin:8px 0 16px}
+.jhTotals{display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 4px;color:#b8cbd7;font-variant-numeric:tabular-nums}
+.jhTotals b{color:#92e0c3;font-size:18px;font-weight:550}
+.jhTotals span:first-child{margin-right:auto}
+.jhTotals span:first-child b{color:var(--gold);margin-left:5px}
+.jhDuplicate{padding:12px 14px;background:#27231e;border-left:2px solid var(--gold);margin-bottom:14px}
+.jhDuplicate b{color:var(--gold)}
+.jhDuplicate p{margin:4px 0 8px}
+.jhDuplicate button{margin:4px 8px 4px 0}
+.jhBody,.jhRecord{overflow-wrap:anywhere}
+.jhBody input[type=search]{max-width:320px}
+.jhBody pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+.jhBody .jhItem{display:grid;grid-template-columns:1fr 2fr 15px;border-top:1px solid #36434d;padding:12px 4px;color:inherit}
+.jhBody .jhItem:hover,.jhToggle:hover{background:#182631}
+.jhLine{display:block;color:var(--muted);font-size:13px;margin:4px 0;line-height:1.55}
+.jhLine b{color:var(--gold)}
+.jhLine.sale b,.jhRecord [role=status]{color:#8ce4be}
+.jhLine em{font-style:normal;color:#e4b580}
+.jhPrior{padding:8px 14px;background:#101b23;border-left:2px solid #8ce4be}
+.jhPrior>div{margin:8px 0}
+.jhRecord fieldset{display:flex;flex-wrap:wrap;gap:7px;min-width:0;padding:0;border:none;margin:12px 0}
+.jhRecord fieldset>*{flex:1 1 98px;min-width:0;font-size:14px}
+.jhRecord fieldset .jhNote{flex:2 1 140px}
+.jhRecord fieldset button{flex:1 1 auto;color:var(--gold);white-space:normal}
+@media(max-width:680px){
+ .jhBody .jhItem{grid-template-columns:1fr 15px;gap:4px}
+ .jhItem>span{grid-column:1}
+ .jhItem>svg{grid-column:2;grid-row:1}
+}
+.ltForm{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(245px,1fr);background:#121d25;border:1px solid #36434d;padding:24px;gap:26px}
+.ltForm p,.ltNote{font-size:14px;color:#a8bac7;margin:8px 0 16px}
+.ltNote{margin:18px 0}
+.ltForm textarea{width:100%;height:145px;resize:vertical;font:14px/1.5 Consolas,monospace;background:#0b141a;margin-bottom:12px}
+.loot input{width:100%;min-width:0;background:#0c141b}
+.ltSettings{display:grid;align-content:start;gap:8px}
+.ltSettings b{font-size:14px;margin-top:8px}
+.ltSettings input,.ltMoney input{margin-top:5px}
+.ltLive{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.ltLive input{width:16px;flex-shrink:0;accent-color:var(--gold);margin:0}
+.ltRates{font-size:14px;color:var(--ice);margin-top:16px}
+.ltMoney small button{padding:3px 8px;font-size:12px}
+.ltProfile{border-left:2px solid #618692;padding:4px 14px;margin:6px 0 15px;background:#121e28}
+.ltFit.solid,.ltFit.strong,.ltProfile b{color:#8ce4be}
+.ltFit.weak,.ltFit.mixed{color:#e4b580}
+.ltMoney .ltInputs{display:grid;gap:12px;min-width:min(310px,100%)}
+.ltVerdict{align-self:stretch;background:#101b23;padding:14px}
+.ltVerdict b{color:var(--gold)}
+.ltVerdict small{margin-top:12px}
+.ltSettings button,.ltUpload,.ltButtons,.ltBar,.ltBar button,.ltButtons button,.ltSearch{display:flex;align-items:center;gap:8px}
+.ltSettings button{justify-content:space-between}
+.ltButtons,.ltBar{flex-wrap:wrap}
+.ltButtons button,.ltUpload,.ltBar button,.ltSettings button{font-size:14px;padding:8px 12px;min-height:38px}
+.ltButtons .ltPrimary{background:var(--gold);color:#182027;font-weight:600}
+.ltUpload{position:relative;cursor:pointer;border:1px solid #404b53;border-radius:4px;background:#182126}
+.ltUpload input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.ltUpload:focus-within{outline:2px solid var(--ice)}
+.ltBar{margin:26px 0 14px;gap:16px}
+.ltBar button,.ltSearch{margin-left:auto}
+.ltSearch{max-width:210px}
+.ltRow{border-block-start:1px solid #354351;background:#111b23}
+.ltRow summary{display:grid;grid-template-columns:135px minmax(170px,1fr) 1.65fr 20px;align-items:center;gap:16px;cursor:pointer;padding:15px 16px}
+.ltRow small{display:block;margin-top:3px}
+.ltRow summary:hover,.ltRow[open]{background:#182631}
+.ltType{font-size:14px;color:var(--ice)}
+.ltRow.craft .ltType,.ltRow.craft summary b{color:var(--gold)}
+.ltRow.compare .ltType{color:#8ce4be}
+.ltRow.skip .ltType,.ltRow.vendor .ltType{color:#a7b3bd}
+.ltRow.invalid .ltType,.ltRow strong{color:#ffad98}
+.ltRow[open] summary>span:last-child{transform:rotate(45deg)}
+.ltDetail{padding:0 20px 20px;font-size:14px}
+.ltDetail p{margin:6px 0}
+.ltMoney{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.ltMoney label{flex:1;min-width:min(210px,100%);color:var(--muted)}
+.ltMoney>div{flex:1;min-width:min(180px,100%)}
+@media(max-width:980px){
+ .ltForm{grid-template-columns:1fr;padding:16px;gap:14px}
+ .ltRow summary{grid-template-columns:minmax(0,1fr) 18px;gap:6px;padding:14px}
+ .ltRow summary>span{grid-column:1}
+ .ltRow summary>span:last-child{grid-column:2;grid-row:1}
+ .ltSearch{margin:0;max-width:none;width:100%}
+}

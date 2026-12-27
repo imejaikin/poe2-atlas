@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 SLOT_LABELS = {
     "Gloves": r"gloves|gauntlets|mitts|bracers|перчатки|рукавицы",
     "Helmet": r"helmets?|helms?|hoods?|crowns?|circlets?|шлемы?|головные уборы",
-    "Body Armour": r"body armou?r|robes?|vestments?|доспехи|нательные доспехи|броня",
+    "Body Armour": r"body armou?rs?|robes?|vestments?|доспехи|нательные доспехи|броня",
     "Boots": r"boots|greaves|сапоги|ботинки",
     "Belt": r"belts?|пояса?",
     "Ring": r"rings?|кольца|кольцо",

@@ -116,7 +116,7 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 provider.shutdown()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url="/api/v1/openapi.json", lifespan=lifespan,
-                  title="PoE2 Atlas Lab",version="2.8.0")
+                  title="PoE2 Atlas Lab",version="2.8.1")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     def failure(status, code, message):
@@ -141,8 +141,10 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
             if request.headers.get("x-atlas-lab") != "1":
                 return failure(403,"origin","Check origin and X-Atlas-Lab header.")
             length = request.headers.get("content-length", "")
-            if not length.isdecimal() or len(length) > 5 or int(length) > 32000:
-                return failure(413,"oversize","Provide a content length up to 32000 bytes.")
+            limit = 4000000 if request.url.path in ("/api/v1/run/loot_batch","/api/run/loot_batch") else (
+                150000 if request.url.path in ("/api/v1/run/loot_record","/api/v1/run/price_signal") else 32000)
+            if not length.isdecimal() or len(length) > len(str(limit)) or int(length) > limit:
+                return failure(413,"oversize",f"Provide a content length up to {limit} bytes.")
         response = await call_next(request)
         response.headers.update({
             "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
@@ -172,6 +174,13 @@ def app_factory(*, personal=False, report=None, telemetry=False, snapshots=None)
                 "example":None if personal else demo_frontier()}
 
     def dispatch(tool, args):
+        if personal and tool=="loot_record":
+            from .journal import save_event
+            return save_event(**args)
+        if personal and tool=="loot_batch":
+            return service.call(tool,args,build,save_history=True)
+        if not personal and tool=="loot_batch" and args.get("exchange"):
+            raise ValueError("Exchange requires personal mode.")
         if tool == "character":
             from . import character
             return character.inspect(build, full=True) if personal else character.example()

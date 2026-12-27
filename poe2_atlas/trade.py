@@ -46,11 +46,15 @@ def search(path, slot, league, budget, currency="chaos", base="", cap_attributes
                               trade_filters=dict(filters=dict(price=dict(option=currency,max=budget)))))
     if base:
         query["type"] = base.strip()
+    return dict(saved=s["saved"], slot=slot, query=query, url=search_url(league,query),
+        scope="Search only. Verify filters and gold in trade. Weapon presets target daggers. Attribute caps use current gear.")
+
+
+def search_url(league, query):
+    check_league(league)
     data = gzip.compress(json.dumps(query,separators=(",",":")).encode(),mtime=0)
     value = base64.urlsafe_b64encode(data).decode().rstrip("=")
-    return dict(saved=s["saved"], slot=slot, query=query,
-        url="https://pathofexile2.com/trade/search/poe2/"+quote(league,safe="")+"/"+value,
-        scope="Search only. Verify filters and gold in trade. Weapon presets target daggers. Attribute caps use current gear.")
+    return "https://pathofexile2.com/trade/search/poe2/"+quote(league,safe="")+"/"+value
 
 
 def compare(path, skill, slot, offers, budget, gold, league, observed, currency="chaos",

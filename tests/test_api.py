@@ -14,6 +14,18 @@ from poe2_atlas import builds, lab, service
 
 @skipUnless(find_spec("fastapi") and find_spec("httpx"),"Needs lab dependencies")
 class Contract(TestCase):
+    def test_loot_bulk_limit_and_privacy(self):
+        client=self.client()
+        text="Rarity: Rare\nPrivate test\nIron Ring\n+50 to maximum Life\n"*500
+        url="/api/v1/run/loot_batch"
+        result=client.post(url,json={"text":text+"\n"*33000})
+        self.assertEqual(result.status_code,200)
+        self.assertEqual(result.json()["total"],500)
+        self.assertTrue(result.json()["demo"])
+        self.assertEqual(client.post(url,json={"saved":True}).status_code,422)
+        self.assertNotIn("Private test",client.get("/api/v1/stats").text)
+        self.assertEqual(client.post("/api/v1/run/brief",json={"text":text*2}).status_code,413)
+
     def client(self, personal=False):
         from fastapi.testclient import TestClient
         return self.enterContext(TestClient(lab.app_factory(personal=personal),
@@ -38,7 +50,7 @@ class Contract(TestCase):
     def test_openapi_and_redaction(self):
         client=self.client()
         spec=client.get("/api/v1/openapi.json").json()
-        self.assertEqual(spec["info"]["version"],"2.8.0")
+        self.assertEqual(spec["info"]["version"],"2.8.1")
         for tool in ("connections","optimize","simulate","rag","brief","trade_search","compare_offers","respec","check_snapshot","upgrade_plan","verify_claims","compare_build","graph_rag"):
             route=spec["paths"]["/api/v1/run/"+tool]["post"]
             ref=route["requestBody"]["content"]["application/json"]["schema"]["$ref"]

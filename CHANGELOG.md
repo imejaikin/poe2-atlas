@@ -1,3 +1,10 @@
+# PoE2 Atlas 2.8.1
+
+- Sort up to 576 pasted or imported items in the local Lab. Inspect relevant affixes, essence candidates and recrafting options.
+- Compare recrafts against a sale today. Enter costs, prices and probabilities to see expected returns and downside risk.
+- Keep estimates, comparable listings and confirmed sales separate in a local journal for each league.
+- Add three read-only MCP tools, `loot_batch`, `price_signal` and `loot_history`. Cover the journal with desktop and mobile browser checks and reproducible screenshots in English and Russian.
+
 # PoE2 Atlas 2.8.0
 
 - **2.7 · Numeric checks.** Replay saved PoB values with the reference labels withheld. Bind claims to a snapshot and two native calculations. Refuse missing evidence, unsupported metrics and stale comparisons.
