@@ -56,6 +56,9 @@ class Agent(unittest.TestCase):
         for market in ("buy my spirit ring", "сколько стоят боты", "сколько стоит дух", "сколько яблок"):
             self.assertEqual(run(market)["status"],"insufficient")
         self.assertEqual(run("boss or clear")["status"],"insufficient")
+        self.assertEqual(run("как не умирать в пачках?")["topic"],"defence")
+        self.assertEqual(run("I keep dying to bosses")["topic"],"defence")
+        self.assertEqual(run("мне нужна помощь с поддержкой аккаунта")["status"],"insufficient")
         for b in (agent.Budget(steps=2),agent.Budget(units=6)):
             self.assertEqual(run("spirit",budget=b)["status"],"budget")
         self.assertEqual(run("spirit",clock=iter([0,0,9,10]).__next__)["status"],"budget")

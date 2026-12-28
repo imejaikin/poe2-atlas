@@ -48,9 +48,12 @@ NEAREST = Nearest()
 
 def route(question, planner):
     # Neither a provider nor instructions in an item can authorize writes, URLs or arbitrary tools.
-    if BLOCKED.search(question):
+    if BLOCKED.search(question) or re.search(r"аккаунт|техподдерж|account|customer support", question, re.I):
         return "unknown", "policy"
     matched = [k for k, (expr, _) in decisions.TOPICS.items() if k != "start" and re.search(expr, question, re.I)]
+    survival = re.search(r"умира(?:ю|ть)\b|не умереть|меня убива|keep dying|stop dying|survive", question, re.I)
+    if survival and set(matched) <= {"defence", "clear", "boss"}:
+        return "defence", "rules"
     if len(matched) > 1 and set(matched) != {"defence", "resistance"}:
         return "unknown", "ambiguous"
     rule = decisions.diagnose({"findings": []}, question)["topic"]

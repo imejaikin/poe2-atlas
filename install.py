@@ -14,7 +14,7 @@ import urllib.request
 VERSION = "3.5.0"
 WHEEL = f"poe2_atlas-{VERSION}-py3-none-any.whl"
 URL = f"https://github.com/imejaikin/poe2-atlas/releases/download/v{VERSION}/{WHEEL}"
-SHA256 = "9442ba4c05b046b300a6b8bc68ef30ab78fa2d4003d70a40891b0fa8cdb39e9c"
+SHA256 = "5f1674a5258b15a6928b1be5f1ce9673b293d574bd47563f7c933da8e069638a"
 SERVER = ["-I", "-B", "-X", "utf8", "-m", "poe2_atlas", "serve"]
 
 
