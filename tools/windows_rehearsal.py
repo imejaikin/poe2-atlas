@@ -54,6 +54,13 @@ shutil.copyfile(builds.DEMO, settings.BUILD)
 journal.ingest('Test',chr(10).join(['Item Class: Rings','Rarity: Rare','private-rehearsal-canary','Iron Ring','--------','+20 to maximum Life']),'estimate',note='sample')
 """], env=dict(env, ATLAS_HOME=str(home)), check=True)
     original = snapshot()
+    bad = base / "invalid.xml"
+    bad.write_text("<invalid/>", encoding="utf8")
+    rejected = subprocess.run([app / "atlas-desktop.exe", "--smoke-personal"],
+                              env=dict(env, ATLAS_BUILD=str(bad)), timeout=85)
+    assert rejected.returncode == 2, "Invalid XML must not count as a diagnosis"
+    assert snapshot() == original
+    time.sleep(2)
     for name, setup, target in [("fixture", old, "3.2.99"), ("upgrade", current, version),
                                 ("rollback", old, "3.2.99")]:
         exercise(name, setup, target)

@@ -3,10 +3,21 @@ mod runtime;
 
 use runtime::{Runtime, Settings};
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{
+    atomic::{AtomicI32, Ordering},
+    Mutex,
+};
 use std::{env, thread, time::Duration};
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+
+// An ordinary window close is not evidence that the diagnosis rendered.
+static SMOKE_RESULT: AtomicI32 = AtomicI32::new(1);
+
+fn finish_smoke(app: &AppHandle, code: i32) {
+    SMOKE_RESULT.store(code, Ordering::SeqCst);
+    app.exit(code);
+}
 
 struct Desktop {
     config: PathBuf,
@@ -146,7 +157,7 @@ fn open_lab(app: &AppHandle, personal: bool, ru: bool) -> Result<(), &'static st
         builder=builder.initialization_script(
             "setInterval(()=>{if(document.querySelector('.nextMove [role=status] h3')) document.title='atlas:diagnosis';},150)")
             .on_document_title_changed(|window,title| {
-                if title=="atlas:diagnosis" {window.app_handle().exit(0);}
+                if title=="atlas:diagnosis" {finish_smoke(window.app_handle(),0);}
             });
     }
     let window = builder.build().map_err(|_| "window")?;
@@ -168,7 +179,7 @@ async fn launch(window: WebviewWindow, personal: bool, ru: bool) -> Result<(), &
     tauri::async_runtime::spawn_blocking(move || {
         let result = open_lab(&app, personal, ru);
         if result.is_err() && app.state::<Desktop>().smoke.is_some() {
-            app.exit(2);
+            finish_smoke(&app, 2);
         }
         result
     })
@@ -177,15 +188,15 @@ async fn launch(window: WebviewWindow, personal: bool, ru: bool) -> Result<(), &
 }
 
 fn main() {
+    let smoke = match env::args().nth(1).as_deref() {
+        Some("--smoke-demo") => Some(false),
+        Some("--smoke-personal") => Some(true),
+        _ => None,
+    };
     let app = tauri::Builder::default()
-        .setup(|app| {
+        .setup(move |app| {
             let config = app.path().app_config_dir()?.join("desktop.json");
             let runtime = env::current_exe()?.parent().unwrap().join("runtime");
-            let smoke = match env::args().nth(1).as_deref() {
-                Some("--smoke-demo") => Some(false),
-                Some("--smoke-personal") => Some(true),
-                _ => None,
-            };
             let settings = Mutex::new(Settings::load(&config));
             app.manage(Desktop {
                 config,
@@ -202,7 +213,7 @@ fn main() {
                 for tick in 1.. {
                     thread::sleep(Duration::from_secs(1));
                     if smoke.is_some() && tick >= 75 {
-                        handle.exit(3);
+                        finish_smoke(&handle, 3);
                         break;
                     }
                     let state = handle.state::<Desktop>();
@@ -212,7 +223,7 @@ fn main() {
                         });
                     if exited {
                         if smoke.is_some() {
-                            handle.exit(4);
+                            finish_smoke(&handle, 4);
                             break;
                         }
                         if let Some(main) = handle.get_webview_window("main") {
@@ -238,9 +249,14 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("Atlas Desktop startup failed");
-    app.run(|app, event| {
+    let code = app.run_return(|app, event| {
         if matches!(event, tauri::RunEvent::Exit) {
             app.state::<Desktop>().process.lock().unwrap().take();
         }
+    });
+    std::process::exit(if smoke.is_some() {
+        SMOKE_RESULT.load(Ordering::SeqCst)
+    } else {
+        code
     });
 }
