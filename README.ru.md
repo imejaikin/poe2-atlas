@@ -11,7 +11,7 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-**[Попробовать Atlas 3.2](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
+**[Скачать для Windows x64](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe)** · **[Попробовать Atlas 3.3](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
 
 Открой «Поддержки». У учебного персонажа в Blade of Night стоят две поддержки скорости. Посмотри группу, вернись во «Вещи» и выбери «Урон по боссу». Сравни порядок покупок для разных целей. В разделе «Дух» увидишь, как Atlas отвечает при нехватке данных.
 
@@ -37,7 +37,7 @@
 
 **[План улучшений и проверка чисел](docs/upgrades.md)** Открой «Персонаж → Улучшения», чтобы сравнить три цели и три бюджета. В демо видно, как требование ловкости меняет порядок покупок. Команда `verify_claims` повторяет расчёт на том же снимке.
 
-**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/atlas-demo.html)
+**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-demo.html)
 
 **[Сравнение билдов и GraphRAG](docs/routes.md)** Открой «Персонаж → Гайды», выбери один из трёх маршрутов или импортируй цель в JSON. Сравни обязательные связки, недостающие предметы и стоимость замен. В разделе «Источники» можно проверить условия срабатывания по фрагментам базы. В [сравнении на новых вопросах](docs/routes.md#graph-retrieval-study) поиск с правилами прошёл больше проверок, поэтому он остаётся основным.
 
@@ -54,6 +54,12 @@
 [![Учебная цепочка срабатывания Herald of Ice](docs/images/lab.png)](https://imejaikin.github.io/poe2-atlas/)
 
 Стрелки переключают узлы. Нажми **?** для справки. Кнопка с картинкой меняет иконку выбранного узла на локальный PNG или WebP до 256 КБ. Картинка остаётся в браузере. [Вид на телефоне](docs/images/mobile.png) · [Что изменилось](CHANGELOG.md)
+
+## Atlas Desktop
+
+Нажми «Открыть демо» или выбери сохранённый XML из PoB2. Внутри уже есть лаборатория и Python. Для расчётов движка укажи путь к доверенной локальной копии PoB2. Установщик без цифровой подписи. [Установка, проверка и откат (EN)](docs/desktop.md).
+
+[![Окно запуска с учебным билдом и проверкой зависимостей](docs/images/desktop.png)](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe)
 
 ## Демо в Docker
 
@@ -102,7 +108,7 @@ docker compose up --build
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.2.0/poe2_atlas-3.2.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/poe2_atlas-3.3.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

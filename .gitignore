@@ -44,3 +44,8 @@ outputs/
 
 !native/route-check/Cargo.toml
 native/route-check/target/
+native/desktop/target/
+native/desktop/gen/
+!native/desktop/Cargo.toml
+!native/desktop/tauri.conf.json
+!native/desktop/ui/index.html

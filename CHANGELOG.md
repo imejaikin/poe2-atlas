@@ -1,3 +1,9 @@
+# PoE2 Atlas 3.3.0
+
+- Atlas Desktop for Windows x64 opens the build check in a Tauri 2 window. Choose English or Russian, run the demo or select a local PoB2 XML.
+- The per-user installer includes an isolated Python runtime. Rust starts the Lab on loopback, checks dependencies and owns the process tree.
+- The Windows rehearsal checks the first rendered recommendation and verifies XML, settings and journal preservation across an upgrade and rollback using a previous-version fixture. [Desktop guide](docs/desktop.md).
+
 # PoE2 Atlas 3.2.0
 
 - **3.1** connects personal Loot rows to `compare_drop`. Run clear and boss comparisons on both eligible sets, test either ring or dagger slot and inspect lost defences, changed modifiers and unmet requirements.

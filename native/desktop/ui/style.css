@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px/1.5 "Segoe UI",sans-serif;color:#f6f1e7;background:#0d141e}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 86% 0%,#1d3943 0%,transparent 57%),linear-gradient(140deg,#172433,#0c131d 72%)}
+header,footer,.actions{display:flex;align-items:center;gap:14px}
+header,footer{margin:0 6%;padding:18px 0;color:#afbfc9}
+header{border-bottom:1px solid #ffffff24}
+header img{width:50px}
+h1,h2{font:500 30px/1.2 Georgia,serif;color:#f7ecd5;margin:0}
+header span{font-size:13px;margin-top:8px;color:#edce9b}
+#lang,footer span+span{margin-left:auto}
+main{width:84%;max-width:770px;margin:auto;padding:38px 0}
+h2{font-size:clamp(35px,5vw,47px);letter-spacing:-.03em}
+p{color:#c1d0d9;margin:11px 0 26px}
+#build{background:#101b25c9;border-left:3px solid #d5b373;padding:6px 20px}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px 0}
+.row i{display:grid;place-items:center;width:22px;height:22px;border:1px solid;border-radius:50%;font:15px "Segoe UI"}
+.ok{color:#8edaca}.missing{color:#ddbf90}
+b,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b{font-weight:550;font-size:16px}
+small{font-size:13px;color:#b1c6d4}
+.path{direction:rtl;text-align:left;color:#99b2bf;unicode-bidi:plaintext}
+button{color:#ebf4f9;font:500 14px "Segoe UI",sans-serif;min-height:38px;padding:7px 16px;border:1px solid #627988;background:#13212c;border-radius:5px;cursor:pointer}
+button:hover:enabled{background:#263c49;border-color:#aad4dd}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible{outline:2px solid #e8c680;outline-offset:4px}
+.actions{margin-top:24px}
+.actions button{font-size:16px;min-height:46px;padding:9px 26px}
+#go{background:#e8c384;border-color:#e8c384;color:#191810;font-weight:650}
+#go:hover:enabled{background:#ffdfa9}
+#feedback,#security,footer{font-size:13px;color:#9eb0be}
+#feedback.error{color:#ffbda0}
+summary{cursor:pointer;color:#a6d9df}
+details[open] summary{margin-bottom:10px}
+#rows .row{border-bottom:1px solid #ffffff1a}
+#security{margin-bottom:0}
+footer{border-top:1px solid #ffffff24}
+@media(max-height:620px){main{padding:18px 0}header,footer{padding:12px 0}}

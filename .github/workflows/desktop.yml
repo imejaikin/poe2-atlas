@@ -1,0 +1,64 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/desktop.yml'
+      - 'native/desktop/**'
+      - 'poe2_atlas/**'
+      - 'web/**'
+      - 'tools/desktop.py'
+      - 'tools/windows_rehearsal.py'
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: npm --prefix web ci --ignore-scripts
+      - run: npm --prefix web run build
+      - run: python -B -X utf8 tools/desktop.py
+      - run: npm install --prefix build/tauri --no-audit --no-fund --ignore-scripts @tauri-apps/cli@2.10.0
+      - name: Compile the launcher
+        working-directory: native/desktop
+        run: |
+          $env:RUSTFLAGS="--remap-path-prefix=$env:GITHUB_WORKSPACE=/atlas --remap-path-prefix=$HOME=/home"
+          cargo build --release --locked
+          if ($LASTEXITCODE) {throw 'Build failed'}
+          cargo test --release --locked
+      - name: Bundle current and previous-version fixture
+        working-directory: native/desktop
+        run: |
+          $cli = '../../build/tauri/node_modules/.bin/tauri.cmd'
+          $lab = (Resolve-Path '../../build/desktop/runtime/poe2_atlas/lab.py').Path
+          $original = [IO.File]::ReadAllText($lab)
+          $version = (Get-Content tauri.conf.json -Raw | ConvertFrom-Json).version
+          '{"version":"3.2.99"}' | Set-Content ../../build/baseline.json -Encoding utf8NoBOM
+          try {
+            [IO.File]::WriteAllText($lab, $original.Replace($version,'3.2.99'))
+            & $cli bundle --ci --bundles nsis --config ../../build/baseline.json
+            if ($LASTEXITCODE) {throw 'Fixture packaging failed'}
+            Copy-Item 'target/release/bundle/nsis/*3.2.99*.exe' ../../build/previous.exe
+          } finally {
+            [IO.File]::WriteAllText($lab, $original)
+          }
+          & $cli bundle --ci --bundles nsis
+          if ($LASTEXITCODE) {throw 'Installer packaging failed'}
+          Copy-Item "target/release/bundle/nsis/*$version*.exe" "../../build/PoE2-Atlas-$version-windows-x64.exe"
+      - name: Install, diagnose, downgrade, upgrade and roll back
+        run: python -B -X utf8 tools/windows_rehearsal.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atlas-desktop
+          if-no-files-found: error
+          path: |
+            build/PoE2-Atlas-*-windows-x64.exe
+            build/desktop-timing.json
