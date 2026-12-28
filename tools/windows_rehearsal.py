@@ -61,8 +61,8 @@ journal.ingest('Test',chr(10).join(['Item Class: Rings','Rarity: Rare','private-
     assert rejected.returncode == 2, "Invalid XML must not count as a diagnosis"
     assert snapshot() == original
     time.sleep(2)
-    for name, setup, target in [("fixture", old, "3.2.99"), ("upgrade", current, version),
-                                ("rollback", old, "3.2.99")]:
+    for name, setup, target in [("previous", old, "3.3.0"), ("upgrade", current, version),
+                                ("rollback", old, "3.3.0")]:
         exercise(name, setup, target)
         assert snapshot() == original, f"{name} changed data"
     (base / "desktop-timing.json").write_text(json.dumps(results, indent=2), encoding="utf8")

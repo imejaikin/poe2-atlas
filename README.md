@@ -19,7 +19,15 @@
 
 **Would a new dagger actually improve your build?** Atlas lets an AI assistant compare two weapon sets, try a support gem swap, and explain which effects Path of Building 2 could calculate. Start with a saved XML. Ask a question in your MCP client or run the same check in a terminal.
 
-**[Download for Windows x64](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe)** · **[Try the 3.3 build check](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [How verification works](docs/decisions.md) · [Watch the tour](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-tour.webm)
+**[Download for Windows x64](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/PoE2-Atlas-3.5.0-windows-x64.exe)** · **[Try the 3.5 build check](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [How verification works](docs/decisions.md) · [Watch the tour](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-tour.webm)
+
+### Can I trust the number?
+
+Open **Character → Check an answer** in the [demo](https://imejaikin.github.io/poe2-atlas/#diagnose). The sample has 61% lightning resistance. Compare the source field with the 75% reference, then ask for a boot price. Atlas declines because the snapshot has no market listings. Choose **Join beta** only if you want to rate the five examples locally. [Review protocol and limits](docs/beta.md) · [Watch the walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-tour.webm)
+
+[![Check the sample build against four cited resistance readings](docs/images/checks.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
+
+**Local routing experiment.** On [30 authored RU/EN questions](tests/agent_holdout.tsv), the original router chose the intended topic 24 times, updated rules 25 times and rules with a trigram fallback 30 times. This measures topic selection. Independent player reviews are pending.
 
 Open **Gear → Try a ring swap**. The second slot keeps the shatter effect and costs 55 life in this illustrative example. In **Guides → Budget example**, move the limit from zero to one chaos and watch the next step change.
 
@@ -43,7 +51,7 @@ Sell for 3 chaos or risk a recraft? In this example, both recipes have a 50% cha
 
 **[Upgrade paths and numeric checks](docs/upgrades.md)** In Character → Upgrades, see how a stat requirement changes purchase order. Compare three goals at three budgets. Replay a claim against the same saved build with `verify_claims`.
 
-**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-demo.html)
+**[Open the interactive demo](https://imejaikin.github.io/poe2-atlas/)** · [Video walkthrough](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-tour.webm) · [Engineering case study](docs/engineering.md) · [Offline HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-demo.html)
 
 **[Build comparison and GraphRAG](docs/routes.md)**
 
@@ -71,7 +79,7 @@ Use the arrow keys to explore and **?** for help. The image control beside a sel
 
 Choose **Try the demo** or pick a saved PoB2 XML and click **Check my build**. The Windows app includes the Lab and Python. Point it at a trusted local PoB2 installation for engine calculations. The installer is unsigned. [Setup, verification and rollback](docs/desktop.md).
 
-[![Windows launcher with a sample build and dependency checks](docs/images/desktop.png)](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe)
+[![Windows launcher with a sample build and dependency checks](docs/images/desktop.png)](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/PoE2-Atlas-3.5.0-windows-x64.exe)
 
 ## Try the isolated demo
 
@@ -134,7 +142,7 @@ The lab starts in English. Use **EN / RU** at the top right to change languages.
 The [release wheel](https://github.com/imejaikin/poe2-atlas/releases/latest) includes the frontend, interface symbols and fonts. In a Python virtual environment, run
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/poe2_atlas-3.3.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/poe2_atlas-3.5.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 

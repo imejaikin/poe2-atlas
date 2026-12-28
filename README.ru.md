@@ -11,7 +11,15 @@
 
 **Стоит ли менять кинжал, если у нового выше урон, но ниже скорость атаки?** Atlas читает сохранённый XML персонажа, проверяет замены на копии билда в Path of Building 2 и показывает, какие эффекты движок не учёл. Спросить можно прямо в чате через MCP или в терминале.
 
-**[Скачать для Windows x64](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe)** · **[Попробовать Atlas 3.3](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
+**[Скачать для Windows x64](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/PoE2-Atlas-3.5.0-windows-x64.exe)** · **[Попробовать Atlas 3.5](https://imejaikin.github.io/poe2-atlas/#diagnose)** · [Как проверяются числа и маршруты (EN)](docs/decisions.md)
+
+### Откуда взялась цифра?
+
+В [демо](https://imejaikin.github.io/poe2-atlas/#diagnose) открой «Персонаж → Проверить ответ». У учебного героя 61% сопротивления молнии. Сверь исходное поле с ориентиром 75%. Затем спроси про стоимость ботинок. Atlas откажется оценивать их без рыночных данных. При желании нажми «Участвовать» и оцени пять примеров. Оценки остаются на устройстве до ручной отправки файла. [Методика EN](docs/beta.md) · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-tour.webm)
+
+[![Проверка четырёх сопротивлений по снимку](docs/images/checks.png)](https://imejaikin.github.io/poe2-atlas/#diagnose)
+
+На [30 подготовленных вопросах](tests/agent_holdout.tsv) исходный алгоритм выбрал нужную тему в 24 случаях, новые правила в 25, с дополнительной моделью по триграммам в 30. Независимые оценки игроков собираются отдельно.
 
 Открой «Поддержки». У учебного персонажа в Blade of Night стоят две поддержки скорости. Посмотри группу, вернись во «Вещи» и выбери «Урон по боссу». Сравни порядок покупок для разных целей. В разделе «Дух» увидишь, как Atlas отвечает при нехватке данных.
 
@@ -37,7 +45,7 @@
 
 **[План улучшений и проверка чисел](docs/upgrades.md)** Открой «Персонаж → Улучшения», чтобы сравнить три цели и три бюджета. В демо видно, как требование ловкости меняет порядок покупок. Команда `verify_claims` повторяет расчёт на том же снимке.
 
-**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/atlas-demo.html)
+**[Открыть демо](https://imejaikin.github.io/poe2-atlas/)** · [Видео](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-tour.webm) · [Инженерный разбор EN](docs/engineering.md) · [Скачать HTML](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/atlas-demo.html)
 
 **[Сравнение билдов и GraphRAG](docs/routes.md)** Открой «Персонаж → Гайды», выбери один из трёх маршрутов или импортируй цель в JSON. Сравни обязательные связки, недостающие предметы и стоимость замен. В разделе «Источники» можно проверить условия срабатывания по фрагментам базы. В [сравнении на новых вопросах](docs/routes.md#graph-retrieval-study) поиск с правилами прошёл больше проверок, поэтому он остаётся основным.
 
@@ -59,7 +67,7 @@
 
 Нажми «Открыть демо» или выбери сохранённый XML из PoB2. Внутри уже есть лаборатория и Python. Для расчётов движка укажи путь к доверенной локальной копии PoB2. Установщик без цифровой подписи. [Установка, проверка и откат (EN)](docs/desktop.md).
 
-[![Окно запуска с учебным билдом и проверкой зависимостей](docs/images/desktop.png)](https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe)
+[![Окно запуска с учебным билдом и проверкой зависимостей](docs/images/desktop.png)](https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/PoE2-Atlas-3.5.0-windows-x64.exe)
 
 ## Демо в Docker
 
@@ -108,7 +116,7 @@ docker compose up --build
 В релиз уже входят интерфейс, шрифты и значки. Для запуска в виртуальном окружении Python выполни
 
 ```sh
-python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/poe2_atlas-3.3.0-py3-none-any.whl"
+python -m pip install "poe2-atlas[lab] @ https://github.com/imejaikin/poe2-atlas/releases/download/v3.5.0/poe2_atlas-3.5.0-py3-none-any.whl"
 python -m poe2_atlas lab
 ```
 
@@ -185,7 +193,7 @@ curl.exe -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/
 curl -fsSL https://github.com/imejaikin/poe2-atlas/releases/latest/download/install.py | python3 -I -
 ```
 
-Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 29 инструментами и зарегистрирует его через `codex mcp add`.
+Команда запускает установщик из [последнего релиза](https://github.com/imejaikin/poe2-atlas/releases/latest). Можно сначала скачать и проверить `install.py`, затем запустить `python -I install.py`. Установщик сверит SHA-256 пакета, создаст отдельное окружение, проверит MCP-сервер с 30 инструментами и зарегистрирует его через `codex mcp add`.
 
 **Открой новый чат Codex** и напиши «Вызови brief у poe2-atlas. Какой билд ты видишь?» Сначала увидишь учебный пример. Сохрани XML из PoB2 в `%USERPROFILE%\.poe2-atlas\build.xml` на Windows или `~/.poe2-atlas/build.xml` на macOS и Linux и повтори запрос. Учебные примеры доступны в `brief` и `build_audit`. [Движок PoB2 и индекс PoE2DB](#движок-и-поиск) подключаются отдельно.
 

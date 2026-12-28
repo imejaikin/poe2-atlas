@@ -27,6 +27,11 @@ class Lab(unittest.TestCase):
         d = self.send("character",{}).json()
         self.assertTrue(d["demo"])
         self.assertEqual(d["audit"], self.send("build_audit",{}).json())
+        result = self.send("checked_answer", {"question":"free spirit"}).json()
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["claims"][0]["value"],10)
+        result = self.send("checked_answer", {"question":"free spirit","citations":result["claims"]}).json()
+        self.assertEqual(result["checked_citations"],2)
         self.assertEqual(self.send("character",{"xml":"local"}).status_code,422)
 
     def test_isolated_demo_and_redacted_history(self):

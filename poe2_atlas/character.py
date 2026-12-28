@@ -205,7 +205,7 @@ def audit(data, categories, pairs, version):
     topics = {name: diagnose({"findings":findings}, q)["evidence"]
               for name,q in (("start",""),("spirit","spirit"),("supports","supports"),
                              ("sets","weapon sets"),("resistance","resistances"))}
-    return dict(topics=topics, findings=findings, support_total=total, support_known=known, index=version,
+    return dict(topics=topics, readings={k:stats[k] for k in ("FireResist", "ColdResist", "LightningResist", "ChaosResist", "Spirit", "SpiritUnreserved") if k in stats}, findings=findings, support_total=total, support_known=known, index=version,
                 unresolved=data["allocated"]-sum(n["set"]!="nearby" for n in data["nodes"]),
                 saved=data["saved"], demo=data["demo"], active=data["active"])
 

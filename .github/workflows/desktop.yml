@@ -34,22 +34,13 @@ jobs:
           cargo build --release --locked
           if ($LASTEXITCODE) {throw 'Build failed'}
           cargo test --release --locked
-      - name: Bundle current and previous-version fixture
+      - name: Bundle release and verify the previous installer
         working-directory: native/desktop
         run: |
           $cli = '../../build/tauri/node_modules/.bin/tauri.cmd'
-          $lab = (Resolve-Path '../../build/desktop/runtime/poe2_atlas/lab.py').Path
-          $original = [IO.File]::ReadAllText($lab)
           $version = (Get-Content tauri.conf.json -Raw | ConvertFrom-Json).version
-          '{"version":"3.2.99"}' | Set-Content ../../build/baseline.json -Encoding utf8NoBOM
-          try {
-            [IO.File]::WriteAllText($lab, $original.Replace($version,'3.2.99'))
-            & $cli bundle --ci --bundles nsis --config ../../build/baseline.json
-            if ($LASTEXITCODE) {throw 'Fixture packaging failed'}
-            Copy-Item 'target/release/bundle/nsis/*3.2.99*.exe' ../../build/previous.exe
-          } finally {
-            [IO.File]::WriteAllText($lab, $original)
-          }
+          Invoke-WebRequest 'https://github.com/imejaikin/poe2-atlas/releases/download/v3.3.0/PoE2-Atlas-3.3.0-windows-x64.exe' -OutFile ../../build/previous.exe
+          if ((Get-FileHash ../../build/previous.exe).Hash -ne '51FFB112608FB08578B3B91EC0C134607AF0AC41265E263EF121778246ACAE9D') {throw 'Bad previous installer checksum'}
           & $cli bundle --ci --bundles nsis
           if ($LASTEXITCODE) {throw 'Installer packaging failed'}
           Copy-Item "target/release/bundle/nsis/*$version*.exe" "../../build/PoE2-Atlas-$version-windows-x64.exe"

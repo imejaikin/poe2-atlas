@@ -1,3 +1,9 @@
+# PoE2 Atlas 3.5.0
+
+- **3.4** adds checked_answer across the local Lab, HTTP API and MCP. Review exact numeric readings, replay proposed citations against an XML signature and reject stale or mismatched evidence. The default router is local. A separate CLI accepts an optional local Ollama planner.
+- **3.5** opens a five-question synthetic beta in English and Russian. Ratings are opt-in and exported manually. The offline aggregator separates usefulness, reviewer checks, abstentions, timing and observed return visits.
+- [Evaluation and review protocol](docs/beta.md). Windows upgrade and rollback tests use the published 3.3.0 installer.
+
 # PoE2 Atlas 3.3.0
 
 - Atlas Desktop for Windows x64 opens the build check in a Tauri 2 window. Choose English or Russian, run the demo or select a local PoB2 XML.

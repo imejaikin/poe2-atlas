@@ -3,7 +3,7 @@ from html import escape
 import json
 from pathlib import Path
 
-from . import evaluation, lab, mechanics, character
+from . import evaluation, lab, mechanics, character, agent
 
 
 def sample():
@@ -30,7 +30,7 @@ def sample():
         samples = {q:graph_search.search(q,index=index,path=builds.DEMO,lexical=True) for q in questions}
         for sample in samples.values():
             sample.pop("elapsed_ms",None)
-    return dict(plans=plans,questions=samples,character=character.example(), stats=dict(report=evaluation.evaluate(), personal=False,
+    return dict(cases=agent.demo_cases(),plans=plans,questions=samples,character=character.example(), stats=dict(report=evaluation.evaluate(), personal=False,
                            recent=[], example=lab.demo_frontier()), traces=traces)
 
 

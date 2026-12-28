@@ -9,6 +9,7 @@ import {Plans, type Run} from './plans'
 
 import {Upgrades, type Report} from './upgrades'
 import {Guides,Evidence} from './routes'
+import {Trial,Sources,type Answer,type Cases} from './checks'
 
 type Goal='clear'|'boss'|'defence'
 type Pane='upgrades'|'guides'|'evidence'|'gear'|'skills'|'tree'|'audit'|'respec'|'trade'
@@ -16,7 +17,7 @@ type Item={name:string;base:string;rarity:string;mods:string[];ranges?:boolean;r
 type Skill={name:string;level:number;source:string;sets:string[];supports:string[];icon?:string}
 type Finding={target:string;code:string;severity:string;action:[string,string];detail:string;tab:Pane;key:number|string|null}
 export type Character={
-  signature?:string;upgrades?:Report;saved:string|null;demo:boolean;active:number;ascendancy:string;level:number;version:string
+  cases?:Cases;signature?:string;upgrades?:Report;saved:string|null;demo:boolean;active:number;ascendancy:string;level:number;version:string
   attrs:Record<string,number>;stats:Record<string,number>;gear:Record<string,Item>
   skills:Skill[];nodes:TreeNode[];edges:[number,number][];art:Record<string,string>
   allocated:number;audit:{topics:Record<string,number[]>;findings:Finding[];unresolved:number;support_known:number;support_total:number;index:string|null}
@@ -152,6 +153,7 @@ function Findings({data,jump}:{data:Character;jump:(f:Finding)=>void}){
 
 function NextMove({data,inspect,plan,run}:{data:Character;inspect:(row:Finding)=>void;plan:(goal:Goal)=>void;run:Run}){
   const {t,language}=useText()
+  const [checked,display]=useState<Answer>()
   const [topic,pick]=useState('start'),[busy,wait]=useState(false)
   const topics=[
     ['start',t('What first?','С чего начать?')],['spirit',t('Spirit','Дух')],
@@ -165,18 +167,22 @@ function NextMove({data,inspect,plan,run}:{data:Character;inspect:(row:Finding)=
   const resist:Record<string,string>={FireResist:t('Fire','Огонь'),ColdResist:t('Cold','Холод'),LightningResist:t('Lightning','Молния'),ChaosResist:t('Chaos','Хаос')}
   async function ask(question:string){
     wait(true)
+    display(undefined)
     try{
-      const answer=await run('build_audit',{question}) as {saved:string;signature?:string;diagnosis:{topic:string}}
-      if(answer.saved!==data.saved||answer.signature!==data.signature){pick('stale');return}
-      const key=answer.diagnosis.topic
+      const answer=await run('checked_answer',{question}) as Answer
+      if(answer.status==='stale'||(answer.signature&&(answer.saved!==data.saved||answer.signature!==data.signature))){pick('stale');return}
+      if(!answer.topic){pick('failed');return}
+      const key=answer.topic
+      if(answer.claims?.length)display(answer)
       if(key==='boss'||key==='clear'||key==='defence')plan(key)
       else pick(key)
     }catch{pick('failed')}finally{wait(false)}
   }
   return <section className="nextMove" aria-label={t('Build diagnosis','Диагностика билда')}>
     <div>
-      <div className="topics">{topics.map(([id,label])=><button key={id} disabled={busy} aria-pressed={id===topic} onClick={()=>pick(id)}>{label}</button>)}</div>
+      <div className="topics">{topics.map(([id,label])=><button key={id} disabled={busy} aria-pressed={id===topic} onClick={()=>{display(undefined);pick(id)}}>{label}</button>)}</div>
       <div role="status">
+        {checked&&<Sources answer={checked}/>}
         {primary?<><h3>{resist[primary.target]||primary.target} <span>{primary.detail}</span></h3>
           <p>{t(...primary.action)}</p>
           {primary.code==='resistance'&&related.slice(1).map(r=><p key={r.target}>{resist[r.target]} · {r.detail}</p>)}
@@ -184,7 +190,7 @@ function NextMove({data,inspect,plan,run}:{data:Character;inspect:(row:Finding)=
             <button key={i} onClick={()=>inspect(r)}>{r.target} <ArrowRight size={14}/></button>)}
             {targets.length===0&&<button onClick={()=>inspect({...primary,tab:'audit',key:null})}>{t('See all findings','Открыть все замечания')} <ArrowRight size={14}/></button>}
           </div></>:
-          <p>{topic==='stale'?t('Save changed. Refresh the character.','Сохранение изменилось. Обнови персонажа.'):
+          !checked&&<p>{topic==='stale'?t('Save changed. Refresh the character.','Сохранение изменилось. Обнови персонажа.'):
             topic==='failed'?t('Cannot read this save. Try refreshing.','Не удалось прочитать сохранение. Обнови персонажа.'):
             t('Insufficient evidence. Choose a topic or add a swap to test in PoB.','Данных недостаточно. Выбери тему или задай замену для проверки в PoB.')}</p>}
       </div>
@@ -198,6 +204,7 @@ function NextMove({data,inspect,plan,run}:{data:Character;inspect:(row:Finding)=
       {(['clear','boss','defence'] as Goal[]).map((g,i)=><button key={g} onClick={()=>plan(g)}>
         {t(['Clear speed','Boss damage','Survival'][i],['Зачистку','Урон по боссу','Выживаемость'][i])}<ArrowRight size={16}/></button>)}
     </div>
+    {data.demo&&data.cases&&<Trial cases={data.cases}/>}
   </section>
 }
 
@@ -238,7 +245,7 @@ export function Profile({load,update,run}:{run:Run;load:()=>Promise<Character>;u
         <strong>{data.stats[k]??'—'}</strong></div>)}
       {!data.demo&&<button aria-label={t('Refresh snapshot','Обновить снимок')} title={t('Refresh snapshot','Обновить снимок')} onClick={()=>{choose(null);refresh(version+1)}}><RefreshCw size={17}/></button>}
     </div>
-    {pane==='gear'&&initial===null&&<NextMove data={data} run={run}
+    {pane==='gear'&&initial===null&&<NextMove key={data.signature} data={data} run={run}
       inspect={r=>r.tab==='audit'?show('audit'):jump(r.tab,r.key)} plan={g=>{chooseGoal(g);jump('upgrades',null)}}/>}
     <div className="profileTabs" ref={nav}>{tabs.map(([id,label])=><button key={id}
       aria-pressed={pane===id} aria-label={label} onClick={()=>{show(id);choose(null)}}>{label}

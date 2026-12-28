@@ -1,6 +1,6 @@
 # Atlas Desktop for Windows x64
 
-Download **PoE2-Atlas-3.3.0-windows-x64.exe** and **SHA256SUMS.txt** from the [release](https://github.com/imejaikin/poe2-atlas/releases/tag/v3.3.0). Run `Get-FileHash .\PoE2-Atlas-3.3.0-windows-x64.exe` in PowerShell and compare the SHA-256 with the installer entry. This release is unsigned. Windows may show an unknown publisher warning.
+Download **PoE2-Atlas-3.5.0-windows-x64.exe** and **SHA256SUMS.txt** from the [release](https://github.com/imejaikin/poe2-atlas/releases/tag/v3.5.0). Run `Get-FileHash .\PoE2-Atlas-3.5.0-windows-x64.exe` in PowerShell and compare the SHA-256 with the installer entry. This release is unsigned. Windows may show an unknown publisher warning.
 
 Run the installer as your usual Windows user. It installs under `%LOCALAPPDATA%\PoE2 Atlas` by default and can fetch WebView2 if missing. The app includes Python and the built Lab interface. It does not install an MCP client or register a server.
 
@@ -19,7 +19,7 @@ Rust starts the embedded interpreter in isolated mode. The service binds an ephe
 
 Close Atlas. Back up your XML, data folder and launcher settings before changing versions. Run the desired installer under the same Windows account. Check the build and journal before deleting the backup. To remove the app, use Windows **Installed apps**. Keep the data folder if you want to use it with the CLI.
 
-3.3 is the first desktop release. The [Windows workflow](../.github/workflows/desktop.yml) packages a test-only 3.2.99 variant with a distinct backend version. On a fresh hosted runner it installs the release, installs that fixture, upgrades and rolls back. Each step checks the registered version, installed backend and a recommendation rendered by WebView2. It compares checksums for a synthetic XML, SQLite journal and settings after each transition. This exercises the installer with the same data schema. Future migrations need their own compatibility tests.
+The [Windows workflow](../.github/workflows/desktop.yml) checks the published 3.3.0 installer against a pinned digest. On a fresh hosted runner it installs the new release, installs 3.3.0, upgrades and rolls back. Each step checks the registered version, installed backend and a recommendation rendered by WebView2. It compares checksums for a synthetic XML, SQLite journal and settings after each transition. This exercises the installer with the same data schema. Future migrations need their own compatibility tests.
 
 `desktop-timing.json` measures seconds from starting each silent installer through the first demo recommendation. It excludes download time and manual input. The limit is 120 seconds per step.
 

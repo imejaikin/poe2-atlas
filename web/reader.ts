@@ -9,7 +9,7 @@ function resolve(s:string){return topics.find(n=>norm(n)===norm(s))}
 export function lookup(tool:string, args:unknown) {
   if(tool==='compare_build')return reader.plans[(args as {guide:string}).guide]
   if(tool==='graph_rag')return reader.questions[(args as {question:string}).question]
-  if(tool==='character')return reader.character
+  if(tool==='character')return {...reader.character,cases:reader.cases}
   if(tool!=='connections') throw Error('Start the local lab for this tool.')
   const q=args as {topic:string;goal:string;discover?:boolean}
   const a=resolve(q.topic), b=q.discover?'*':resolve(q.goal)
